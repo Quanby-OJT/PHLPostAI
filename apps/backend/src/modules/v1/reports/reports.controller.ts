@@ -39,7 +39,7 @@ export class ReportsController {
 		})
 	}
 
-	@RequirePermissions("reports.reports.export")
+	@RequirePermissions("reports.reports.view", "reports.reports.export")
 	@Implement(v1.reports.reports.export)
 	async exportReport(
 		@Session() session: UserSession,
@@ -98,7 +98,7 @@ export class ReportsController {
 		})
 	}
 
-	@RequirePermissions("reports.reports.view")
+	@RequirePermissions("reports.reports.view", "reports.reports.export")
 	@Implement(v1.reports.files.get)
 	async getFile() {
 		return implement(v1.reports.files.get).handler(async ({ input }) => {

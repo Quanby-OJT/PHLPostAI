@@ -9,7 +9,12 @@ from typing import Any
 import pytest
 
 from app.report_render import render_csv, render_pdf, render_report, render_xlsx
-from app.report_scheduler import is_due, process_report_schedules, sign_scheduler_jwt
+from app.report_scheduler import (
+    is_due,
+    process_report_schedules,
+    resolved_schedule_filters,
+    sign_scheduler_jwt,
+)
 from tests.conftest import REQUIRED_ENV
 
 COLUMNS = [
@@ -26,6 +31,8 @@ ROWS = [
 @pytest.fixture
 def settings(monkeypatch):
     for key, value in REQUIRED_ENV.items():
+        if key == "RAG_SERVICE_TOKEN_SECRET":
+            value = "anl7-test-rag-service-token-secret-0123456789"
         monkeypatch.setenv(key, value)
     from app.config import Settings
 
@@ -99,6 +106,38 @@ def test_is_due_uses_last_run_then_creation_as_the_anchor():
 def test_is_due_treats_invalid_cron_as_never_due():
     now = datetime(2026, 7, 16, 10, 5, tzinfo=UTC)
     assert is_due(make_schedule(cron="not a cron"), now) is False
+
+
+def test_monthly_schedule_runs_at_manila_month_start_and_only_once():
+    schedule = make_schedule(
+        cron="0 16 28-31 * *",
+        filters={"reportPeriod": "previous_calendar_month"},
+        createdAt=datetime(2026, 11, 1, tzinfo=UTC),
+    )
+    # 2026-11-30 16:00 UTC is December 1 at midnight in Manila.
+    now = datetime(2026, 11, 30, 16, 0, tzinfo=UTC)
+    assert is_due(schedule, now)
+    assert not is_due(schedule, datetime(2026, 11, 30, 15, 59, tzinfo=UTC))
+    # The worker retries through the Manila calendar day if midnight was missed.
+    assert is_due(schedule, datetime(2026, 11, 30, 22, 0, tzinfo=UTC))
+    assert not is_due(
+        {**schedule, "lastRunAt": now},
+        datetime(2026, 11, 30, 16, 1, tzinfo=UTC),
+    )
+
+
+def test_monthly_schedule_resolves_previous_manila_month_filters():
+    assert resolved_schedule_filters(
+        {"reportPeriod": "previous_calendar_month"},
+        datetime(2027, 1, 1, 0, 5, tzinfo=UTC),
+    ) == {"dateFrom": "2026-12-01", "dateTo": "2026-12-31"}
+
+
+def test_monthly_schedule_resolves_leap_february():
+    assert resolved_schedule_filters(
+        {"reportPeriod": "previous_calendar_month"},
+        datetime(2024, 3, 1, 0, 5, tzinfo=UTC),
+    ) == {"dateFrom": "2024-02-01", "dateTo": "2024-02-29"}
 
 
 def test_scheduler_jwt_carries_service_principal_and_expiry(settings):
@@ -198,3 +237,39 @@ async def test_process_skips_not_due_and_survives_fetch_failures(settings, monke
     # the task (and stays unmarked so the next tick retries it).
     assert result["generated"] == []
     assert repository.ran == []
+
+
+async def test_monthly_process_generates_previous_manila_month(settings, monkeypatch):
+    schedule = make_schedule(
+        reportKey="customer-service-performance",
+        filters={"reportPeriod": "previous_calendar_month"},
+        formats=["json"],
+        createdAt=datetime(2020, 1, 1, tzinfo=UTC),
+    )
+    repository = FakeScheduleRepository([schedule])
+    requested: list[dict[str, str]] = []
+
+    async def fake_fetch(settings_arg, report_key, filters):
+        requested.append(filters)
+        return {"title": "Performance", "columns": COLUMNS, "rows": ROWS}
+
+    class FakeConversations:
+        def __init__(self, settings_arg):
+            pass
+
+        async def write_audit(self, **kwargs):
+            pass
+
+    monkeypatch.setattr("app.report_scheduler.fetch_report_rows", fake_fetch)
+    monkeypatch.setattr("app.conversations.ConversationsRepository", FakeConversations)
+    # Dec 1 00:05 in Manila is Nov 30 16:05 UTC.
+    run_at = datetime(2026, 11, 30, 16, 5, tzinfo=UTC)
+
+    result = await process_report_schedules(
+        {"settings": settings, "report_schedule_repository": repository}, now=run_at
+    )
+
+    assert requested == [{"dateFrom": "2026-11-01", "dateTo": "2026-11-30"}]
+    assert len(result["generated"]) == 1
+    assert repository.ran == ["s1"]
+    assert repository.files[0]["format"] == "json"

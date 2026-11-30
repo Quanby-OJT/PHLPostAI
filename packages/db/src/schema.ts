@@ -1281,6 +1281,38 @@ export const scamReports = createTable(
 	]
 )
 
+/** Domain-model knowledge gaps: grouped, masked inquiries awaiting article work. */
+export const knowledgeGaps = createTable(
+	"knowledge_gaps",
+	t => ({
+		id: t.uuid("id").primaryKey().defaultRandom(),
+		label: t.text("label").notNull(),
+		category: t.text("category").notNull(),
+		language: t.text("language").notNull(),
+		questionCount: t.integer("question_count").notNull().default(0),
+		examplesMasked: t.jsonb("examples_masked").$type<string[]>().notNull().default([]),
+		status: t
+			.text("status", { enum: ["open", "in_progress", "resolved"] })
+			.notNull()
+			.default("open"),
+		draftArticleId: t.uuid("draft_article_id").references(() => knowledgeArticles.id, {
+			onDelete: "set null",
+		}),
+		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+		updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+	}),
+	t => [
+		index("knowledge_gaps_status_question_count_idx").on(t.status, t.questionCount),
+		index("knowledge_gaps_category_language_idx").on(t.category, t.language),
+		check("knowledge_gaps_status_check", sql`${t.status} in ('open', 'in_progress', 'resolved')`),
+		check("knowledge_gaps_question_count_check", sql`${t.questionCount} >= 0`),
+		check(
+			"knowledge_gaps_examples_masked_array_check",
+			sql`jsonb_typeof(${t.examplesMasked}) = 'array'`
+		),
+	]
+)
+
 export const riskIndicators = createTable("risk_indicators", t => ({
 	id: t.uuid("id").primaryKey().defaultRandom(),
 	code: t.text("code").notNull().unique(),
@@ -1353,6 +1385,7 @@ export const schema = Object.assign(
 		scamSubmissions,
 		scamAssessments,
 		scamReports,
+		knowledgeGaps,
 		riskIndicators,
 		officialContacts,
 		kpiDefinitions,

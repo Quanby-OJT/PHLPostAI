@@ -47,30 +47,41 @@ const ALL_FORMATS: ReportFormat[] = ["json", "csv", "xlsx", "pdf"]
  * reports.schedules.manage server-side — a 403 hides the management card
  * (files remain visible with reports.reports.view).
  */
-export function SchedulesPanel({ definitions }: { definitions: ReportDefinition[] }) {
-	const { data: schedules, isError, error } = useSchedulesQuery()
-	const files = useReportFilesQuery()
+export function SchedulesPanel({
+	definitions,
+	canManage,
+	canDownload,
+	canView,
+}: {
+	definitions: ReportDefinition[]
+	canManage: boolean
+	canDownload: boolean
+	canView: boolean
+}) {
+	const { data: schedules, isError, error } = useSchedulesQuery(canManage)
+	const files = useReportFilesQuery(canView)
 	const create = useCreateScheduleMutation()
 	const update = useUpdateScheduleMutation()
 	const remove = useDeleteScheduleMutation()
 	const download = useDownloadReportFileMutation()
 
 	const [reportKey, setReportKey] = useState(definitions[0]?.key ?? "")
-	const [cron, setCron] = useState("0 6 * * *")
+	const [cron, setCron] = useState("")
+	const [monthly, setMonthly] = useState(true)
 	const [formats, setFormats] = useState<ReportFormat[]>(["csv"])
 
-	const canManage = !(isError && isPermissionError(error))
+	const mayManage = canManage && !(isError && isPermissionError(error))
 	const mutationError = create.error ?? update.error ?? remove.error
 
 	return (
 		<div className="flex flex-col gap-4">
-			{canManage ? (
+			{mayManage ? (
 				<Card data-testid="schedules-panel">
 					<CardHeader>
 						<CardTitle>Scheduled reports</CardTitle>
 						<CardDescription>
-							The worker checks schedules every minute and stores the generated files
-							below. Standard 5-field cron expressions (UTC).
+							Monthly schedules generate the previous Asia/Manila calendar month on the first day
+							and store the selected formats below.
 						</CardDescription>
 					</CardHeader>
 					<CardContent className="flex flex-col gap-4">
@@ -82,8 +93,8 @@ export function SchedulesPanel({ definitions }: { definitions: ReportDefinition[
 								if (!reportKey || formats.length === 0) return
 								create.mutate({
 									reportKey,
-									cron,
-									filters: {},
+									cron: monthly ? "0 16 28-31 * *" : cron,
+									filters: monthly ? { reportPeriod: "previous_calendar_month" } : {},
 									formats,
 									recipients: [],
 									enabled: true,
@@ -95,8 +106,7 @@ export function SchedulesPanel({ definitions }: { definitions: ReportDefinition[
 								<Select value={reportKey} onValueChange={key => key && setReportKey(key)}>
 									<SelectTrigger className="w-56">
 										<SelectValue>
-											{definitions.find(item => item.key === reportKey)?.title ??
-												"Choose a report"}
+											{definitions.find(item => item.key === reportKey)?.title ?? "Choose a report"}
 										</SelectValue>
 									</SelectTrigger>
 									<SelectContent>
@@ -109,14 +119,31 @@ export function SchedulesPanel({ definitions }: { definitions: ReportDefinition[
 								</Select>
 							</div>
 							<div className="flex flex-col gap-1.5">
-								<Label htmlFor="schedule-cron">Cron</Label>
-								<Input
-									id="schedule-cron"
-									className="w-36 font-mono"
-									value={cron}
-									onChange={event => setCron(event.target.value)}
-								/>
+								<Label htmlFor="schedule-frequency">Schedule</Label>
+								<Select
+									value={monthly ? "monthly" : "custom"}
+									onValueChange={value => setMonthly(value === "monthly")}
+								>
+									<SelectTrigger id="schedule-frequency" className="w-60">
+										<SelectValue />
+									</SelectTrigger>
+									<SelectContent>
+										<SelectItem value="monthly">Monthly · first day (Asia/Manila)</SelectItem>
+										<SelectItem value="custom">Custom cron (UTC)</SelectItem>
+									</SelectContent>
+								</Select>
 							</div>
+							{!monthly ? (
+								<div className="flex flex-col gap-1.5">
+									<Label htmlFor="schedule-cron">Cron (UTC)</Label>
+									<Input
+										id="schedule-cron"
+										className="w-36 font-mono"
+										value={cron}
+										onChange={event => setCron(event.target.value)}
+									/>
+								</div>
+							) : null}
 							<div className="flex flex-col gap-1.5">
 								<Label>Formats</Label>
 								<div className="flex gap-1">
@@ -176,9 +203,7 @@ export function SchedulesPanel({ definitions }: { definitions: ReportDefinition[
 											</Badge>
 										</TableCell>
 										<TableCell className="text-muted-foreground text-xs">
-											{schedule.lastRunAt
-												? new Date(schedule.lastRunAt).toLocaleString()
-												: "never"}
+											{schedule.lastRunAt ? new Date(schedule.lastRunAt).toLocaleString() : "never"}
 										</TableCell>
 										<TableCell className="flex justify-end gap-2">
 											<Button
@@ -217,57 +242,65 @@ export function SchedulesPanel({ definitions }: { definitions: ReportDefinition[
 				</Card>
 			) : null}
 
-			<Card data-testid="report-files-panel">
-				<CardHeader>
-					<CardTitle>Generated files</CardTitle>
-					<CardDescription>
-						Artifacts produced by schedules (newest first). Click to download.
-					</CardDescription>
-				</CardHeader>
-				<CardContent>
-					<Table>
-						<TableHeader>
-							<TableRow>
-								<TableHead>Generated</TableHead>
-								<TableHead>File</TableHead>
-								<TableHead>Format</TableHead>
-								<TableHead>By</TableHead>
-								<TableHead className="text-right">Download</TableHead>
-							</TableRow>
-						</TableHeader>
-						<TableBody>
-							{(files.data ?? []).map(file => (
-								<TableRow key={file.id}>
-									<TableCell className="text-muted-foreground text-xs">
-										{new Date(file.createdAt).toLocaleString()}
-									</TableCell>
-									<TableCell>{file.filename}</TableCell>
-									<TableCell>{file.format}</TableCell>
-									<TableCell>{file.generatedBy}</TableCell>
-									<TableCell className="text-right">
-										<Button
-											type="button"
-											size="sm"
-											variant="outline"
-											disabled={download.isPending}
-											onClick={() => download.mutate(file.id)}
-										>
-											Download
-										</Button>
-									</TableCell>
-								</TableRow>
-							))}
-							{files.data && files.data.length === 0 ? (
+			{canView ? (
+				<Card data-testid="report-files-panel">
+					<CardHeader>
+						<CardTitle>Generated files</CardTitle>
+						<CardDescription>
+							Artifacts produced by schedules (newest first). Click to download.
+						</CardDescription>
+					</CardHeader>
+					<CardContent>
+						<Table>
+							<TableHeader>
 								<TableRow>
-									<TableCell colSpan={5} className="text-muted-foreground text-center">
-										Nothing generated yet.
-									</TableCell>
+									<TableHead>Generated</TableHead>
+									<TableHead>File</TableHead>
+									<TableHead>Format</TableHead>
+									<TableHead>By</TableHead>
+									<TableHead className="text-right">Download</TableHead>
 								</TableRow>
-							) : null}
-						</TableBody>
-					</Table>
-				</CardContent>
-			</Card>
+							</TableHeader>
+							<TableBody>
+								{(files.data ?? []).map(file => (
+									<TableRow key={file.id}>
+										<TableCell className="text-muted-foreground text-xs">
+											{new Date(file.createdAt).toLocaleString()}
+										</TableCell>
+										<TableCell>{file.filename}</TableCell>
+										<TableCell>{file.format}</TableCell>
+										<TableCell>{file.generatedBy}</TableCell>
+										<TableCell className="text-right">
+											{canDownload ? (
+												<Button
+													type="button"
+													size="sm"
+													variant="outline"
+													disabled={download.isPending}
+													onClick={() => download.mutate(file.id)}
+												>
+													Download
+												</Button>
+											) : (
+												<span className="text-muted-foreground text-xs">
+													Export permission required
+												</span>
+											)}
+										</TableCell>
+									</TableRow>
+								))}
+								{files.data && files.data.length === 0 ? (
+									<TableRow>
+										<TableCell colSpan={5} className="text-muted-foreground text-center">
+											Nothing generated yet.
+										</TableCell>
+									</TableRow>
+								) : null}
+							</TableBody>
+						</Table>
+					</CardContent>
+				</Card>
+			) : null}
 		</div>
 	)
 }

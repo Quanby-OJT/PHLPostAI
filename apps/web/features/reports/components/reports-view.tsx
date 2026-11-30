@@ -143,20 +143,36 @@ function ReportBarChart({
 	)
 }
 
+const SCHEDULE_REPORTS: ReportDefinition[] = [
+	{ key: "customer-service-performance", title: "Customer-service performance" },
+	{ key: "inquiry-categories", title: "Inquiry categories" },
+	{ key: "escalations", title: "Escalations" },
+	{ key: "scam-reporting", title: "Scam reporting" },
+	{ key: "knowledge-gaps", title: "Knowledge gaps" },
+].map(report => ({ ...report, description: "", filters: [], columns: [] }))
+
 /**
  * Reporting console (RP-1). Renders any registered report definition —
  * filters and columns come from the framework, so RP-2..5 reports appear
  * here without UI changes. Export needs reports.reports.export server-side.
  */
-export function ReportsView() {
-	const { data: definitions, isPending, error: listError } = useReportsListQuery()
+export function ReportsView({
+	canView,
+	canExport,
+	canManageSchedules,
+}: {
+	canView: boolean
+	canExport: boolean
+	canManageSchedules: boolean
+}) {
+	const { data: definitions, isPending, error: listError } = useReportsListQuery(canView)
 	const [selectedKey, setSelectedKey] = useState<string | null>(null)
 	const [draftFilters, setDraftFilters] = useState<Record<string, string>>({})
 	const [appliedFilters, setAppliedFilters] = useState<Record<string, string>>({})
 	const [page, setPage] = useState(1)
 	const exportReport = useExportReportMutation()
 
-	const activeKey = selectedKey ?? definitions?.[0]?.key ?? null
+	const activeKey = canView ? (selectedKey ?? definitions?.[0]?.key ?? null) : null
 	const definition = definitions?.find(item => item.key === activeKey)
 	const {
 		data: result,
@@ -169,6 +185,19 @@ export function ReportsView() {
 	// Reports may return a mode-dependent shape (RP-3's comparison), so the
 	// rendered columns come from the RESULT, not the static definition.
 	const columns = result?.columns ?? definition?.columns ?? []
+
+	if (!canView) {
+		return (
+			<div className="flex flex-col gap-4 p-6" data-testid="reports-view">
+				<SchedulesPanel
+					definitions={SCHEDULE_REPORTS}
+					canView={false}
+					canManage={canManageSchedules}
+					canDownload={false}
+				/>
+			</div>
+		)
+	}
 
 	if (isPending) {
 		return <p className="text-muted-foreground p-6 text-sm">Loading reports…</p>
@@ -201,7 +230,7 @@ export function ReportsView() {
 						</SelectContent>
 					</Select>
 				</div>
-				{definition
+				{definition && canExport
 					? (["csv", "json", "xlsx", "pdf"] as const).map(format => (
 							<Button
 								key={format}
@@ -341,7 +370,12 @@ export function ReportsView() {
 				<p className="text-muted-foreground text-sm">No reports available.</p>
 			)}
 
-			<SchedulesPanel definitions={definitions ?? []} />
+			<SchedulesPanel
+				definitions={definitions ?? []}
+				canView
+				canManage={canManageSchedules}
+				canDownload={canExport}
+			/>
 		</div>
 	)
 }

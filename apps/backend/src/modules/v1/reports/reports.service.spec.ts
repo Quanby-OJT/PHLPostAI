@@ -24,7 +24,7 @@ jest.mock("@repo/db/schema", () => ({
 }))
 
 jest.mock("@/common/database/database.client", () => ({
-	db: { select: jest.fn() },
+	db: { select: jest.fn(), execute: jest.fn() },
 }))
 
 jest.mock("@/config/env.config", () => ({
@@ -32,6 +32,7 @@ jest.mock("@/config/env.config", () => ({
 }))
 
 const mockSelect = db.select as jest.Mock
+const mockExecute = db.execute as jest.Mock
 
 function auditRow(overrides: Partial<Record<string, unknown>> = {}) {
 	return {
@@ -120,9 +121,7 @@ describe("ReportsService (RP-1 framework)", () => {
 	})
 
 	it("exports JSON matching the filtered rows", async () => {
-		mockSelect
-			.mockReturnValueOnce(chain([{ total: 1 }]))
-			.mockReturnValueOnce(chain([auditRow()]))
+		mockSelect.mockReturnValueOnce(chain([{ total: 1 }])).mockReturnValueOnce(chain([auditRow()]))
 
 		const exported = await service.export("audit-trail", { actorId: "user-1" }, "json", EXPORT_CTX)
 
@@ -153,4 +152,41 @@ describe("ReportsService (RP-1 framework)", () => {
 		// Null resource id serializes as an empty cell, not "null".
 		expect(lines[2]?.endsWith(",")).toBe(true)
 	})
+
+	it.each(["csv", "json", "xlsx", "pdf"] as const)(
+		"exports the customer-service performance report as %s",
+		async format => {
+			mockExecute.mockResolvedValue({ rows: [] })
+			const gateway = {
+				renderReport: jest.fn().mockResolvedValue({
+					contentType:
+						format === "xlsx"
+							? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+							: "application/pdf",
+					contentBase64: "cmVuZGVyZWQ=",
+				}),
+			}
+			service = new ReportsService(evalRunsServiceMock() as never, gateway as never)
+
+			const exported = await service.export(
+				"customer-service-performance",
+				{ dateFrom: "2026-11-01", dateTo: "2026-11-30" },
+				format,
+				EXPORT_CTX
+			)
+
+			expect(exported.filename).toMatch(new RegExp(`^customer-service-performance-.*\\.${format}$`))
+			if (format === "csv") {
+				expect(exported.contentType).toBe("text/csv")
+				expect(exported.content).toContain("Deflection definition version")
+			} else if (format === "json") {
+				expect(exported.contentType).toBe("application/json")
+			} else {
+				expect(exported.encoding).toBe("base64")
+				expect(gateway.renderReport).toHaveBeenCalledWith(
+					expect.objectContaining({ format, userId: EXPORT_CTX.userId })
+				)
+			}
+		}
+	)
 })
