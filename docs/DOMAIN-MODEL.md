@@ -189,6 +189,17 @@ All tables are defined with `createTable` in `packages/db/src/schema.ts` and shi
 
 The ANL-3 implementation also records `conversation_context` and `answer_classified` for its existing deflection view. These two deployed kinds are outside the current Linear catalog. [Linear Domain Model](https://linear.app/quanby/document/domain-model-glossary-entities-state-machines-permission-keys-f47d0eb3f21a)
 
+### ADM audit actions
+
+Implementation-specific audit actions, submitted for reviewer confirmation. Each is keyed by the affected row or route.
+
+- `users.accounts.create` (ADM-1): staff account created. Resource `user`.
+- `users.mfa.reset` (ADM-2): second factor reset. Resource `user`.
+- `conversations.transcript.viewed` (ADM-3): transcript opened. Resource `conversations`, keyed by Conversation id.
+- `audit.log.exported` (ADM-4): audit export made. Resource `audit_log`; `after` holds the format, row count and filters.
+
+**Audit outcome (ADM-4), proposed.** An entry's outcome is `after.outcome` when that field is set, so a denial written with `after.outcome = denied` reads `denied`. Otherwise it is `denied` when the action ends in `.denied`, `_refused`, `.refused` or `_failed`, and `recorded` for all other actions. The RBAC guard writes `rbac.denied` with `after.outcome = denied` and the requesting IP address.
+
 ## 5. State machines
 
 ### 5.1 Conversation (the centre of the system)
@@ -263,6 +274,6 @@ Only a holder of `scam.reports.validate` sets a finding. The customer-facing ass
 | `chunks`, `documents` _(template)_ | template ingestion                     | knowledge                                     | Knowledge indexes and de-indexes only through the template's ingestion service; it never writes chunks directly. The idempotent upsert on content hash must survive. |
 | `interaction_events`               | analytics (creates the table in ANL-1) | every epic                                    | Other epics call `EventService.record(kind, …)`. Nobody updates or deletes rows.                                                                                     |
 | `assistant_settings`               | conversation (first consumer, CNV-3)   | escalation, admin, analytics                  | All reads go through `SettingsService.get(key)`; all writes through `SettingsService.set`, which audits.                                                             |
-| `audit_log` _(template)_           | template                               | every epic                                    | Only `AuditService.record` inserts.                                                                                                                                  |
+| `audit_log` _(template)_           | template                               | every epic                                    | Only `AuditService.writeAudit` inserts. The database refuses UPDATE, DELETE and TRUNCATE (triggers `audit_log_no_update_delete` and `audit_log_no_truncate`); no retention job touches `audit_log`.                                                                                                                                  |
 | `escalations`                      | escalation                             | analytics, scam-protection                    | Only `EscalationService` changes `status`. Scam reports that need a person create an Escalation through it.                                                          |
 | `integration_log`                  | tracking (creates it in TRK-3)         | escalation connectors                         | Insert through `IntegrationLogService` only; no payload bodies.                                                                                                      |
