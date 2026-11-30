@@ -88,6 +88,7 @@ export interface RagAnswerEnvelope {
 	citations?: unknown
 	isIDontKnow?: unknown
 	model?: unknown
+	provider?: unknown
 	tokenUsage?: unknown
 	retrievedChunks?: unknown
 	usedChunks?: unknown
@@ -567,6 +568,7 @@ export class CustomerChatService {
 			tokenUsage: envelope.tokenUsage ?? null,
 			traceId: asString(envelope.traceId),
 			modelUsed: asString(envelope.model),
+			provider: asString(envelope.provider),
 			requestStartedAt: input.requestStartedAt,
 			...(guardrail.blocked ? { additionalEventKinds: ["answer_blocked" as const] } : {}),
 		})

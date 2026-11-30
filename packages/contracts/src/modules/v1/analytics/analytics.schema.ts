@@ -173,3 +173,131 @@ export type AnalyticsDashboardFilters = z.infer<typeof AnalyticsDashboardFilters
 export type AnalyticsDashboard = z.infer<typeof AnalyticsDashboardSchema>
 export type DashboardTile = z.infer<typeof DashboardTileSchema>
 export type DashboardLayout = z.infer<typeof DashboardLayoutSchema>
+
+export const MonitoringRequestSchema = z
+	.object({
+		from: z.string().date(),
+		to: z.string().date(),
+		groupBy: z.enum(["language", "category"]).optional(),
+	})
+	.refine(value => value.from <= value.to, {
+		message: "from must be on or before to",
+		path: ["to"],
+	})
+
+export const MonitoringLimitSchema = z
+	.object({
+		confidentMin: z.number().min(0).max(1).optional(),
+		uncertainMax: z.number().min(0).max(1).optional(),
+		blockedMax: z.number().min(0).max(1).optional(),
+		failedMax: z.number().min(0).max(1).optional(),
+		latencyP95MaxMs: z.number().positive().optional(),
+		retrievalHitMin: z.number().min(0).max(1).optional(),
+	})
+	.strict()
+
+export const MonitoringAllowanceSchema = z
+	.object({
+		requests: z.record(z.string().min(1), z.number().int().positive()).default({}),
+		tokens: z.record(z.string().min(1), z.number().int().positive()).default({}),
+	})
+	.strict()
+
+export const MonitoringSettingsSchema = z.object({
+	limits: MonitoringLimitSchema,
+	monthlyUsageAllowance: MonitoringAllowanceSchema,
+})
+
+export const InaccurateAnswerRequestSchema = z.object({
+	messageId: z.string().uuid(),
+	note: z.string().trim().min(1).max(2000),
+})
+
+export const MonitoringReportSchema = z.object({
+	from: z.string().date(),
+	to: z.string().date(),
+	groupBy: z.enum(["language", "category"]).nullable(),
+	answers: z.object({
+		total: z.number().int().nonnegative(),
+		confidentRate: z.number().min(0).max(1).nullable(),
+		uncertainRate: z.number().min(0).max(1).nullable(),
+		blockedRate: z.number().min(0).max(1).nullable(),
+		failedRate: z.number().min(0).max(1).nullable(),
+		medianLatencyMs: z.number().nonnegative().nullable(),
+		p95LatencyMs: z.number().nonnegative().nullable(),
+		retrievalHitRate: z.number().min(0).max(1).nullable(),
+		inaccurateCount: z.number().int().nonnegative(),
+	}),
+	breakdown: z.array(
+		z.object({
+			key: z.string(),
+			total: z.number().int().nonnegative(),
+			confidentRate: z.number().min(0).max(1).nullable(),
+			uncertainRate: z.number().min(0).max(1).nullable(),
+			blockedRate: z.number().min(0).max(1).nullable(),
+			failedRate: z.number().min(0).max(1).nullable(),
+			medianLatencyMs: z.number().nonnegative().nullable(),
+			p95LatencyMs: z.number().nonnegative().nullable(),
+			retrievalHitRate: z.number().min(0).max(1).nullable(),
+		})
+	),
+	providers: z.array(
+		z.object({
+			provider: z.string(),
+			available: z.enum(["up", "down", "unauthorized", "unknown"]),
+			failovers: z.number().int().nonnegative().nullable(),
+			requests: z.number().int().nonnegative(),
+			tokens: z.number().int().nonnegative(),
+			requestAllowance: z.number().int().positive().nullable(),
+			tokenAllowance: z.number().int().positive().nullable(),
+			requestUsageRate: z.number().nonnegative().nullable(),
+			tokenUsageRate: z.number().nonnegative().nullable(),
+			requestUsageFlag: z.enum(["normal", "warning", "limit"]).nullable(),
+			tokenUsageFlag: z.enum(["normal", "warning", "limit"]).nullable(),
+		})
+	),
+	limits: MonitoringLimitSchema,
+	needsAttention: z.array(
+		z.object({
+			metric: z.string(),
+			actual: z.number(),
+			limit: z.number(),
+			comparison: z.enum(["min", "max"]),
+			conversationIds: z.array(z.string().uuid()),
+		})
+	),
+	inaccurateCandidates: z.array(
+		z.object({
+			messageId: z.string().uuid(),
+			conversationId: z.string().uuid(),
+			category: z.string().nullable(),
+			language: z.string().nullable(),
+			flaggedAt: z.string().datetime(),
+			note: z.string().nullable(),
+		})
+	),
+	answersForReview: z.array(
+		z.object({
+			messageId: z.string().uuid(),
+			conversationId: z.string().uuid(),
+			category: z.string().nullable(),
+			language: z.string().nullable(),
+			confidence: z.number().min(0).max(1).nullable(),
+			answerKind: z.enum(["answer", "uncertain", "refusal", "tool"]).nullable(),
+		})
+	),
+	traceViewerUrl: z.string().url().nullable(),
+	traces: z.array(
+		z.object({
+			conversationId: z.string().uuid(),
+			traceId: z.string().min(1),
+			url: z.string().url(),
+		})
+	),
+})
+
+export type MonitoringRequest = z.infer<typeof MonitoringRequestSchema>
+export type MonitoringLimit = z.infer<typeof MonitoringLimitSchema>
+export type MonitoringAllowance = z.infer<typeof MonitoringAllowanceSchema>
+export type MonitoringSettings = z.infer<typeof MonitoringSettingsSchema>
+export type MonitoringReport = z.infer<typeof MonitoringReportSchema>

@@ -75,6 +75,11 @@ BREAKER_OPEN = Gauge(
     "1 while a provider circuit is open (OB-3 alert source)",
     ["provider"],
 )
+PROVIDER_FAILOVERS = Counter(
+    "rag_provider_failovers_total",
+    "Provider circuit-breaker failovers by source and destination provider",
+    ["from_provider", "to_provider"],
+)
 ERRORS = Counter(
     "rag_errors_total",
     "Requests that ended >= 500",

@@ -102,6 +102,13 @@ export const navItems: readonly DashboardNavItem[] = [
 		requiredPermission: "analytics.dashboard.view",
 	},
 	{
+		label: "AI Monitoring",
+		href: "/analytics/monitoring",
+		icon: ChartLineData01Icon,
+		section: "Analytics",
+		requiredPermission: "analytics.monitoring.view",
+	},
+	{
 		label: "User Management",
 		href: "/user-management",
 		icon: UserMultipleIcon,

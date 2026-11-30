@@ -1,10 +1,12 @@
 import { Injectable } from "@nestjs/common"
 
-import {
-	type AssistantSettings,
-	type EscalationSettings,
-	type UpdateAssistantSettingsRequest,
-	type UpdateEscalationSettingsRequest,
+import { MonitoringSettingsSchema } from "@repo/contracts/monitoring"
+import type {
+	AssistantSettings,
+	EscalationSettings,
+	MonitoringSettings,
+	UpdateAssistantSettingsRequest,
+	UpdateEscalationSettingsRequest,
 } from "@repo/contracts"
 
 import { AuditService } from "@/common/audit/audit.service"
@@ -145,6 +147,40 @@ export class AssistantSettingsService {
 			routing: values.get("escalation_routing"),
 		})
 		return parsed ?? DEFAULT_ESCALATION_SETTINGS
+	}
+
+	async getMonitoringSettings(): Promise<MonitoringSettings> {
+		const rows = await this.repository.list()
+		const values = new Map(rows.map(row => [row.key, row.value]))
+		return MonitoringSettingsSchema.parse({
+			limits: values.get("monitoring.limits") ?? {},
+			monthlyUsageAllowance: values.get("ai.monthly_usage_allowance") ?? {},
+		})
+	}
+
+	async updateMonitoringSettings(
+		input: MonitoringSettings,
+		actor: { userId: string }
+	): Promise<MonitoringSettings> {
+		const after = MonitoringSettingsSchema.parse(input)
+		const before = await this.getMonitoringSettings()
+		await this.repository.setMany(
+			[
+				{ key: "monitoring.limits", value: after.limits },
+				{ key: "ai.monthly_usage_allowance", value: after.monthlyUsageAllowance },
+			],
+			actor.userId
+		)
+		await this.auditService.writeAudit({
+			actorId: actor.userId,
+			actorType: "user",
+			action: "analytics.monitoring.settings.update",
+			resourceType: "assistant_settings",
+			resourceId: "monitoring",
+			before,
+			after,
+		})
+		return after
 	}
 
 	async updateEscalationSettings(

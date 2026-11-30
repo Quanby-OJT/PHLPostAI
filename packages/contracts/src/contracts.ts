@@ -243,6 +243,12 @@ export {
 	AnalyticsDashboardFiltersSchema,
 	AnalyticsDashboardSchema,
 	DashboardLayoutSchema,
+	MonitoringRequestSchema,
+	MonitoringLimitSchema,
+	MonitoringAllowanceSchema,
+	MonitoringSettingsSchema,
+	InaccurateAnswerRequestSchema,
+	MonitoringReportSchema,
 } from "./modules/v1/analytics/analytics.schema.js"
 export type {
 	InteractionEventKind,
@@ -260,6 +266,11 @@ export type {
 	AnalyticsDashboardFilters,
 	AnalyticsDashboard,
 	DashboardLayout,
+	MonitoringRequest,
+	MonitoringSettings,
+	MonitoringReport,
+	MonitoringLimit,
+	MonitoringAllowance,
 } from "./modules/v1/analytics/analytics.schema.js"
 export {
 	CUSTOMER_CHANNEL_CODES,

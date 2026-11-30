@@ -8,12 +8,17 @@ export const metadata: Metadata = {
 	title: "Transcripts",
 }
 
-export default async function TranscriptsPage() {
+export default async function TranscriptsPage({
+	searchParams,
+}: {
+	searchParams: Promise<{ reference?: string }>
+}) {
+	const { reference } = await searchParams
 	const access = await getAccess()
 	const hasAccess = canAccess(
 		{ roles: access.roles, permissions: access.permissions },
 		{ requiredPermission: "conversations.transcripts.view" }
 	)
 
-	return <TranscriptsView hasAccess={hasAccess} />
+	return <TranscriptsView hasAccess={hasAccess} initialReference={reference} />
 }

@@ -277,6 +277,8 @@ class StubWatsonx(FlakyClient):
 
 
 async def test_open_circuit_routes_to_the_failover_provider_without_waiting():
+    from app.metrics import PROVIDER_FAILOVERS
+
     settings = make_settings(
         ANTHROPIC_API_KEY="sk-ant-test", BREAKER_FAILURE_THRESHOLD="1"
     )
@@ -287,12 +289,18 @@ async def test_open_circuit_routes_to_the_failover_provider_without_waiting():
     router._breaker = breaker  # ensure shared fake redis
 
     await breaker.record_failure("openai")  # opens openai's circuit
+    failovers_before = PROVIDER_FAILOVERS.labels(
+        from_provider="openai", to_provider="anthropic"
+    )._value.get()
 
     client, decision = await router.route(query="short question", chunks=[])
 
     assert client.provider == "anthropic"  # failed over, no timeout wait
     assert decision["tier"] == "failover"
     assert decision["reason"] == "breaker-open:openai"
+    assert PROVIDER_FAILOVERS.labels(
+        from_provider="openai", to_provider="anthropic"
+    )._value.get() == failovers_before + 1
 
 
 async def test_all_circuits_open_fails_fast_with_structured_error():
