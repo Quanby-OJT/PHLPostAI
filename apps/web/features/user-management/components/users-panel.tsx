@@ -1,10 +1,21 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import { toast } from "sonner"
 import { Cancel01Icon, UserGroupIcon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 
 import { Badge } from "@/core/components/ui/badge"
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@/core/components/ui/alert-dialog"
 import { Button } from "@/core/components/ui/button"
 import { Checkbox } from "@/core/components/ui/checkbox"
 import {
@@ -38,9 +49,12 @@ import {
 	useCreateUserMutation,
 	useRemoveRoleMutation,
 	useRolesQuery,
+	useResetSecondFactorMutation,
 	useSetUserDisabledMutation,
 	useUsersQuery,
 } from "@/features/user-management/api/rbac.hooks"
+
+type PendingAction = { kind: "disable" | "reset"; userId: string; email: string }
 
 export function UsersPanel() {
 	const { data: users, isLoading, isError, error } = useUsersQuery()
@@ -49,10 +63,39 @@ export function UsersPanel() {
 	const removeRole = useRemoveRoleMutation()
 	const createUser = useCreateUserMutation()
 	const setDisabled = useSetUserDisabledMutation()
+	const resetSecondFactor = useResetSecondFactorMutation()
 	const [newName, setNewName] = useState("")
 	const [newEmail, setNewEmail] = useState("")
 	const [newRoleNames, setNewRoleNames] = useState<string[]>([])
 	const [createdNotice, setCreatedNotice] = useState<string | null>(null)
+	/** A destructive action waiting for confirmation in the dialog. */
+	const [pendingAction, setPendingAction] = useState<PendingAction | null>(null)
+
+	function confirmPendingAction() {
+		if (!pendingAction) return
+		const { kind, userId, email } = pendingAction
+		setPendingAction(null)
+		if (kind === "disable") {
+			setDisabled.mutate(
+				{ userId, disabled: true },
+				{
+					onSuccess: () =>
+						toast.success(`Disabled ${email}`, {
+							description: "Their sessions have ended and they cannot sign in until re-enabled.",
+						}),
+					onError: error => toast.error(error instanceof Error ? error.message : "Failed to disable user"),
+				}
+			)
+			return
+		}
+		resetSecondFactor.mutate(userId, {
+			onSuccess: () =>
+				toast.success(`Second factor reset for ${email}`, {
+					description: "They will set up an authenticator app at next sign-in.",
+				}),
+			onError: error => toast.error(error instanceof Error ? error.message : "Failed to reset second factor"),
+		})
+	}
 
 	function toggleNewRole(roleName: string, checked: boolean) {
 		setNewRoleNames(current =>
@@ -281,10 +324,21 @@ export function UsersPanel() {
 												aria-label={`${user.disabled ? "Enable" : "Disable"} ${user.email}`}
 												disabled={setDisabled.isPending}
 												onClick={() =>
-													setDisabled.mutate({ userId: user.id, disabled: !user.disabled })
+													user.disabled
+														? setDisabled.mutate({ userId: user.id, disabled: false })
+														: setPendingAction({ kind: "disable", userId: user.id, email: user.email })
 												}
 											>
 												{user.disabled ? "Enable" : "Disable"}
+											</Button>
+											<Button
+												variant="outline"
+												size="sm"
+												aria-label={`Reset second factor for ${user.email}`}
+												disabled={resetSecondFactor.isPending}
+												onClick={() => setPendingAction({ kind: "reset", userId: user.id, email: user.email })}
+											>
+												Reset MFA
 											</Button>
 										</TableCell>
 									</TableRow>
@@ -308,6 +362,31 @@ export function UsersPanel() {
 					</EmptyHeader>
 				</Empty>
 			) : null}
+			<AlertDialog open={pendingAction !== null} onOpenChange={open => !open && setPendingAction(null)}>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							{pendingAction?.kind === "reset"
+								? `Reset second factor for ${pendingAction.email}?`
+								: `Disable ${pendingAction?.email ?? "this user"}?`}
+						</AlertDialogTitle>
+						<AlertDialogDescription>
+							{pendingAction?.kind === "reset"
+								? "Their authenticator app and recovery codes will be removed, their sessions will end, and they must set up two-step sign-in again at next sign-in."
+								: "Their sessions will end immediately and they will not be able to sign in until re-enabled."}
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							variant={pendingAction?.kind === "reset" ? "default" : "destructive"}
+							onClick={confirmPendingAction}
+						>
+							{pendingAction?.kind === "reset" ? "Reset second factor" : "Disable user"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</div>
 	)
 }
