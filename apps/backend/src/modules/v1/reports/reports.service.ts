@@ -1,12 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import { ORPCError } from "@orpc/server"
 
-import type {
-	ReportDefinition,
-	ReportExport,
-	ReportFormat,
-	ReportResult,
-} from "@repo/contracts"
+import type { ReportDefinition, ReportExport, ReportFormat, ReportResult } from "@repo/contracts"
 
 import { env } from "@/config/env.config"
 
@@ -79,7 +74,12 @@ export class ReportsService {
 	/** Everything the export/schedule paths need to serialize a report. */
 	async fullRun(key: string, filters: Record<string, string>) {
 		const report = this.report(key)
-		const { rows, columns } = await report.run(filters, 1, EXPORT_ROW_CAP)
+		const { rows, total, columns } = await report.run(filters, 1, EXPORT_ROW_CAP)
+		if (total > EXPORT_ROW_CAP) {
+			throw new ORPCError("BAD_REQUEST", {
+				message: `Report contains ${total} rows, above the export limit of ${EXPORT_ROW_CAP}. Add filters to reduce the result size.`,
+			})
+		}
 		return {
 			title: report.definition.title,
 			columns: columns ?? report.definition.columns,

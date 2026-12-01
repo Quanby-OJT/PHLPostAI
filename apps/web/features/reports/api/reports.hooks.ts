@@ -29,9 +29,10 @@ async function parseError(response: Response): Promise<never> {
 	throw new ApiError(response.status, message)
 }
 
-export function useReportsListQuery() {
+export function useReportsListQuery(enabled = true) {
 	return useQuery({
 		queryKey: ["reports", "list"] as const,
+		enabled,
 		queryFn: async () => {
 			const response = await fetch(`${API_BASE}/reports`, { credentials: "include" })
 			if (!response.ok) return parseError(response)
@@ -100,9 +101,7 @@ export function useExportReportMutation() {
 		onSuccess: exported => {
 			// Binary formats (xlsx/pdf) arrive base64-encoded (RP-6).
 			const body =
-				exported.encoding === "base64"
-					? base64ToBytes(exported.content)
-					: exported.content
+				exported.encoding === "base64" ? base64ToBytes(exported.content) : exported.content
 			downloadFile(exported.filename, exported.contentType, body)
 		},
 	})
@@ -114,9 +113,10 @@ export function isPermissionError(error: unknown): boolean {
 	return error instanceof ApiError && error.status === 403
 }
 
-export function useSchedulesQuery() {
+export function useSchedulesQuery(enabled = true) {
 	return useQuery({
 		queryKey: ["reports", "schedules"] as const,
+		enabled,
 		retry: (failureCount, error) => !isPermissionError(error) && failureCount < 3,
 		queryFn: async () => {
 			const response = await fetch(`${API_BASE}/reports-schedules`, {
@@ -177,9 +177,10 @@ export function useDeleteScheduleMutation() {
 	})
 }
 
-export function useReportFilesQuery() {
+export function useReportFilesQuery(enabled = true) {
 	return useQuery({
 		queryKey: ["reports", "files"] as const,
+		enabled,
 		refetchInterval: 30_000,
 		queryFn: async () => {
 			const response = await fetch(`${API_BASE}/reports-files`, { credentials: "include" })

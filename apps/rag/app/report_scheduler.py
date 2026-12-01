@@ -11,10 +11,11 @@ entry; files are always stored regardless.
 from __future__ import annotations
 
 import base64
+import calendar
 import json
 import logging
 import time
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta, timezone
 from typing import Any
 
 import asyncpg
@@ -29,6 +30,10 @@ from app.timeouts import with_hard_timeout
 logger = logging.getLogger("app.reports")
 
 SCHEDULER_PRINCIPAL = "report-scheduler"
+# The Philippines observes UTC+08:00 year-round (no DST), so a fixed zone
+# avoids relying on Windows-hosted tzdata for this business calendar.
+MANILA = timezone(timedelta(hours=8), "Asia/Manila")
+MONTHLY_PERIOD_KEY = "previous_calendar_month"
 
 
 class ReportScheduleRepository:
@@ -127,6 +132,14 @@ def is_due(schedule: dict[str, Any], now: datetime) -> bool:
     """Due when the cron expression has a fire time after the last run (or
     creation, for never-run schedules) that is not in the future."""
     anchor = schedule["lastRunAt"] or schedule["createdAt"]
+    if schedule.get("filters", {}).get("reportPeriod") == MONTHLY_PERIOD_KEY:
+        local_now = now.astimezone(MANILA)
+        if local_now.day != 1:
+            return False
+        if anchor >= now:
+            return False
+        last_run = schedule.get("lastRunAt")
+        return last_run is None or last_run.astimezone(MANILA).date() < local_now.date()
     try:
         next_fire = croniter(schedule["cron"], anchor).get_next(datetime)
     except (ValueError, KeyError):
@@ -136,6 +149,22 @@ def is_due(schedule: dict[str, Any], now: datetime) -> bool:
         )
         return False
     return next_fire <= now
+
+
+def resolved_schedule_filters(filters: dict[str, str], now: datetime) -> dict[str, str]:
+    """Resolve a monthly schedule to the previous completed Manila month."""
+    if filters.get("reportPeriod") != MONTHLY_PERIOD_KEY:
+        return dict(filters)
+    local_now = now.astimezone(MANILA)
+    year, month = local_now.year, local_now.month - 1
+    if month == 0:
+        year, month = year - 1, 12
+    last_day = calendar.monthrange(year, month)[1]
+    return {
+        **{key: value for key, value in filters.items() if key != "reportPeriod"},
+        "dateFrom": date(year, month, 1).isoformat(),
+        "dateTo": date(year, month, last_day).isoformat(),
+    }
 
 
 def sign_scheduler_jwt(settings: Settings) -> str:
@@ -170,13 +199,15 @@ async def fetch_report_rows(
         return response.json()
 
 
-async def process_report_schedules(ctx: dict[str, Any]) -> dict[str, Any]:
+async def process_report_schedules(
+    ctx: dict[str, Any], now: datetime | None = None
+) -> dict[str, Any]:
     """arq cron task (every minute): generate files for every due schedule."""
     settings: Settings = ctx["settings"]
     repository: ReportScheduleRepository = ctx.get(
         "report_schedule_repository"
     ) or ReportScheduleRepository(settings)
-    now = datetime.now(UTC)
+    now = now or datetime.now(UTC)
 
     generated: list[dict[str, Any]] = []
     for schedule in await repository.list_enabled():
@@ -184,7 +215,9 @@ async def process_report_schedules(ctx: dict[str, Any]) -> dict[str, Any]:
             continue
         try:
             report = await fetch_report_rows(
-                settings, schedule["reportKey"], schedule["filters"]
+                settings,
+                schedule["reportKey"],
+                resolved_schedule_filters(schedule["filters"], now),
             )
             stamp = now.strftime("%Y-%m-%d-%H%M")
             file_ids = []
@@ -229,7 +262,5 @@ async def process_report_schedules(ctx: dict[str, Any]) -> dict[str, Any]:
                 {"id": schedule["id"], "files": len(file_ids)},
             )
         except Exception:
-            logger.exception(
-                "reports.schedule_failed %s", {"id": schedule["id"]}
-            )
+            logger.exception("reports.schedule_failed %s", {"id": schedule["id"]})
     return {"generated": generated}

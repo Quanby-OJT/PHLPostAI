@@ -7,6 +7,7 @@ import { auditLog } from "@repo/db/schema"
 import { db } from "@/common/database/database.client"
 
 import type { EvalRunsService } from "../eval/eval-runs.service"
+import { customerServiceReports } from "./customer-service-reports"
 
 export interface ReportImpl {
 	definition: ReportDefinition
@@ -442,8 +443,7 @@ const PERF_SERIES: { key: string; label: string; query: (window: string) => stri
 	{
 		key: "shed",
 		label: "Shed (bucket)",
-		query: window =>
-			`sum(increase(rag_provider_bucket_events_total{event="shed"}[${window}]))`,
+		query: window => `sum(increase(rag_provider_bucket_events_total{event="shed"}[${window}]))`,
 	},
 	{
 		key: "dbLongestQuerySeconds",
@@ -511,12 +511,7 @@ export function buildCachePerformanceReport(promQueryRange: PromQueryRange): Rep
 			const series = await Promise.all(
 				PERF_SERIES.map(async definition => ({
 					key: definition.key,
-					values: await promQueryRange(
-						definition.query(step),
-						startSeconds,
-						endSeconds,
-						step
-					),
+					values: await promQueryRange(definition.query(step), startSeconds, endSeconds, step),
 				}))
 			)
 			const byTime = new Map<number, Record<string, number | string>>()
@@ -626,9 +621,7 @@ export const ingestionStatusReport: ReportImpl = {
 			const lookups = hits + misses
 			// Raw execute() rows come back driver-typed (string or Date).
 			const createdAt = new Date(row["created_at"] as string | Date)
-			const reasons = failures
-				.map(failure => String(failure["error"] ?? "unknown"))
-				.join("; ")
+			const reasons = failures.map(failure => String(failure["error"] ?? "unknown")).join("; ")
 			return {
 				createdAt,
 				day: createdAt.toISOString().slice(0, 10),
@@ -687,6 +680,7 @@ export const ingestionStatusReport: ReportImpl = {
 /** RP-1 registry — grown through its consumers (RP-2..5). */
 export function buildReports(deps: ReportDeps): Record<string, ReportImpl> {
 	const reports = [
+		...customerServiceReports,
 		auditTrailReport,
 		usageCostReport,
 		buildQualityReport(deps.evalRunsService),
