@@ -51,7 +51,7 @@ describe("AssistantSettingsService (CNV-3/CNV-5)", () => {
 			resourceType: "assistant_settings",
 			resourceId: "customer-support",
 			before: DEFAULT_ASSISTANT_SETTINGS,
-			after: { confidenceThreshold: 0.82, maxOutputTokens: 120, blockedTopics: [] },
+			after: { ...DEFAULT_ASSISTANT_SETTINGS, confidenceThreshold: 0.82, maxOutputTokens: 120 },
 		})
 	})
 
@@ -72,6 +72,7 @@ describe("AssistantSettingsService (CNV-3/CNV-5)", () => {
 
 		await expect(service.get()).resolves.toEqual({
 			confidenceThreshold: 0.6,
+			scamPatternSimilarityThreshold: 0.9,
 			maxOutputTokens: 90,
 			blockedTopics: [],
 		})

@@ -53,7 +53,12 @@ from app.reliability import CircuitBreaker, ReliabilityRouter, validate_output
 from app.reply_language import ENGLISH, LanguageContext
 from app.response_cache import ResponseCache, build_response_cache
 from app.retrieval import RetrievalFilters, RetrievalService, get_retrieval_service
-from app.scam_assessment import ScamAssessmentRequest, assess_submission
+from app.scam_assessment import (
+    ScamAssessmentRequest,
+    ScamEmbeddingRequest,
+    assess_submission,
+    embed_scam_template,
+)
 from app.security import ServicePrincipal, verify_service_jwt
 from app.security_screen import QueryBlockedError, screen_query
 from app.single_flight import SingleFlight, SingleFlightError
@@ -1897,6 +1902,17 @@ async def assess_scam(
         payload,
         timeout_seconds=settings.external_call_timeout_seconds,
     )
+
+
+@router.post("/scam/embed", dependencies=[Depends(rate_limit("rate_limit_classify"))])
+async def embed_scam(payload: ScamEmbeddingRequest, request: Request) -> dict[str, object]:
+    from app.ingest import get_embeddings_client
+
+    try:
+        return await embed_scam_template(get_embeddings_client(request), payload)
+    except Exception:
+        # Provider errors may contain submission content.
+        raise HTTPException(status_code=503, detail="Scam pattern embedding unavailable") from None
 
 
 class RateExtractService(BaseModel):

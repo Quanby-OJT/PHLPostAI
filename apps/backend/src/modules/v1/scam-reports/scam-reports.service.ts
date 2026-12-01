@@ -6,6 +6,7 @@ import {
 	conversations,
 	escalations,
 	scamAssessments,
+	scamPatterns,
 	scamReports,
 	scamSubmissions,
 } from "@repo/db/schema"
@@ -207,10 +208,13 @@ export class ScamReportsService {
 				indicators: scamAssessments.indicators,
 				confidence: scamAssessments.confidence,
 				guidanceKey: scamAssessments.guidanceKey,
+				matchedPatternId: scamAssessments.matchedPatternId,
+				savedPatternId: scamPatterns.id,
 			})
 			.from(scamReports)
 			.innerJoin(scamSubmissions, eq(scamSubmissions.id, scamReports.submissionId))
 			.innerJoin(scamAssessments, eq(scamAssessments.submissionId, scamReports.submissionId))
+			.leftJoin(scamPatterns, eq(scamPatterns.sourceReportId, scamReports.id))
 			.where(eq(scamReports.id, id))
 		if (!row) throw new NotFoundException("Scam report not found")
 		return {

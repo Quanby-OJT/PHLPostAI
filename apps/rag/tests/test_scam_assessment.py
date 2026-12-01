@@ -4,7 +4,36 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from app.scam_assessment import ScamAssessmentRequest, assess_submission
+from app.scam_assessment import (
+    ScamAssessmentRequest,
+    ScamEmbeddingRequest,
+    assess_submission,
+    embed_scam_template,
+)
+
+
+async def test_pattern_embedding_masks_private_values_before_calling_provider() -> None:
+    client = AsyncMock()
+    client.model = "fixture-model"
+    client.embed_texts.return_value = ([[0.3, 0.7]], 1)
+    result = await embed_scam_template(
+        client,
+        ScamEmbeddingRequest(
+            query="Your parcel is on hold. Email jane@example.test or text 09123456789."
+        ),
+    )
+    client.embed_texts.assert_awaited_once_with(
+        ["Your parcel is on hold. Email [EMAIL] or text [PHONE]."]
+    )
+    assert result == {"embeddingModel": "fixture-model", "embedding": [0.3, 0.7], "semantic": True}
+
+
+async def test_link_only_signature_is_ineligible_for_semantic_matches() -> None:
+    client = AsyncMock()
+    client.model = "fixture-model"
+    client.embed_texts.return_value = ([[0.3, 0.7]], 1)
+    result = await embed_scam_template(client, ScamEmbeddingRequest(query="[LINK]"))
+    assert result["semantic"] is False
 
 
 def submission(query: str) -> ScamAssessmentRequest:

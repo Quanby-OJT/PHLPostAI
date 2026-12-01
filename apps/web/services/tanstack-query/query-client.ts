@@ -45,7 +45,13 @@ export function shouldDehydrateMutation(mutation: { state: { isPaused: boolean }
  * roots must be added here. Scam configuration and report evidence stay in
  * memory so restored snapshots cannot hide recent changes.
  */
-export const NON_PERSISTED_QUERY_ROOTS = ["session", "rbac", "scam", "scam-reports"] as const
+export const NON_PERSISTED_QUERY_ROOTS = [
+	"session",
+	"rbac",
+	"scam",
+	"scam-reports",
+	"scam-patterns",
+] as const
 
 /**
  * The string labels in a query key's first segment. Handles both plain keys

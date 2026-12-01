@@ -16,6 +16,7 @@ import {
 	TableRow,
 } from "@/core/components/ui/table"
 import { Textarea } from "@/core/components/ui/textarea"
+import { useCreateScamPattern } from "@/features/scam-patterns/api/scam-patterns.hooks"
 
 import {
 	useChangeScamReport,
@@ -102,9 +103,11 @@ export function ScamReportQueue() {
 export function ScamReportDetailView({ id, canValidate }: { id: string; canValidate: boolean }) {
 	const query = useScamReportDetail(id)
 	const change = useChangeScamReport()
+	const createPattern = useCreateScamPattern()
 	const [finding, setFinding] = useState<ScamFinding | "">("")
 	const [notes, setNotes] = useState("")
 	const report = query.data
+	const savedPatternId = report?.savedPatternId ?? createPattern.data?.id
 
 	function recordFinding(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault()
@@ -154,6 +157,14 @@ export function ScamReportDetailView({ id, canValidate }: { id: string; canValid
 						<p>
 							Risk level <strong className="capitalize">{report.riskLevel}</strong>
 						</p>
+						{canValidate && report.matchedPatternId && (
+							<Link
+								className="text-primary underline"
+								href={`/scam-patterns?id=${report.matchedPatternId}`}
+							>
+								View matched scam pattern
+							</Link>
+						)}
 						<p>
 							Confidence {report.confidence.toLocaleString(undefined, { maximumFractionDigits: 2 })}
 						</p>
@@ -245,6 +256,27 @@ export function ScamReportDetailView({ id, canValidate }: { id: string; canValid
 						{change.isSuccess && <p role="status">Review saved.</p>}
 						{change.error && <p role="alert">{change.error.message}</p>}
 					</section>
+					{canValidate && report.finding === "confirmed_scam" && (
+						<section className={panel}>
+							<h2 className="font-semibold">Scam pattern</h2>
+							{savedPatternId ? (
+								<Link
+									className="text-primary underline"
+									href={`/scam-patterns?id=${savedPatternId}`}
+								>
+									View saved scam pattern
+								</Link>
+							) : (
+								<Button
+									disabled={createPattern.isPending}
+									onClick={() => createPattern.mutate(report.id)}
+								>
+									{createPattern.isPending ? "Saving scam pattern…" : "Save as scam pattern"}
+								</Button>
+							)}
+							{createPattern.error && <p role="alert">{createPattern.error.message}</p>}
+						</section>
+					)}
 				</>
 			)}
 		</div>

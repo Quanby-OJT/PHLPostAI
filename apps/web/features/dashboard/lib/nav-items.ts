@@ -95,6 +95,13 @@ export const navItems: readonly DashboardNavItem[] = [
 		requiredPermission: "scam.reports.view",
 	},
 	{
+		label: "Scam Patterns",
+		href: "/scam-patterns",
+		icon: CheckmarkBadge01Icon,
+		section: "Administration",
+		requiredPermission: "scam.reports.validate",
+	},
+	{
 		label: "Deflection KPI",
 		href: "/analytics/deflection",
 		icon: ChartLineData01Icon,

@@ -1188,9 +1188,15 @@ export const assistantSettings = createTable("assistant_settings", t => ({
 	updatedBy: t.text("updated_by").notNull(),
 }))
 
-// ============================================================================
-// SCHEMA
-// ============================================================================
+export type ScamPatternEvidence = { domains: string[]; sender: string | null }
+
+type ScamPatternSignature = ScamPatternEvidence & {
+	keyPhrases: string[]
+	embeddingModel: string
+	embedding: number[]
+	semantic: boolean
+}
+
 export const scamSubmissions = createTable(
 	"scam_submissions",
 	t => ({
@@ -1202,6 +1208,7 @@ export const scamSubmissions = createTable(
 		kind: t.text("kind", { enum: ["text", "link", "email", "image"] }).notNull(),
 		contentMasked: t.text("content_masked").notNull(),
 		extractedUrls: t.jsonb("extracted_urls").$type<string[]>().notNull(),
+		patternEvidence: t.jsonb("pattern_evidence").$type<ScamPatternEvidence>(),
 		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 	}),
@@ -1223,12 +1230,14 @@ export const scamAssessments = createTable(
 			.references(() => scamSubmissions.id, { onDelete: "cascade" }),
 		riskLevel: t.text("risk_level", { enum: ["low", "medium", "high", "uncertain"] }).notNull(),
 		indicators: t.jsonb("indicators").$type<string[]>().notNull(),
+		matchedPatternId: t.uuid("matched_pattern_id").references(() => scamPatterns.id),
 		confidence: t.real("confidence").notNull(),
 		guidanceKey: t.text("guidance_key").notNull(),
 		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 	}),
 	t => [
+		index("scam_assessments_matched_pattern_idx").on(t.matchedPatternId),
 		check(
 			"scam_assessments_risk_check",
 			sql`${t.riskLevel} in ('low', 'medium', 'high', 'uncertain')`
@@ -1280,6 +1289,20 @@ export const scamReports = createTable(
 		),
 	]
 )
+
+export const scamPatterns = createTable.withRLS("scam_patterns", t => ({
+	id: t.uuid("id").primaryKey().defaultRandom(),
+	title: t.text("title").notNull(),
+	signature: t.jsonb("signature").$type<ScamPatternSignature>().notNull(),
+	firstSeen: t.timestamp("first_seen", { withTimezone: true }).notNull(),
+	isActive: t.boolean("is_active").notNull().default(true),
+	sourceReportId: t
+		.uuid("source_report_id")
+		.unique()
+		.references(() => scamReports.id, { onDelete: "set null" }),
+	createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+	updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}))
 
 export const riskIndicators = createTable("risk_indicators", t => ({
 	id: t.uuid("id").primaryKey().defaultRandom(),
@@ -1353,6 +1376,7 @@ export const schema = Object.assign(
 		scamSubmissions,
 		scamAssessments,
 		scamReports,
+		scamPatterns,
 		riskIndicators,
 		officialContacts,
 		kpiDefinitions,

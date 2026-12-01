@@ -1,5 +1,6 @@
 import { db } from "@/common/database/database.client"
 import type { RagGatewayService } from "@/modules/v1/corpus/rag-gateway.service"
+import type { ScamPatternsService } from "@/modules/v1/scam-patterns/scam-patterns.service"
 
 import type { ConversationService } from "./conversation.service"
 import { ScamAssessmentService } from "./scam-assessment.service"
@@ -8,6 +9,9 @@ jest.mock("@/common/database/database.client", () => ({
 	db: { select: jest.fn(), transaction: jest.fn(), insert: jest.fn() },
 }))
 jest.mock("@/modules/v1/corpus/rag-gateway.service", () => ({ RagGatewayService: class {} }))
+jest.mock("@/modules/v1/scam-patterns/scam-patterns.service", () => ({
+	ScamPatternsService: class {},
+}))
 jest.mock("@repo/contracts", () => ({ CUSTOMER_LANGUAGES: ["en", "fil", "ceb", "ilo"] }))
 jest.mock("./conversation.service", () => ({ ConversationService: class {} }))
 
@@ -16,9 +20,11 @@ describe("shared scam evaluation", () => {
 	const input = { query: "Please send a ribbon.", principal: "qa", correlationId: "request-1" }
 	const recordTurn = jest.fn().mockResolvedValue({ assistantMessageId: "message-1" })
 	const assessScam = jest.fn()
+	const match = jest.fn().mockResolvedValue(null)
 	const service = new ScamAssessmentService(
 		{ recordTurn } as unknown as ConversationService,
-		{ assessScam } as unknown as RagGatewayService
+		{ assessScam } as unknown as RagGatewayService,
+		{ match } as unknown as ScamPatternsService
 	)
 
 	beforeEach(() => {

@@ -8,6 +8,8 @@ import { officialContacts, riskIndicators, scamAssessments, scamSubmissions } fr
 import { db } from "@/common/database/database.client"
 import { env } from "@/config/env.config"
 import { RagGatewayService } from "@/modules/v1/corpus/rag-gateway.service"
+import { scamPatternEvidence } from "@/modules/v1/scam-patterns/scam-pattern-signature"
+import { ScamPatternsService } from "@/modules/v1/scam-patterns/scam-patterns.service"
 import { maskTrackingNumber, scanForTrackingNumber } from "@/modules/v1/tracking/tracking-number"
 
 import { ConversationService } from "./conversation.service"
@@ -37,7 +39,8 @@ export class ScamAssessmentService {
 
 	constructor(
 		private readonly conversationService: ConversationService,
-		private readonly ragGateway: RagGatewayService
+		private readonly ragGateway: RagGatewayService,
+		private readonly patterns: ScamPatternsService
 	) {}
 
 	async evaluate(input: {
@@ -83,9 +86,12 @@ export class ScamAssessmentService {
 		) {
 			query = maskTrackingNumber(query, scan)
 		}
+		const maskedInput = maskScamInput(query)
+		const evidence = scamPatternEvidence(links.domains, contactFields.senderValue)
+		const match = await this.patterns.match(evidence, maskedInput, input)
 		const upstream = await this.ragGateway
 			.assessScam({
-				query: maskScamInput(query),
+				query: maskedInput,
 				approvedIndicators: indicators.map(row => row.code),
 				customIndicators: indicators
 					.filter(row => !(SCAM_INDICATORS as readonly string[]).includes(row.code))
@@ -100,13 +106,22 @@ export class ScamAssessmentService {
 		const parsed = RagScamResultSchema.safeParse(upstream)
 		const screened = parsed.success ? parsed.data : null
 		if (screened?.injection) deterministic.push("prompt_injection")
-		const assessment = resolveScamAssessment(
+		const base = resolveScamAssessment(
 			deterministic,
 			new Map(indicators.map(row => [row.code, row.weight])),
 			screened?.assessment
 		)
+		const assessment = match
+			? {
+					...base,
+					riskLevel: "high" as const,
+					confidence: Math.max(base.confidence, match.confidence),
+				}
+			: base
 		return {
 			assessment,
+			matchedPatternId: match?.id,
+			patternEvidence: evidence,
 			findings: assessment.indicators.flatMap(code => {
 				const indicator = active.get(code)
 				return indicator ? [indicator] : []
@@ -128,7 +143,7 @@ export class ScamAssessmentService {
 		requestStartedAt?: number
 	}): Promise<CustomerAnswer> {
 		const result = await this.evaluate({ ...input, actorType: "customer" })
-		const { assessment, links, maskedQuery } = result
+		const { assessment, links, matchedPatternId, maskedQuery, patternEvidence } = result
 		const isUncertain = assessment.riskLevel === "uncertain"
 		const detected = input.classification.language ?? result.language
 		const language = replyLanguageFor(detected, input.sessionLanguage)
@@ -137,7 +152,8 @@ export class ScamAssessmentService {
 				assessment.riskLevel,
 				assessment.indicators,
 				language,
-				new Map(result.findings.map(row => [row.code, row.name]))
+				new Map(result.findings.map(row => [row.code, row.name])),
+				Boolean(matchedPatternId)
 			),
 			detected
 		)
@@ -160,10 +176,12 @@ export class ScamAssessmentService {
 					kind: links.kind,
 					contentMasked: maskedQuery,
 					extractedUrls: links.extractedUrls,
+					patternEvidence,
 				})
 				await tx.insert(scamAssessments).values({
 					...assessment,
 					submissionId: scamSubmissionId,
+					matchedPatternId,
 					guidanceKey: assessment.riskLevel,
 				})
 			},
@@ -178,6 +196,7 @@ export class ScamAssessmentService {
 			isIDontKnow: isUncertain,
 			scamAssessment: assessment,
 			scamSubmissionId,
+			...(matchedPatternId && { matchedScamPatternId: matchedPatternId }),
 		}
 	}
 }

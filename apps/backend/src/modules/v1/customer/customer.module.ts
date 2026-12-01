@@ -9,6 +9,7 @@ import { RatesModule } from "@/modules/v1/rates/rates.module"
 import { TrackingModule } from "@/modules/v1/tracking/tracking.module"
 
 import { ChannelAdapterRegistry, WebWidgetChannelAdapter } from "../channels/channel-adapter"
+import { ScamPatternsModule } from "../scam-patterns/scam-patterns.module"
 import { AllowedOriginGuard } from "./allowed-origin.guard"
 import { ChannelsService } from "./channels.service"
 import { ConversationService } from "./conversation.service"
@@ -31,7 +32,14 @@ import { ScamAssessmentService } from "./scam-assessment.service"
  * `ChannelsService` (CHN-1) backs the allowed-origin guard on the customer routes.
  */
 @Module({
-	imports: [KnowledgeModule, TrackingModule, AnalyticsModule, AssistantModule, RatesModule],
+	imports: [
+		KnowledgeModule,
+		TrackingModule,
+		AnalyticsModule,
+		AssistantModule,
+		RatesModule,
+		ScamPatternsModule,
+	],
 	controllers: [CustomerController],
 	providers: [
 		CustomerSessionService,

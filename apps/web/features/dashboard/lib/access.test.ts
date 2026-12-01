@@ -198,6 +198,7 @@ describe("navItems", () => {
 			"Agent inbox",
 			"Transcripts",
 			"Scam Reports",
+			"Scam Patterns",
 			"Deflection KPI",
 			"User Management",
 			"Evaluation",
@@ -219,6 +220,8 @@ describe("navItems", () => {
 		expect(labels(["scam.reports.view"])).toContain("Scam Reports")
 		expect(labels(["scam.reports.validate"])).not.toContain("Scam Reports")
 		expect(labels([])).not.toContain("Scam Reports")
+		expect(labels(["scam.reports.validate"])).toContain("Scam Patterns")
+		expect(labels(["scam.reports.view"])).not.toContain("Scam Patterns")
 	})
 
 	it("gates both SCM-2 destinations with the same permission", () => {
