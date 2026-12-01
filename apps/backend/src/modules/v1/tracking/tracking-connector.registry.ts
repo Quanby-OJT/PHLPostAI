@@ -10,6 +10,14 @@ export class TrackingConnectorRegistry {
 		this.sources = new Map(sources.map(source => [source.code, source]))
 	}
 
+	has(code: string): boolean {
+		return this.sources.has(code)
+	}
+
+	codes(): string[] {
+		return [...this.sources.keys()]
+	}
+
 	get(code: string): TrackingSource {
 		const source = this.sources.get(code)
 		if (!source) {
