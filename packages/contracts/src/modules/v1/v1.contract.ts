@@ -1,6 +1,7 @@
 import { oc } from "@orpc/contract"
 
 import { analyticsContract } from "./analytics/analytics.contract.js"
+import { auditContract } from "./audit/audit.contract.js"
 import { apiKeysContract } from "./apikeys/apikeys.contract.js"
 import { assistantContract } from "./assistant/assistant.contract.js"
 import { channelsContract } from "./channels/channels.contract.js"
@@ -45,6 +46,7 @@ export const v1Contract = oc.prefix("/v1").router(
 		rates: ratesContract,
 		scamReports: scamReportsContract,
 		scam: scamContract,
+		audit: auditContract,
 	})
 )
 

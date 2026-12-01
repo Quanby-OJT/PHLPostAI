@@ -6,6 +6,12 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/core/components/ui/button"
 import { Field, FieldLabel } from "@/core/components/ui/field"
 import { Input } from "@/core/components/ui/input"
+import {
+	InputOTP,
+	InputOTPGroup,
+	InputOTPSeparator,
+	InputOTPSlot,
+} from "@/core/components/ui/input-otp"
 import { authClient } from "@/services/better-auth/auth-client"
 
 /**
@@ -57,21 +63,50 @@ export function TwoFactorChallengeForm() {
 		<form onSubmit={onSubmit} className="mx-auto flex w-full max-w-sm flex-col gap-6" noValidate>
 			<h1 className="text-center text-2xl font-semibold">Enter your code</h1>
 			<Field>
-				<FieldLabel htmlFor="two-factor-code">
+				<FieldLabel htmlFor="two-factor-code" className="justify-center text-center">
 					{useRecovery ? "Recovery code" : "Code from your authenticator app"}
 				</FieldLabel>
-				<Input
-					id="two-factor-code"
-					name="code"
-					inputMode={useRecovery ? "text" : "numeric"}
-					autoComplete="one-time-code"
-					autoFocus
-					required
-					value={code}
-					onChange={e => setCode(e.target.value)}
-					aria-invalid={message ? true : undefined}
-					aria-describedby={message ? "two-factor-error" : undefined}
-				/>
+				{useRecovery ? (
+					<Input
+						id="two-factor-code"
+						name="code"
+						inputMode="text"
+						autoComplete="one-time-code"
+						autoFocus
+						required
+						value={code}
+						onChange={e => setCode(e.target.value)}
+						aria-invalid={message ? true : undefined}
+						aria-describedby={message ? "two-factor-error" : undefined}
+					/>
+				) : (
+					<InputOTP
+						id="two-factor-code"
+						name="code"
+						containerClassName="w-full justify-center"
+						maxLength={6}
+						inputMode="numeric"
+						autoComplete="one-time-code"
+						autoFocus
+						required
+						value={code}
+						onChange={setCode}
+						aria-invalid={message ? true : undefined}
+						aria-describedby={message ? "two-factor-error" : undefined}
+					>
+						<InputOTPGroup>
+						<InputOTPSlot index={0} />
+						<InputOTPSlot index={1} />
+						<InputOTPSlot index={2} />
+						</InputOTPGroup>
+						<InputOTPSeparator />
+						<InputOTPGroup>
+						<InputOTPSlot index={3} />
+						<InputOTPSlot index={4} />
+						<InputOTPSlot index={5} />
+						</InputOTPGroup>
+					</InputOTP>
+				)}
 			</Field>
 			{message ? (
 				<p id="two-factor-error" role="alert" className="text-destructive text-sm">

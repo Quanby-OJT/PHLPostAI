@@ -37,6 +37,12 @@ vi.mock("@/features/user-management/api/rbac.hooks", () => ({
 		isError: false,
 		error: null,
 	}),
+	useResetSecondFactorMutation: () => ({
+		mutate: vi.fn(),
+		isPending: false,
+		isError: false,
+		error: null,
+	}),
 }))
 
 function fillForm() {
