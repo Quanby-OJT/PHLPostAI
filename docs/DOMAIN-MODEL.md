@@ -129,6 +129,7 @@ All tables are defined with `createTable` in `packages/db/src/schema.ts` and shi
 |---|---|---|
 | `channels` | `code`, `name`, `is_enabled`, `config` (jsonb) | Seeded with `web-widget`. Disable, never delete, once used. `config.allowedOrigins` (string array) lists the origins allowed to call the public chat API (CHN-1); `config.welcomeText` is the customer-facing greeting (CHN-2). |
 | `customer_sessions` | `token_hash`, `channel_code`, `language`, `consented_at`, `last_seen_at` | No name, email, or phone. Expire after inactivity. `language` is the reply language picked in the widget menu (CNV-4). |
+| `two_factor` *(ADM-2)* | `secret`, `backup_codes`, `user_id`, `verified`, `failed_verification_count`, `locked_until` | One authenticator app per staff user, deleted with the user. Added with `users.two_factor_enabled`, which is `false` until enrolment is confirmed. Staff sessions without a confirmed factor reach no route (ADM-2). |
 | `conversations` *(template)* | + `customer_session_id`, `channel_code`, `status`, `language`, `resolved_by`, `closed_at`, `legal_hold` | State machine 5.1. `user_id` stays null for customers. |
 | `messages` _(template)_ | + `sender`, `agent_id?`, `inquiry_category`, `is_eligible`, `confidence`, `retrieval_score`, `groundedness_result`, `output_tokens`, `language`, `answer_kind` (`answer`/`uncertain`/`refusal`/`tool`) | Insert-only. Personal data is masked before storage. `inquiry_category` uses the domain category codes, and `is_eligible` is copied from the category at the moment the message is stored (CNV-2); `language` is the detected language (`en`/`fil`/`ceb`/`ilo`), `unsupported` when a message is in an unsupported language outside those four (CNV-4), else the session's; Confidence is derived from retrieval score and groundedness result; tool answers use tool certainty. |
 | `inquiry_categories` | `code`, `name`, `is_eligible`, `is_active` | Changing `is_eligible` applies to new messages only. Seeded with the seven domain codes (PRD A2 eligibility). Admins can add categories; the classifier chooses only from active ones. `other` is the fallback and can't be deactivated (CNV-2). |
@@ -187,6 +188,23 @@ All tables are defined with `createTable` in `packages/db/src/schema.ts` and shi
 `conversation_started` · `message_received` · `answer_sent` · `answer_blocked` · `injection_refused` · `throttled` · `tracking_lookup` · `escalated` · `escalation_claimed` · `escalation_transferred` · `escalation_missed` · `escalation_resolved` · `feedback_given` · `sentiment_labelled` · `scam_assessed` · `scam_reported` · `conversation_closed`
 
 The ANL-3 implementation also records `conversation_context` and `answer_classified` for its existing deflection view. These two deployed kinds are outside the current Linear catalog. [Linear Domain Model](https://linear.app/quanby/document/domain-model-glossary-entities-state-machines-permission-keys-f47d0eb3f21a)
+
+### ADM audit actions
+
+Implementation-specific audit actions, submitted for reviewer confirmation. Each is keyed by the affected row or route.
+
+- `users.accounts.create` (ADM-1): staff account created. Resource `user`.
+- `users.mfa.reset` (ADM-2): second factor reset. Resource `user`.
+- `conversations.transcript.viewed` (ADM-3): transcript opened. Resource `conversations`, keyed by Conversation id.
+- `audit.log.exported` (ADM-4): audit export made. Resource `audit_log`; `after` holds the format, row count and filters.
+- `auth.sign_in.succeeded` (ADM-4 in-scope sign-in events): a password sign-in completed for an account without a second factor. Resource `user`, keyed by user id.
+- `auth.sign_in.refused`: a password sign-in refused. Actor and resource are null, because the email is never stored; `after` holds the outcome and the Better Auth error code.
+- `auth.mfa.totp_verified`: a TOTP code verified, at sign-in or when an authenticator app is confirmed. Resource `user`.
+- `auth.mfa.totp_refused`: a TOTP code refused. Same shape as `auth.sign_in.refused`.
+- `auth.mfa.recovery_code_used` (ADM-2): a recovery code used to sign in. Resource `user`.
+- `auth.mfa.recovery_code_refused`: a recovery code refused. Same shape as `auth.sign_in.refused`.
+
+**Audit outcome (ADM-4), proposed.** An entry's outcome is `after.outcome` when that field is set, so a denial written with `after.outcome = denied` reads `denied`. Otherwise it is `denied` when the action ends in `.denied`, `_refused`, `.refused` or `_failed`, and `recorded` for all other actions. The RBAC guard writes `rbac.denied` with `after.outcome = denied` and the requesting IP address.
 
 ## 5. State machines
 
@@ -262,6 +280,6 @@ Only a holder of `scam.reports.validate` sets a finding. The customer-facing ass
 | `chunks`, `documents` _(template)_ | template ingestion                     | knowledge                                     | Knowledge indexes and de-indexes only through the template's ingestion service; it never writes chunks directly. The idempotent upsert on content hash must survive. |
 | `interaction_events`               | analytics (creates the table in ANL-1) | every epic                                    | Other epics call `EventService.record(kind, …)`. Nobody updates or deletes rows.                                                                                     |
 | `assistant_settings`               | conversation (first consumer, CNV-3)   | escalation, admin, analytics                  | All reads go through `SettingsService.get(key)`; all writes through `SettingsService.set`, which audits.                                                             |
-| `audit_log` _(template)_           | template                               | every epic                                    | Only `AuditService.record` inserts.                                                                                                                                  |
+| `audit_log` _(template)_           | template                               | every epic                                    | Only `AuditService.writeAudit` inserts. The database refuses UPDATE, DELETE and TRUNCATE (triggers `audit_log_no_update_delete` and `audit_log_no_truncate`); no retention job touches `audit_log`.                                                                                                                                  |
 | `escalations`                      | escalation                             | analytics, scam-protection                    | Only `EscalationService` changes `status`. Scam reports that need a person create an Escalation through it.                                                          |
 | `integration_log`                  | tracking (creates it in TRK-3)         | escalation connectors                         | Insert through `IntegrationLogService` only; no payload bodies.                                                                                                      |

@@ -6,11 +6,14 @@
 
 /** The entry this package hands to the backend's AuditService. */
 export interface AuthAuditEntry {
-	actorId: string
-	actorType: "user"
+	/** Null for a refused sign-in whose user is not known (the email is never stored). */
+	actorId: string | null
+	actorType: "user" | "system"
 	action: string
 	resourceType: "user"
-	resourceId: string
+	resourceId: string | null
+	/** Optional detail, for example the outcome and the refusal reason. */
+	after?: Record<string, unknown>
 }
 
 export type AuthAuditSink = (entry: AuthAuditEntry) => Promise<void>
