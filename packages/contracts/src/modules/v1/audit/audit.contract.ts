@@ -9,7 +9,7 @@ import {
 
 /**
  * Audit search and export (ADM-4). Search requires `audit.log.view`; export
- * requires `audit.log.export`. RbacGuard fails closed and audits the denial
+ * requires both `audit.log.view` and `audit.log.export`. RbacGuard fails closed and audits the denial
  * (403). A successful export writes an `audit.log.exported` Audit Entry.
  */
 export const auditContract = {
@@ -32,7 +32,7 @@ export const auditContract = {
 				path: "/audit/entries/export",
 				summary: "Export audit entries",
 				description:
-					"Download the filtered audit entries as CSV or JSON. Requires audit.log.export and writes an Audit Entry for the export.",
+					"Download the filtered audit entries as CSV or JSON. Requires audit.log.view and audit.log.export, and writes an Audit Entry for the export.",
 				tags: ["Audit"],
 			})
 			.input(AuditExportRequestSchema)

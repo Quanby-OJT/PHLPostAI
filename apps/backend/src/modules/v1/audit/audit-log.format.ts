@@ -83,7 +83,7 @@ export function toJson(entries: AuditEntry[]): string {
 }
 
 /**
- * RFC 4180 CSV. Cells beginning with = + - @ are prefixed with an apostrophe
+ * RFC 4180 CSV. Cells beginning with = + - @ TAB or CR are prefixed with an apostrophe
  * so a spreadsheet does not run audit text (which can contain user input) as
  * a formula.
  */
@@ -91,7 +91,7 @@ export function toCsv(entries: AuditEntry[]): string {
 	const escape = (value: unknown): string => {
 		if (value === null || value === undefined) return ""
 		let text = value instanceof Date ? value.toISOString() : typeof value === "object" ? JSON.stringify(value) : String(value)
-		if (/^[=+\-@]/.test(text)) text = `'${text}`
+		if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`
 		return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 	}
 	const lines = [CSV_COLUMNS.join(",")]

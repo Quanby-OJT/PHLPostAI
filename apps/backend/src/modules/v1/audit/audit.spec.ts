@@ -44,8 +44,8 @@ describe("AuditController permissions", () => {
 		expect(permissionsOf("search")).toEqual(["audit.log.view"])
 	})
 
-	it("export requires audit.log.export", () => {
-		expect(permissionsOf("export")).toEqual(["audit.log.export"])
+	it("export requires both audit.log.view and audit.log.export", () => {
+		expect(permissionsOf("export")).toEqual(["audit.log.view", "audit.log.export"])
 	})
 })
 
@@ -117,9 +117,28 @@ describe("CSV export", () => {
 		expect(csv).toContain('"he said ""hi"", then\nleft"')
 	})
 
-	it("neutralises spreadsheet formulas", () => {
-		const csv = toCsv([entry({ resourceId: "=HYPERLINK(\"http://x\")" })])
-		expect(csv).toContain("'=HYPERLINK")
+	it.each([
+		["equals", "=HYPERLINK(\"http://x\")", "'=HYPERLINK"],
+		["plus", "+SUM(1,2)", "'+SUM"],
+		["minus", "-2+3", "'-2+3"],
+		["at", "@cmd", "'@cmd"],
+	])("neutralises a leading %s", (_name, value, expected) => {
+		expect(toCsv([entry({ resourceId: value })])).toContain(expected)
+	})
+
+	it("neutralises a leading TAB followed by a formula", () => {
+		const cell = toCsv([entry({ resourceId: "\t=1+1" })]).split("\r\n")[1]?.split(",")[6]
+		expect(cell).toBe("'\t=1+1")
+	})
+
+	it("neutralises a leading CR and quotes the cell (it contains a line break)", () => {
+		const cell = toCsv([entry({ resourceId: "\r=1+1" })]).split("\r\n")[1]
+		expect(cell).toContain("\"'\r=1+1\"")
+	})
+
+	it("leaves ordinary values unchanged", () => {
+		const cell = toCsv([entry({ resourceId: "plain-value" })]).split("\r\n")[1]?.split(",")[6]
+		expect(cell).toBe("plain-value")
 	})
 
 	it("serialises before/after as JSON text", () => {
