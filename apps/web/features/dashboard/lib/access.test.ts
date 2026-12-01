@@ -197,6 +197,7 @@ describe("navItems", () => {
 			"Chat",
 			"Agent inbox",
 			"Transcripts",
+			"Audit log",
 			"Scam Reports",
 			"Deflection KPI",
 			"AI Monitoring",

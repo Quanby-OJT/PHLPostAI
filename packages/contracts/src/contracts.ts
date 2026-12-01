@@ -351,3 +351,7 @@ export {
 	UNTRANSLATED_POSTAL_TERMS,
 } from "./modules/v1/customer/postal-glossary.seed.js"
 export type { PostalGlossaryTerm } from "./modules/v1/customer/postal-glossary.seed.js"
+
+// Audit search and export (ADM-4) contract + schemas
+export { auditContract } from "./modules/v1/audit/audit.contract.js"
+export * from "./modules/v1/audit/audit.schema.js"

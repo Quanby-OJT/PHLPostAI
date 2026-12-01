@@ -23,6 +23,8 @@ import { ResetPasswordSchema } from "../api/reset-password.schema"
 
 interface ResetPasswordFormProps extends React.ComponentProps<"div"> {
 	token: string | null
+	/** "set" for a staff invitation, "reset" for a forgotten password. */
+	mode?: "reset" | "set"
 }
 
 function isTokenError(message: string) {
@@ -30,7 +32,7 @@ function isTokenError(message: string) {
 	return lower.includes("invalid") || lower.includes("expired") || lower.includes("token")
 }
 
-export function ResetPasswordForm({ token, className, ...props }: ResetPasswordFormProps) {
+export function ResetPasswordForm({ token, mode = "reset", className, ...props }: ResetPasswordFormProps) {
 	const {
 		mutateAsync: resetPassword,
 		isPending,
@@ -77,15 +79,17 @@ export function ResetPasswordForm({ token, className, ...props }: ResetPasswordF
 					>
 						<FieldGroup>
 							<div className="flex flex-col items-center gap-2 text-center">
-								<h1 className="text-2xl font-bold">Reset password</h1>
+								<h1 className="text-2xl font-bold">{mode === "set" ? "Set your password" : "Reset password"}</h1>
 								<p className="text-muted-foreground text-balance">
-									Choose a new password for your account
+									{mode === "set"
+										? "Choose a password to finish setting up your account"
+										: "Choose a new password for your account"}
 								</p>
 							</div>
 
 							{isSuccess && (
 								<div className="rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
-									Password reset. Redirecting to login…
+									{mode === "set" ? "Password set" : "Password reset"}. Redirecting to login…
 								</div>
 							)}
 
@@ -165,7 +169,7 @@ export function ResetPasswordForm({ token, className, ...props }: ResetPasswordF
 										? `Try again in ${secondsLeft}s`
 										: isPending
 											? "Resetting..."
-											: "Reset password"}
+											: mode === "set" ? "Set password" : "Reset password"}
 								</Button>
 							</Field>
 

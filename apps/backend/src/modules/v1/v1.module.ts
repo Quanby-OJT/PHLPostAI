@@ -4,6 +4,7 @@ import { env } from "@/config/env.config"
 
 import { AnalyticsModule } from "./analytics/analytics.module"
 import { MonitoringModule } from "./analytics/monitoring.module"
+import { AuditLogModule } from "./audit/audit.module"
 import { ApiKeysV1Module } from "./apikeys/apikeys.module"
 import { AssistantModule } from "./assistant/assistant.module"
 import { ChannelsModule } from "./channels/channels.module"
@@ -30,6 +31,7 @@ import { ScamModule } from "./scam/scam.module"
 		ApiKeysV1Module,
 		AnalyticsModule,
 		MonitoringModule,
+		AuditLogModule,
 		ChatModule,
 		ConversationTranscriptsModule,
 		ChannelsModule,
