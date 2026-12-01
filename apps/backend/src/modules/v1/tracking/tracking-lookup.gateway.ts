@@ -74,7 +74,7 @@ export class TrackingLookupGateway {
 			return { connectorCode, result: { outcome: "unavailable" } }
 		}
 
-		await this.onSuccess(connectorCode)
+		await this.onSuccess(connectorCode, admission)
 		await this.cache.set(connectorCode, numberHash, attempt, settings.cacheSeconds)
 		return { connectorCode, result: attempt }
 	}
@@ -124,8 +124,8 @@ export class TrackingLookupGateway {
 		}
 	}
 
-	private async onSuccess(connectorCode: string): Promise<void> {
-		if (!(await this.breaker.recordSuccess(connectorCode))) return
+	private async onSuccess(connectorCode: string, admission: Admission): Promise<void> {
+		if (!(await this.breaker.recordSuccess(connectorCode, admission))) return
 		this.logger.log(`Tracking connector "${connectorCode}" recovered; lookups resumed`)
 		await this.integrationLog.record({
 			connectorCode,

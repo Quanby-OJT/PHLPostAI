@@ -29,23 +29,10 @@ jest.mock("@/modules/v1/assistant/assistant-settings.service", () => ({
 	AssistantSettingsService: class AssistantSettingsService {},
 }))
 
-/** Just enough of ioredis for the breaker and the cache. */
+/** Just enough of ioredis for the result cache. */
 function fakeRedis(): RedisClient {
 	const strings = new Map<string, string>()
-	const hashes = new Map<string, Record<string, string>>()
 	return {
-		hgetall: async (key: string) => ({ ...(hashes.get(key) ?? {}) }),
-		hset: async (key: string, value: Record<string, string>) => {
-			hashes.set(key, { ...(hashes.get(key) ?? {}), ...value })
-			return 1
-		},
-		del: async (...keys: string[]) => {
-			keys.forEach(key => {
-				strings.delete(key)
-				hashes.delete(key)
-			})
-			return keys.length
-		},
 		get: async (key: string) => strings.get(key) ?? null,
 		set: async (key: string, value: string, ...args: unknown[]) => {
 			if (args.includes("NX") && strings.has(key)) return null
@@ -93,7 +80,7 @@ function gatewayWith(
 	const gateway = new TrackingLookupGateway(
 		new TrackingConnectorRegistry(sources),
 		settingsService as unknown as TrackingConnectorSettingsService,
-		options.breaker ?? new TrackingCircuitBreaker(redis),
+		options.breaker ?? new TrackingCircuitBreaker(null),
 		new TrackingResultCache(redis),
 		integrationLog as unknown as IntegrationLogService
 	)
@@ -135,6 +122,17 @@ describe("TrackingLookupGateway (TRK-3)", () => {
 			const { gateway } = gatewayWith([source], { breaker })
 
 			for (let i = 0; i < FAILURE_THRESHOLD; i += 1) await gateway.lookup(NUMBER, HASH)
+
+			expect((await breaker.snapshot("mock", 60_000)).state).toBe("open")
+		})
+
+		it("counts failures that happen at the same time", async () => {
+			const breaker = new TrackingCircuitBreaker(null)
+			const { gateway } = gatewayWith([failingSource()], { breaker })
+
+			await Promise.all(
+				Array.from({ length: FAILURE_THRESHOLD }, () => gateway.lookup(NUMBER, HASH))
+			)
 
 			expect((await breaker.snapshot("mock", 60_000)).state).toBe("open")
 		})
@@ -214,16 +212,6 @@ describe("TrackingLookupGateway (TRK-3)", () => {
 
 			expect(admissions.sort()).toEqual(["open", "trial"])
 		})
-	})
-
-	it("shares breaker state through Redis, so every replica agrees", async () => {
-		const redis = fakeRedis()
-		const replicaA = new TrackingCircuitBreaker(redis)
-		const replicaB = new TrackingCircuitBreaker(redis)
-
-		for (let i = 0; i < FAILURE_THRESHOLD; i += 1) await replicaA.recordFailure("mock", "closed")
-
-		expect(await replicaB.admit("mock", 60_000, 5_000)).toBe("open")
 	})
 
 	describe("timeout and retry", () => {
