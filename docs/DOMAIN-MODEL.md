@@ -197,6 +197,12 @@ Implementation-specific audit actions, submitted for reviewer confirmation. Each
 - `users.mfa.reset` (ADM-2): second factor reset. Resource `user`.
 - `conversations.transcript.viewed` (ADM-3): transcript opened. Resource `conversations`, keyed by Conversation id.
 - `audit.log.exported` (ADM-4): audit export made. Resource `audit_log`; `after` holds the format, row count and filters.
+- `auth.sign_in.succeeded` (ADM-4 in-scope sign-in events): a password sign-in completed for an account without a second factor. Resource `user`, keyed by user id.
+- `auth.sign_in.refused`: a password sign-in refused. Actor and resource are null, because the email is never stored; `after` holds the outcome and the Better Auth error code.
+- `auth.mfa.totp_verified`: a TOTP code verified, at sign-in or when an authenticator app is confirmed. Resource `user`.
+- `auth.mfa.totp_refused`: a TOTP code refused. Same shape as `auth.sign_in.refused`.
+- `auth.mfa.recovery_code_used` (ADM-2): a recovery code used to sign in. Resource `user`.
+- `auth.mfa.recovery_code_refused`: a recovery code refused. Same shape as `auth.sign_in.refused`.
 
 **Audit outcome (ADM-4), proposed.** An entry's outcome is `after.outcome` when that field is set, so a denial written with `after.outcome = denied` reads `denied`. Otherwise it is `denied` when the action ends in `.denied`, `_refused`, `.refused` or `_failed`, and `recorded` for all other actions. The RBAC guard writes `rbac.denied` with `after.outcome = denied` and the requesting IP address.
 

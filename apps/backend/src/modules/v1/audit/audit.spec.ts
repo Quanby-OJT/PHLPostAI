@@ -172,6 +172,12 @@ const PRIVILEGED_ROUTE_AUDITS: Array<{ route: string; action: string; source: st
 	{ route: "ADM-2 reset second factor", action: "users.mfa.reset", source: "modules/v1/rbac/rbac-admin.service.ts" },
 	{ route: "ADM-3 GET transcript (view)", action: "conversations.transcript.viewed", source: "modules/v1/conversations/conversation-transcripts.service.ts" },
 	{ route: "ADM-4 POST audit export", action: "audit.log.exported", source: "modules/v1/audit/audit-log.service.ts" },
+	{ route: "Sign-in: password accepted (no second factor pending)", action: "auth.sign_in.succeeded", source: "../../../packages/auth/src/mfa-audit.ts" },
+	{ route: "Sign-in: password refused", action: "auth.sign_in.refused", source: "../../../packages/auth/src/mfa-audit.ts" },
+	{ route: "Sign-in: TOTP code verified", action: "auth.mfa.totp_verified", source: "../../../packages/auth/src/mfa-audit.ts" },
+	{ route: "Sign-in: TOTP code refused", action: "auth.mfa.totp_refused", source: "../../../packages/auth/src/mfa-audit.ts" },
+	{ route: "Sign-in: recovery code used", action: "auth.mfa.recovery_code_used", source: "../../../packages/auth/src/mfa-audit.ts" },
+	{ route: "Sign-in: recovery code refused", action: "auth.mfa.recovery_code_refused", source: "../../../packages/auth/src/mfa-audit.ts" },
 	{ route: "Any denied privileged route (403)", action: "rbac.denied", source: "shared/guards/rbac.guard.ts" },
 ]
 
