@@ -2,8 +2,8 @@ import { ForbiddenException, UnauthorizedException, type ExecutionContext } from
 import { Reflector } from "@nestjs/core"
 import { Test, type TestingModule } from "@nestjs/testing"
 
-import { AuditService } from "@/common/audit/audit.service"
 import { ApiKeysService } from "@/common/apikeys/apikeys.service"
+import { AuditService } from "@/common/audit/audit.service"
 import { RbacService } from "@/common/rbac/rbac.service"
 
 import { RbacGuard } from "./rbac.guard"
@@ -22,7 +22,6 @@ jest.mock("@orpc/server", () => ({
 	},
 	implement: jest.fn(() => ({ handler: jest.fn((fn: () => unknown) => fn()) })),
 }))
-
 
 jest.mock("@/common/rbac/rbac.service", () => ({
 	RbacService: jest.fn().mockImplementation(() => ({
@@ -192,6 +191,18 @@ describe("RbacGuard", () => {
 		await expect(guard.canActivate(buildContext({ user: { id: "u1" } }))).resolves.toBe(true)
 	})
 
+	it("allows an export-only user through an any-permission policy", async () => {
+		reflector.getAllAndOverride.mockReturnValue({
+			any: ["reports.reports.view", "reports.reports.export"],
+		})
+		rbacService.hasAllPermissions.mockImplementation(
+			async (_userId: string, keys: string[]) =>
+				keys.length === 0 || keys[0] === "reports.reports.export"
+		)
+
+		await expect(guard.canActivate(buildContext({ user: { id: "exporter" } }))).resolves.toBe(true)
+	})
+
 	it("does not audit when access is granted", async () => {
 		reflector.getAllAndOverride.mockReturnValue(["users.roles.manage"])
 		rbacService.hasAllPermissions.mockResolvedValue(true)
@@ -246,6 +257,27 @@ describe("RbacGuard", () => {
 					requiredPermissions: ["corpus.documents.upload", "corpus.ingest.run"],
 					ip: "203.0.113.7",
 				},
+			})
+		)
+	})
+
+	it("audits denial when an any-permission policy has no matching grant", async () => {
+		reflector.getAllAndOverride.mockReturnValue({
+			any: ["reports.reports.view", "reports.reports.export"],
+		})
+		rbacService.hasAllPermissions.mockResolvedValue(false)
+		rbacService.getMissingPermissions.mockResolvedValue([])
+
+		await expect(guard.canActivate(buildContext({ user: { id: "u1" } }))).rejects.toBeInstanceOf(
+			ForbiddenException
+		)
+		expect(auditService.writeAudit).toHaveBeenCalledWith(
+			expect.objectContaining({
+				actorId: "u1",
+				action: "rbac.denied",
+				after: expect.objectContaining({
+					requiredAnyPermissions: ["reports.reports.view", "reports.reports.export"],
+				}),
 			})
 		)
 	})

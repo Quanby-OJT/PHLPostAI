@@ -55,6 +55,14 @@ describe("ReportsView export permissions", () => {
 		}
 	})
 
+	it("lets an export-only user select, run, and export a report", () => {
+		render(<ReportsView canView={false} canExport canManageSchedules={false} />)
+
+		expect(screen.getAllByText("Customer-service performance").length).toBeGreaterThan(0)
+		expect(screen.getByRole("button", { name: "Apply filters" })).toBeInTheDocument()
+		expect(screen.getByRole("button", { name: "Export CSV" })).toBeInTheDocument()
+	})
+
 	it("lets schedule managers configure schedules without report-view permission", () => {
 		render(<ReportsView canView={false} canExport={false} canManageSchedules />)
 

@@ -41,10 +41,7 @@ export class ReportSchedulesService {
 	}
 
 	async list(): Promise<ReportSchedule[]> {
-		const rows = await db
-			.select()
-			.from(reportSchedules)
-			.orderBy(desc(reportSchedules.createdAt))
+		const rows = await db.select().from(reportSchedules).orderBy(desc(reportSchedules.createdAt))
 		return rows.map(row => this.toSchedule(row))
 	}
 
@@ -142,10 +139,25 @@ export class ReportSchedulesService {
 	}
 
 	async getFile(id: string): Promise<ReportFile> {
-		const [row] = await db.select().from(reportFiles).where(eq(reportFiles.id, id))
+		const { file } = await this.getFileWithAuditDetails(id)
+		return file
+	}
+
+	async getFileWithAuditDetails(id: string): Promise<{
+		file: ReportFile
+		filters: Record<string, string> | null
+	}> {
+		const [row] = await db
+			.select({ file: reportFiles, filters: reportSchedules.filters })
+			.from(reportFiles)
+			.leftJoin(reportSchedules, eq(reportFiles.scheduleId, reportSchedules.id))
+			.where(eq(reportFiles.id, id))
 		if (!row) {
 			throw new ORPCError("NOT_FOUND", { message: `Report file ${id} not found` })
 		}
-		return row as ReportFile
+		return {
+			file: row.file as ReportFile,
+			filters: (row.filters as Record<string, string> | null) ?? null,
+		}
 	}
 }

@@ -15,7 +15,7 @@ export default async function ReportsPage() {
 	const canExport = canAccess(grants, { requiredPermission: "reports.reports.export" })
 	const canManageSchedules = canAccess(grants, { requiredPermission: "reports.schedules.manage" })
 
-	if (!hasAccess && !canManageSchedules) {
+	if (!hasAccess && !canExport && !canManageSchedules) {
 		return (
 			<div className="p-6">
 				<h1 className="text-lg font-semibold">Reports</h1>
@@ -30,7 +30,7 @@ export default async function ReportsPage() {
 	return (
 		<ReportsView
 			canView={hasAccess}
-			canExport={hasAccess && canExport}
+			canExport={canExport}
 			canManageSchedules={canManageSchedules}
 		/>
 	)

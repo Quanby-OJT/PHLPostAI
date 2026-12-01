@@ -68,7 +68,15 @@ def render_xlsx(title: str, columns: list[dict[str, str]], rows: list[dict[str, 
     for cell in sheet[1]:
         cell.font = Font(bold=True)
     for row in rows:
-        sheet.append([_cell(row.get(column["key"])) for column in columns])
+        values = []
+        for column in columns:
+            value = row.get(column["key"])
+            values.append(
+                value
+                if isinstance(value, (int, float)) and not isinstance(value, bool)
+                else _cell(value)
+            )
+        sheet.append(values)
     sheet.freeze_panes = "A2"
     buffer = io.BytesIO()
     workbook.save(buffer)

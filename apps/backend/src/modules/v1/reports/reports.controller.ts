@@ -4,26 +4,31 @@ import { implement } from "@orpc/server"
 import { AllowAnonymous, Session, type UserSession } from "@thallesp/nestjs-better-auth"
 import type { Request } from "express"
 
+import { AuditService } from "@/common/audit/audit.service"
 import { v1 } from "@/config/api-versions.config"
-import { RequirePermissions } from "@/shared/decorators/require-permissions.decorator"
+import {
+	RequireAnyPermission,
+	RequirePermissions,
+} from "@/shared/decorators/require-permissions.decorator"
 import { ServiceTokenGuard } from "@/shared/guards/service-token.guard"
 
 import { ReportSchedulesService } from "./report-schedules.service"
 import { ReportsService } from "./reports.service"
 
 /**
- * Reporting console (RP-1). Viewing requires reports.reports.view; exports
- * additionally require reports.reports.export; schedule management requires
+ * Reporting console (RP-1). Viewing or exporting allows report reads; file
+ * exports and downloads require reports.reports.export. Schedule management requires
  * reports.schedules.manage (RbacGuard, denials audited).
  */
 @Controller()
 export class ReportsController {
 	constructor(
 		private readonly reportsService: ReportsService,
-		private readonly schedulesService: ReportSchedulesService
+		private readonly schedulesService: ReportSchedulesService,
+		private readonly auditService: AuditService
 	) {}
 
-	@RequirePermissions("reports.reports.view")
+	@RequireAnyPermission("reports.reports.view", "reports.reports.export")
 	@Implement(v1.reports.reports.list)
 	async listReports() {
 		return implement(v1.reports.reports.list).handler(async () => {
@@ -31,7 +36,7 @@ export class ReportsController {
 		})
 	}
 
-	@RequirePermissions("reports.reports.view")
+	@RequireAnyPermission("reports.reports.view", "reports.reports.export")
 	@Implement(v1.reports.reports.run)
 	async runReport() {
 		return implement(v1.reports.reports.run).handler(async ({ input }) => {
@@ -39,17 +44,26 @@ export class ReportsController {
 		})
 	}
 
-	@RequirePermissions("reports.reports.view", "reports.reports.export")
+	@RequirePermissions("reports.reports.export")
 	@Implement(v1.reports.reports.export)
 	async exportReport(
 		@Session() session: UserSession,
 		@Req() request: Request & { id?: string | number }
 	) {
 		return implement(v1.reports.reports.export).handler(async ({ input }) => {
-			return this.reportsService.export(input.key, input.filters, input.format, {
+			const exported = await this.reportsService.export(input.key, input.filters, input.format, {
 				userId: session.user.id,
 				requestId: String(request.id ?? crypto.randomUUID()),
 			})
+			await this.auditService.writeAudit({
+				actorId: session.user.id,
+				actorType: "user",
+				action: "reports.export",
+				resourceType: "report",
+				resourceId: input.key,
+				after: { reportKey: input.key, format: input.format, filters: input.filters },
+			})
+			return exported
 		})
 	}
 
@@ -90,7 +104,7 @@ export class ReportsController {
 
 	// ── RP-6: generated files ───────────────────────────────────────────────
 
-	@RequirePermissions("reports.reports.view")
+	@RequireAnyPermission("reports.reports.view", "reports.reports.export")
 	@Implement(v1.reports.files.list)
 	async listFiles() {
 		return implement(v1.reports.files.list).handler(async () => {
@@ -98,11 +112,20 @@ export class ReportsController {
 		})
 	}
 
-	@RequirePermissions("reports.reports.view", "reports.reports.export")
+	@RequirePermissions("reports.reports.export")
 	@Implement(v1.reports.files.get)
-	async getFile() {
+	async getFile(@Session() session: UserSession) {
 		return implement(v1.reports.files.get).handler(async ({ input }) => {
-			return this.schedulesService.getFile(input.id)
+			const { file, filters } = await this.schedulesService.getFileWithAuditDetails(input.id)
+			await this.auditService.writeAudit({
+				actorId: session.user.id,
+				actorType: "user",
+				action: "reports.file.download",
+				resourceType: "report_file",
+				resourceId: file.id,
+				after: { reportKey: file.reportKey, format: file.format, filters },
+			})
+			return file
 		})
 	}
 

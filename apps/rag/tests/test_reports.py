@@ -48,7 +48,9 @@ def test_xlsx_roundtrips_through_openpyxl():
 
     assert [cell.value for cell in sheet[1]] == ["When", "Action", "Count"]
     assert sheet.cell(row=2, column=2).value == "chat.query.submit"
-    assert sheet.cell(row=3, column=3).value == "2"  # stringified cells
+    assert sheet.cell(row=2, column=3).value == 5
+    assert sheet.cell(row=3, column=3).value == 2
+    assert isinstance(sheet.cell(row=3, column=3).value, int)
     assert sheet.max_row == 3
 
 

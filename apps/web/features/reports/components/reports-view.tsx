@@ -165,14 +165,15 @@ export function ReportsView({
 	canExport: boolean
 	canManageSchedules: boolean
 }) {
-	const { data: definitions, isPending, error: listError } = useReportsListQuery(canView)
+	const canReadOrExport = canView || canExport
+	const { data: definitions, isPending, error: listError } = useReportsListQuery(canReadOrExport)
 	const [selectedKey, setSelectedKey] = useState<string | null>(null)
 	const [draftFilters, setDraftFilters] = useState<Record<string, string>>({})
 	const [appliedFilters, setAppliedFilters] = useState<Record<string, string>>({})
 	const [page, setPage] = useState(1)
 	const exportReport = useExportReportMutation()
 
-	const activeKey = canView ? (selectedKey ?? definitions?.[0]?.key ?? null) : null
+	const activeKey = canReadOrExport ? (selectedKey ?? definitions?.[0]?.key ?? null) : null
 	const definition = definitions?.find(item => item.key === activeKey)
 	const {
 		data: result,
@@ -186,7 +187,7 @@ export function ReportsView({
 	// rendered columns come from the RESULT, not the static definition.
 	const columns = result?.columns ?? definition?.columns ?? []
 
-	if (!canView) {
+	if (!canReadOrExport) {
 		return (
 			<div className="flex flex-col gap-4 p-6" data-testid="reports-view">
 				<SchedulesPanel
@@ -372,7 +373,7 @@ export function ReportsView({
 
 			<SchedulesPanel
 				definitions={definitions ?? []}
-				canView
+				canView={canView}
 				canManage={canManageSchedules}
 				canDownload={canExport}
 			/>

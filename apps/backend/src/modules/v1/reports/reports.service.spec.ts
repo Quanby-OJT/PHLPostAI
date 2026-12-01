@@ -91,6 +91,17 @@ describe("ReportsService (RP-1 framework)", () => {
 		})
 	})
 
+	it("refuses to silently truncate exports above the configured row cap", async () => {
+		mockSelect
+			.mockReturnValueOnce(chain([{ total: 10_001 }]))
+			.mockReturnValueOnce(chain([{ action: "first row" }]))
+
+		await expect(service.fullRun("audit-trail", {})).rejects.toMatchObject({
+			code: "BAD_REQUEST",
+			message: expect.stringContaining("above the export limit of 10000"),
+		})
+	})
+
 	it("runs the audit report with pagination applied to the query", async () => {
 		const countChain = chain([{ total: 120 }])
 		const rowsChain = chain([auditRow()])

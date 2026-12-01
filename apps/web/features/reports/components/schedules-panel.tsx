@@ -59,7 +59,7 @@ export function SchedulesPanel({
 	canView: boolean
 }) {
 	const { data: schedules, isError, error } = useSchedulesQuery(canManage)
-	const files = useReportFilesQuery(canView)
+	const files = useReportFilesQuery(canView || canDownload)
 	const create = useCreateScheduleMutation()
 	const update = useUpdateScheduleMutation()
 	const remove = useDeleteScheduleMutation()
