@@ -11,12 +11,36 @@ export { setAuthAuditSink, type AuthAuditEntry } from "./audit-sink.js"
 
 /** Audit action for a successful recovery-code sign-in (ADM-2). */
 export const MFA_RECOVERY_CODE_USED = "auth.mfa.recovery_code_used"
+/** Audit actions for sign-in events (ADM-4 in-scope: sign-in events confirmed present). */
+export const SIGN_IN_SUCCEEDED = "auth.sign_in.succeeded"
+export const SIGN_IN_REFUSED = "auth.sign_in.refused"
+export const MFA_TOTP_VERIFIED = "auth.mfa.totp_verified"
+export const MFA_TOTP_REFUSED = "auth.mfa.totp_refused"
+export const MFA_RECOVERY_CODE_REFUSED = "auth.mfa.recovery_code_refused"
+
+/**
+ * Records a refused sign-in step. The user is not attributed: the request body (email, password,
+ * code) is never stored. The reason is the Better Auth error code, which names no secret.
+ */
+async function recordRefusal(action: string, error: APIError): Promise<void> {
+	const reason = (error as { body?: { code?: unknown } }).body?.code
+	await recordAuthAudit({
+		actorId: null,
+		actorType: "system",
+		action,
+		resourceType: "user",
+		resourceId: null,
+		after: { outcome: "denied", reason: typeof reason === "string" ? reason : "UNKNOWN" },
+	})
+}
 
 type DbClient = ReturnType<typeof createDBClient>
 
 /**
- * ADM-2: Better Auth after-hook for the two-factor routes. It acts only on successful responses.
+ * ADM-2 and ADM-4: Better Auth after-hook for the sign-in and two-factor routes.
  *
+ * - A successful password sign-in (no second factor pending) is audited, and so is a refused one.
+ * - TOTP and recovery-code results are audited, successes and refusals alike.
  * - A successful recovery-code sign-in is audited. The plugin consumes the code, so it works once.
  * - When a signed-in account confirms its authenticator app, the current session is moved to the
  *   normal staff lifetime. Until then it keeps the short enrolment lifetime set in config.ts.
@@ -68,7 +92,13 @@ async function capEnrolmentSession(
 export function createMfaAfterHook(db: DbClient) {
 	return createAuthMiddleware(async ctx => {
 		const returned: unknown = ctx.context.returned
-		if (returned instanceof APIError) return
+
+		if (returned instanceof APIError) {
+			if (ctx.path === "/sign-in/email") await recordRefusal(SIGN_IN_REFUSED, returned)
+			else if (ctx.path === "/two-factor/verify-totp") await recordRefusal(MFA_TOTP_REFUSED, returned)
+			else if (ctx.path === "/two-factor/verify-backup-code") await recordRefusal(MFA_RECOVERY_CODE_REFUSED, returned)
+			return
+		}
 
 		if (ctx.path === "/two-factor/verify-backup-code") {
 			const userId = (returned as { user?: { id?: unknown } } | undefined)?.user?.id
@@ -84,6 +114,19 @@ export function createMfaAfterHook(db: DbClient) {
 		}
 
 		if (ctx.path === "/two-factor/verify-totp") {
+			// Covers the sign-in challenge and the confirmation of a new authenticator app.
+			const userId =
+				(returned as { user?: { id?: unknown } } | undefined)?.user?.id ??
+				(ctx.context.session as { user?: { id?: unknown } } | null | undefined)?.user?.id
+			if (typeof userId === "string") {
+				await recordAuthAudit({
+					actorId: userId,
+					actorType: "user",
+					action: MFA_TOTP_VERIFIED,
+					resourceType: "user",
+					resourceId: userId,
+				})
+			}
 			const sessionId = (ctx.context.session as { session?: { id?: string } } | null | undefined)
 				?.session?.id
 			if (!sessionId) return
@@ -96,13 +139,25 @@ export function createMfaAfterHook(db: DbClient) {
 			return
 		}
 
-		// Sign-in with a password for an account without a confirmed factor. The session was
-		// created by the session.create hook; this caps the cookie the response carries.
+		// Sign-in with a password. An account with a second factor gets no token here (the
+		// challenge follows), so the success is audited at the TOTP or recovery-code step instead.
 		if (ctx.path === "/sign-in/email") {
 			const result = returned as
-				| { token?: string; user?: { twoFactorEnabled?: boolean } }
+				| { token?: string; user?: { id?: unknown; twoFactorEnabled?: boolean } }
 				| null
 				| undefined
+			// The hook can see a token and user even when the second factor is still pending, so
+			// the success check also requires that the account has no second factor.
+			if (result?.token && typeof result.user?.id === "string" && result.user.twoFactorEnabled !== true) {
+				await recordAuthAudit({
+					actorId: result.user.id,
+					actorType: "user",
+					action: SIGN_IN_SUCCEEDED,
+					resourceType: "user",
+					resourceId: result.user.id,
+				})
+			}
+			// Sign-in for an account without a confirmed factor: cap the cookie it carries.
 			if (!result?.token || !result.user || result.user.twoFactorEnabled === true) return
 			const [row] = await db
 				.select({ id: sessions.id })

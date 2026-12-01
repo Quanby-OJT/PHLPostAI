@@ -45,7 +45,7 @@ export async function sendStaffInvitation(input: { userId: string; email: string
 		expiresAt: new Date(Date.now() + INVITATION_TTL_SECONDS * 1000),
 	})
 
-	const resetUrl = `${authEnv.APP_WEB_URL}/reset-password?token=${token}`
+	const resetUrl = `${authEnv.APP_WEB_URL}/reset-password?token=${token}&mode=set`
 	const message = buildResetPasswordEmail({ resetUrl, userEmail: input.email, mode: "set" })
 	await sendMail(mailer(), authEnv.MAIL_FROM, {
 		to: input.email,

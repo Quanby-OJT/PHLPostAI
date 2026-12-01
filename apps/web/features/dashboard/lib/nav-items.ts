@@ -95,6 +95,14 @@ export const navItems: readonly DashboardNavItem[] = [
 		requiredPermission: "conversations.transcripts.view",
 	},
 	{
+		// ADM-4: search and export the audit trail (every export is itself audited).
+		label: "Audit log",
+		href: "/audit",
+		icon: CheckmarkBadge01Icon,
+		section: "Administration",
+		requiredPermission: "audit.log.view",
+	},
+	{
 		label: "Scam Reports",
 		href: "/scam-reports",
 		icon: CheckmarkBadge01Icon,
