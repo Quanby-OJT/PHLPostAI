@@ -228,6 +228,43 @@ _Knowledge Manager_ role and another the _Knowledge Approver_ role, then:
 3. **Deactivate** removes the article from answers at once and clears the
    response cache. If the cache cannot be cleared, nothing changes.
 
+### Knowledge gaps (KB-3)
+
+**Knowledge gaps** (`/knowledge-gaps`, needs `knowledge.gaps.view`) lists the
+customer questions from the last 30 days that the assistant answered as
+`uncertain` (no article, or below the confidence threshold) or `refusal`,
+grouped by similar wording. Screening refusals store no question text, so in
+practice only uncertain answers appear. Each group shows its count, category,
+language and up to five example questions, already masked when they were stored.
+
+Grouping embeds the masked questions through the RAG service
+(`POST /internal/knowledge/gaps/embed`, nothing stored) and joins each question
+to the closest group in the same category and language whose average is at
+least 0.75 cosine similar. The job runs hourly; **Regroup now** runs it at once
+and is audited as `knowledge.gaps.rebuilt`. Open groups are rebuilt each run;
+groups in progress keep their draft and absorb matching new questions; resolved
+groups keep their state.
+
+Users who also hold `knowledge.articles.manage` see **Draft article** on an open
+group. It creates a Knowledge Article draft titled with the group's label,
+pre-filled with its example questions, marks the group **In progress**, and is
+audited as `knowledge.gap.draft_created`. After that article is approved, the
+next run marks the group **Resolved** once a similar question has been answered
+confidently (`answer_kind = answer`).
+
+Try it:
+
+1. Ask `/assistant` two or three questions with no article, worded alike (for
+   example "How do I renew my Postal ID?" and "Postal ID renewal steps?").
+2. As a Knowledge Manager, open **Knowledge gaps** and click **Regroup now**.
+   One group appears with the questions as examples.
+3. Click **Draft article**. The group shows **In progress**; the draft is on
+   **Knowledge base**. Write the answer, submit it, and approve it as another user.
+4. Ask a similar question again; once it is answered with citations, click
+   **Regroup now**. The group shows **Resolved**.
+5. Open the screen as a user without `knowledge.gaps.view`: the API answers 403
+   and the denial is audited.
+
 ## Public customer chat (CNV-1)
 
 The customer-facing assistant lives at **http://localhost:3001/assistant** and

@@ -692,6 +692,30 @@ export class RagGatewayService {
 		})
 	}
 
+	/** KB-3: embed already-masked unanswered questions so they can be grouped. Nothing is stored. */
+	async embedGapQuestions(input: {
+		texts: readonly string[]
+		principal: string
+		permissions: readonly string[]
+		correlationId: string
+	}): Promise<unknown> {
+		const token = this.mintServiceToken({
+			sub: input.principal,
+			permissions: input.permissions,
+			requestId: input.correlationId,
+			traceId: input.correlationId,
+		})
+		return this.forward("/internal/knowledge/gaps/embed", {
+			headers: {
+				"authorization": `Bearer ${token}`,
+				"content-type": "application/json",
+				"x-request-id": input.correlationId,
+			},
+			body: JSON.stringify({ texts: input.texts }),
+			failureMessage: "Question embedding unavailable",
+		})
+	}
+
 	/** KB-2: read service, zone and weight from a screened rates question. */
 	async extractRateQuery(input: {
 		text: string

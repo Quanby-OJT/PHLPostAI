@@ -164,6 +164,15 @@ describe("navItems", () => {
 		}
 		expect(getAccessibleNavItems(noAccess).map(item => item.label)).not.toContain("Knowledge base")
 
+		// KB-3: knowledge gaps need knowledge.gaps.view.
+		expect(
+			getAccessibleNavItems({
+				roles: [],
+				permissions: ["knowledge.gaps.view"],
+			}).map(item => item.label)
+		).toContain("Knowledge gaps")
+		expect(getAccessibleNavItems(noAccess).map(item => item.label)).not.toContain("Knowledge gaps")
+
 		// TRK-2: status explanations need tracking.explanations.manage.
 		expect(
 			getAccessibleNavItems({
@@ -203,6 +212,7 @@ describe("navItems", () => {
 			"Dashboard",
 			"Corpus",
 			"Knowledge base",
+			"Knowledge gaps",
 			"Postal rates",
 			"Status explanations",
 			"Tracking connectors",

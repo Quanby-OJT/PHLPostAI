@@ -37,10 +37,13 @@ async function request<T>(path: string, schema: ZodType<T>, method = "GET", body
 }
 
 export function useScamPatterns(page: number, id?: string) {
-	const query = new URLSearchParams({ page: String(page), ...(id && { id }) })
 	return useQuery({
 		queryKey: [...root, page, id],
-		queryFn: () => request(`?${query}`, ScamPatternPageResultSchema),
+		queryFn: () =>
+			request(
+				`?${new URLSearchParams({ page: String(page), ...(id && { id }) })}`,
+				ScamPatternPageResultSchema
+			),
 		retry: (count, error) => count < 2 && !(error instanceof ApiError && error.status < 500),
 	})
 }

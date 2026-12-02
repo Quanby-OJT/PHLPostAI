@@ -214,6 +214,12 @@ All tables are defined with `createTable` in `packages/db/src/schema.ts` and shi
 - The backend acceptance suite `apps/backend/test/scam-patterns.e2e-spec.ts` uses a seeded loopback database named `phlpost_scm4_qa`, the loopback API on port 3040, and its own deterministic RAG fixture on port 18440. The widget origin is port 3041. Set `SCM4_E2E_PASSWORD` to the seeded fixture password and run `pnpm --filter @repo/backend test:e2e --runTestsByPath test/scam-patterns.e2e-spec.ts`.
 - An uncertain scam assessment is stored as an uncertain Message for conversation closure and deflection reporting. The public assessment response keeps its `tool` answer kind and carries the `uncertain` risk level.
 
+### KB-3 knowledge gap conventions
+
+- A knowledge gap question is a customer Message whose following assistant Message has `answer_kind` `uncertain` or `refusal`, from the last 30 days. Its `inquiry_category` and `language` become the group's `category` and `language`; the stored masked text is the example. Screening refusals store no question text and are skipped.
+- Grouping uses the template embeddings with a fixed cosine threshold of 0.75 within one category and language; no setting key. Open groups are rebuilt hourly or on demand; `in_progress` groups keep `draft_article_id` and absorb matching questions; `resolved` groups are kept. A group becomes `resolved` when its draft article has an approved version and a similar question is later answered with `answer_kind` `answer`.
+- Audit actions, submitted for reviewer confirmation: `knowledge.gap.draft_created` on `knowledge_gap` (keyed by the gap id; `after` holds the status and `draftArticleId`) and `knowledge.gaps.rebuilt` on `knowledge_gaps` (no id; `after` holds the group, question and resolved counts). The draft itself is audited by KB-1 as `knowledge.article.create`.
+
 ### Risk Indicator and Official Contact maintenance
 
 - `scam.indicators.manage` permits listing and changing Risk Indicators, listing and adding Official Contacts, and previewing an assessment. The audit action identifiers used by this implementation are `scam.indicator.create` and `scam.indicator.update` on `risk_indicator` and `scam.official_contact.create` on `official_contact`. Each configuration audit uses the row UUID as its resource ID and updates include `before` and `after`. Permission denials use the existing `rbac.denied` action. Preview has no customer writes and its text stays out of the audit.
