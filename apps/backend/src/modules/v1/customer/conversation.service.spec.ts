@@ -33,6 +33,8 @@ let maxTurnIndex: number | null = null
 let insertCounter = 0
 let lockedConversationStatus = "ai_active"
 let categoryRows: { code: string; isEligible: boolean; isActive: boolean }[] = []
+let lockedMessageRow: Record<string, unknown> | null = null
+const messageUpdates: Record<string, unknown>[] = []
 
 function chainedInsert(table?: { name?: string }) {
 	return {
@@ -90,10 +92,22 @@ const tx = {
 				}),
 			}
 		}
+		if (Object.keys(selection).length === 0) {
+			return {
+				from: () => ({
+					where: () => ({ for: async () => (lockedMessageRow ? [lockedMessageRow] : []) }),
+				}),
+			}
+		}
 		throw new Error("Unexpected transaction select")
 	},
 	insert: chainedInsert,
-	update: () => ({ set: () => ({ where: async () => undefined }) }),
+	update: () => ({
+		set: (values: Record<string, unknown>) => {
+			messageUpdates.push(values)
+			return { where: async () => undefined }
+		},
+	}),
 }
 jest.mock("@/common/database/database.client", () => ({
 	db: {
@@ -128,6 +142,8 @@ describe("ConversationService (CNV-1 sole writer)", () => {
 		lockedConversationStatus = "ai_active"
 		ownedRows = []
 		categoryRows = [{ code: "other", isEligible: false, isActive: true }]
+		lockedMessageRow = null
+		messageUpdates.length = 0
 	})
 
 	describe("opening a customer conversation", () => {
@@ -472,6 +488,55 @@ describe("ConversationService (CNV-1 sole writer)", () => {
 				},
 				tx
 			)
+		})
+	})
+
+	describe("marking an inaccurate answer (ANL-8)", () => {
+		it("stores the note and actor as an annotation without editing message content", async () => {
+			lockedMessageRow = {
+				id: "message-1",
+				conversationId: "conversation-1",
+				role: "assistant",
+				inquiryCategory: "rates",
+				language: "en",
+				content: "Stored answer remains unchanged",
+				flaggedInaccurateAt: null,
+			}
+
+			const marked = await service.markAnswerInaccurate({
+				messageId: "message-1",
+				userId: "reviewer-1",
+				note: "The rate is outdated",
+			})
+
+			expect(messageUpdates).toEqual([
+				expect.objectContaining({ flaggedBy: "reviewer-1", flagNote: "The rate is outdated" }),
+			])
+			expect(marked).toMatchObject({
+				messageId: "message-1",
+				conversationId: "conversation-1",
+				category: "rates",
+				language: "en",
+				note: "The rate is outdated",
+			})
+			expect(marked.flaggedAt).toEqual(expect.any(String))
+		})
+
+		it("does not allow a message to be marked twice", async () => {
+			lockedMessageRow = {
+				id: "message-1",
+				role: "assistant",
+				flaggedInaccurateAt: new Date("2026-12-01T00:00:00.000Z"),
+			}
+
+			await expect(
+				service.markAnswerInaccurate({
+					messageId: "message-1",
+					userId: "reviewer-1",
+					note: "Incorrect",
+				})
+			).rejects.toThrow("already marked inaccurate")
+			expect(messageUpdates).toHaveLength(0)
 		})
 	})
 })

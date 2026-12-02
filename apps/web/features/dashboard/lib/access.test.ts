@@ -223,6 +223,7 @@ describe("navItems", () => {
 			"Scam Reports",
 			"Scam Patterns",
 			"Deflection KPI",
+			"AI Monitoring",
 			"User Management",
 			"Evaluation",
 			"Reports",

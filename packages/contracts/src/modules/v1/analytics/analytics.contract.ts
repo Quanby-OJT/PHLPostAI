@@ -1,4 +1,5 @@
 import { oc } from "@orpc/contract"
+import { z } from "zod"
 
 import {
 	AnalyticsDashboardFiltersSchema,
@@ -8,12 +9,43 @@ import {
 	DeflectionDrilldownSchema,
 	DeflectionReportRequestSchema,
 	DeflectionReportSchema,
+	InaccurateAnswerRequestSchema,
 	KpiDefinitionListSchema,
 	KpiDefinitionSchema,
+	MonitoringReportSchema,
+	MonitoringRequestSchema,
+	MonitoringSettingsSchema,
 	SaveKpiDefinitionRequestSchema,
 } from "./analytics.schema.js"
 
 export const analyticsContract = {
+	monitoring: oc
+		.route({
+			method: "GET",
+			path: "/analytics/monitoring",
+			summary: "AI service performance monitoring",
+			tags: ["Analytics"],
+		})
+		.input(MonitoringRequestSchema)
+		.output(MonitoringReportSchema),
+	monitoringSettings: oc
+		.route({
+			method: "PUT",
+			path: "/analytics/monitoring/settings",
+			summary: "Configure monitoring limits and monthly provider allowances",
+			tags: ["Analytics"],
+		})
+		.input(MonitoringSettingsSchema)
+		.output(MonitoringSettingsSchema),
+	markInaccurate: oc
+		.route({
+			method: "POST",
+			path: "/analytics/monitoring/inaccurate",
+			summary: "Mark an assistant answer inaccurate",
+			tags: ["Analytics"],
+		})
+		.input(InaccurateAnswerRequestSchema)
+		.output(z.object({ messageId: z.string().uuid(), flaggedAt: z.string().datetime() })),
 	overview: oc
 		.route({
 			method: "GET",

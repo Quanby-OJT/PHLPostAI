@@ -36,6 +36,7 @@ export interface RecordTurnInput {
 	tokenUsage?: unknown
 	traceId?: string | null
 	modelUsed?: string | null
+	provider?: string | null
 	category?: string
 	responseTimeMs?: number
 	requestStartedAt?: number
@@ -639,6 +640,7 @@ export class ConversationService {
 					tokenUsage: input.tokenUsage ?? null,
 					traceId: input.traceId ?? null,
 					modelUsed: input.modelUsed ?? null,
+					provider: input.provider ?? null,
 					turnIndex: nextTurn + 1,
 				})
 				.returning({ id: messages.id })
@@ -706,12 +708,41 @@ export class ConversationService {
 						category,
 						language,
 						channelCode,
+						payload: { turnIndex: nextTurn },
 					},
 					tx
 				)
 			}
 			if (input.onRecorded) await input.onRecorded(tx, ids)
 			return ids
+		})
+	}
+
+	/** ANL-8: annotate an assistant Message without changing transcript content. */
+	async markAnswerInaccurate(input: { messageId: string; userId: string; note: string }) {
+		return db.transaction(async tx => {
+			const [message] = await tx
+				.select()
+				.from(messages)
+				.where(eq(messages.id, input.messageId))
+				.for("update")
+			if (!message || message.role !== "assistant")
+				throw new NotFoundException("Assistant answer not found")
+			if (message.flaggedInaccurateAt)
+				throw new ConflictException("Answer is already marked inaccurate")
+			const flaggedAt = new Date()
+			await tx
+				.update(messages)
+				.set({ flaggedInaccurateAt: flaggedAt, flaggedBy: input.userId, flagNote: input.note })
+				.where(eq(messages.id, input.messageId))
+			return {
+				messageId: message.id,
+				conversationId: message.conversationId,
+				category: message.inquiryCategory,
+				language: message.language,
+				flaggedAt: flaggedAt.toISOString(),
+				note: input.note,
+			}
 		})
 	}
 

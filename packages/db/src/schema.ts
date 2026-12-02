@@ -530,10 +530,17 @@ export const messages = createTable(
 		tokenUsage: t.jsonb("token_usage").$type<unknown>(),
 		traceId: t.text("trace_id"),
 		modelUsed: t.text("model_used"),
+		provider: t.text("provider"),
+		flaggedInaccurateAt: t.timestamp("flagged_inaccurate_at", { withTimezone: true }),
+		flaggedBy: t.text("flagged_by").references(() => users.id, { onDelete: "set null" }),
+		flagNote: t.text("flag_note"),
 		turnIndex: t.integer("turn_index").notNull(),
 		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 	}),
-	t => [index("messages_conversation_id_idx").on(t.conversationId)]
+	t => [
+		index("messages_conversation_id_idx").on(t.conversationId),
+		index("messages_flagged_inaccurate_at_idx").on(t.flaggedInaccurateAt),
+	]
 )
 
 // ============================================================================
