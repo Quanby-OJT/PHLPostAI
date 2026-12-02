@@ -134,6 +134,30 @@ and the one-time `pnpm db:seed`. Run tests against local Postgres only.
 7. Run unit and e2e tests with `DATABASE_URL` pointing at local Postgres, for
    example `DATABASE_URL="postgresql://postgres:postgres@localhost:5432/ragai" pnpm test`.
 
+## SCM-5 screenshot assessment
+
+The public scam form accepts one PNG or JPEG up to 5 MiB. In Docker Compose,
+RAG uses the private `clamav` service and the configured `VISION_MODEL`. For a
+native or separately deployed RAG process, set `SCAM_SCREENSHOT_CLAMD_HOST`
+to a trusted private `clamd` listener and `SCAM_SCREENSHOT_CLAMD_PORT` if it
+uses a port other than 3310. Keep the scanner on a trusted network and its
+signature database updated. Configure `StreamMaxLength` for at least 5 MiB.
+The form offers manual paste if the scanner or vision provider is unavailable.
+[ClamAV daemon documentation](https://docs.clamav.net/manual/Usage/Scanning.html#clamd)
+
+The backend route is `POST /api/v1/customer/scam/screenshot`. Send multipart
+`file` and optional `conversationId` with the existing `x-customer-session` header.
+Readable screenshots return the normal scam assessment and report action.
+The assessment transaction stores only the metadata-free JPEG in a private
+database table. Deleting or anonymizing the submission removes those bytes in
+the same transaction.
+
+Run the Python upload tests with `uv run pytest tests/test_scam_screenshot.py`.
+The backend suite `test/scam-screenshot.e2e-spec.ts` runs when `SCM5_E2E=1` with
+the isolated `phlpost_scm5_qa` database. It expects a loopback backend on port
+3050, widget origin on port 3051, and `RAG_SERVICE_URL=http://127.0.0.1:18500`
+for the suite's deterministic RAG fixture.
+
 ## Health checks
 
 Template-default ports shown; use your `.env` ports if overridden.

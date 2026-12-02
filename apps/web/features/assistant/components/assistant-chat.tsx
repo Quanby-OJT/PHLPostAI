@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react"
 
 import {
 	CUSTOMER_LANGUAGES,
+	SCAM_SCREENSHOT_MAX_BYTES,
+	SCAM_SCREENSHOT_MIME_TYPES,
 	type CustomerAnswer,
 	type CustomerAnswerSource,
 	type CustomerLanguage,
@@ -13,6 +15,7 @@ import {
 import { ApiError } from "@/core/lib/api-error"
 
 import {
+	assessScamScreenshot,
 	endConversation,
 	getChannelStatus,
 	RateLimitedError,
@@ -136,6 +139,7 @@ export function AssistantChat() {
 	const [turns, setTurns] = useState<Turn[]>([])
 	const [question, setQuestion] = useState("")
 	const [scamMode, setScamMode] = useState(false)
+	const [screenshot, setScreenshot] = useState<File | null>(null)
 	const [conversationId, setConversationId] = useState<string | undefined>()
 	const [busy, setBusy] = useState(false)
 	const [error, setError] = useState<string | null>(null)
@@ -391,6 +395,7 @@ export function AssistantChat() {
 		if (receipt.handoff && turn.scamConversationId === conversationId) {
 			if (scamMode) {
 				setQuestion("")
+				setScreenshot(null)
 				setScamMode(false)
 			}
 			setHandoffDone(true)
@@ -403,9 +408,10 @@ export function AssistantChat() {
 		async (event: React.FormEvent) => {
 			event.preventDefault()
 			const asked = question.trim()
+			const image = scamMode ? screenshot : null
 			if (
 				!accepted ||
-				!asked ||
+				(!asked && !image) ||
 				busy ||
 				handoffBusy ||
 				waitSeconds > 0 ||
@@ -416,6 +422,7 @@ export function AssistantChat() {
 				return
 
 			setQuestion("")
+			setScreenshot(null)
 			setError(null)
 			setEndNotice(null)
 			setBusy(true)
@@ -443,24 +450,37 @@ export function AssistantChat() {
 					setTurns(previous => previous.filter(turn => !turn.streaming))
 				},
 			}
+			const send = async (token: string, activeConversation?: string) => {
+				if (!image) {
+					await streamQuestion({ ...input, conversationId: activeConversation }, token, handlers)
+					return
+				}
+				const result = await assessScamScreenshot(image, token, activeConversation)
+				if ("unreadable" in result) {
+					setTurns(previous => [
+						...previous.slice(0, -1),
+						{ sender: "assistant", content: ASSISTANT_COPY[language].scamScreenshotUnreadable },
+					])
+				} else if ("agentMode" in result) {
+					handlers.onAgentMode?.(result)
+				} else {
+					handlers.onFinal(result)
+				}
+			}
 
 			try {
 				const hadSession = readStoredSession() !== null
 				const token = await ensureSession()
 				if (!hadSession) setConversationId(undefined)
 				try {
-					await streamQuestion(
-						{ ...input, conversationId: hadSession ? conversationId : undefined },
-						token,
-						handlers
-					)
+					await send(token, hadSession ? conversationId : undefined)
 				} catch (streamError) {
 					// An idle-expired or unknown session is recoverable exactly once:
 					// open a new session and ask again. A second 401 is a real error.
 					if (streamError instanceof ApiError && streamError.status === 401) {
 						const freshToken = await ensureSession(true)
 						setConversationId(undefined)
-						await streamQuestion(input, freshToken, handlers)
+						await send(freshToken)
 					} else {
 						throw streamError
 					}
@@ -470,9 +490,10 @@ export function AssistantChat() {
 					// Drop both bubbles and give the question back so nothing is lost.
 					setTurns(previous => previous.slice(0, -2))
 					setQuestion(asked)
+					setScreenshot(image)
 					setWaitSeconds(caught.retryAfterSeconds)
 				} else {
-					setTurns(previous => previous.slice(0, -1))
+					setTurns(previous => previous.slice(0, image ? -2 : -1))
 					setError(
 						caught instanceof ApiError ? caught.message : ASSISTANT_COPY[language].unavailable
 					)
@@ -494,6 +515,7 @@ export function AssistantChat() {
 			language,
 			question,
 			scamMode,
+			screenshot,
 			waitSeconds,
 		]
 	)
@@ -513,6 +535,7 @@ export function AssistantChat() {
 				})
 				if (scamMode) {
 					setQuestion("")
+					setScreenshot(null)
 					setScamMode(false)
 				}
 				setHandoffDone(true)
@@ -1019,6 +1042,8 @@ export function AssistantChat() {
 							aria-pressed={scamMode}
 							onClick={() => {
 								setQuestion("")
+								setScreenshot(null)
+								setError(null)
 								setScamMode(mode => !mode)
 							}}
 							disabled={busy || handoffBusy || waitSeconds > 0 || handoffDone || !channelEnabled}
@@ -1026,6 +1051,51 @@ export function AssistantChat() {
 						>
 							{copy.scamEntry}
 						</button>
+						{scamMode && (
+							<div className="space-y-2">
+								<label htmlFor="scam-screenshot" className="block text-sm">
+									{copy.scamScreenshot}
+								</label>
+								<input
+									id="scam-screenshot"
+									type="file"
+									accept={SCAM_SCREENSHOT_MIME_TYPES.join(",")}
+									className="file:bg-background max-w-full rounded-lg text-sm file:mr-3 file:min-h-11 file:rounded-lg file:border file:px-3"
+									disabled={
+										busy || handoffBusy || waitSeconds > 0 || agentResolved || !channelEnabled
+									}
+									onChange={event => {
+										const file = event.currentTarget.files?.[0]
+										if (!file) return
+										event.currentTarget.value = ""
+										setScreenshot(null)
+										if (!(SCAM_SCREENSHOT_MIME_TYPES as readonly string[]).includes(file.type)) {
+											setError(copy.scamScreenshotInvalidType)
+											return
+										}
+										if (file.size > SCAM_SCREENSHOT_MAX_BYTES) {
+											setError(copy.scamScreenshotTooLarge)
+											return
+										}
+										setError(null)
+										setQuestion("")
+										setScreenshot(file)
+									}}
+								/>
+								{screenshot && (
+									<div className="flex items-center gap-3 text-sm">
+										<span role="status">{copy.scamScreenshotSelected}</span>
+										<button
+											type="button"
+											className="min-h-11 underline"
+											onClick={() => setScreenshot(null)}
+										>
+											{copy.scamScreenshotRemove}
+										</button>
+									</div>
+								)}
+							</div>
+						)}
 						<form onSubmit={ask} className="flex items-end gap-2">
 							<label className="sr-only" htmlFor="assistant-question">
 								{scamMode ? copy.scamPlaceholder : copy.questionLabel}
@@ -1035,7 +1105,10 @@ export function AssistantChat() {
 									ref={scamInputRef}
 									id="assistant-question"
 									value={question}
-									onChange={event => setQuestion(event.target.value)}
+									onChange={event => {
+										setQuestion(event.target.value)
+										setScreenshot(null)
+									}}
 									placeholder={copy.scamPlaceholder}
 									maxLength={4000}
 									rows={3}
@@ -1078,7 +1151,7 @@ export function AssistantChat() {
 									waitSeconds > 0 ||
 									agentResolved ||
 									!channelEnabled ||
-									question.trim() === ""
+									(question.trim() === "" && !(scamMode && screenshot))
 								}
 							>
 								{busy ? copy.asking : scamMode ? copy.scamAsk : copy.ask}

@@ -1,5 +1,8 @@
 import { z } from "zod"
 
+import { ScamRiskLevelSchema } from "../customer/customer.schema.js"
+import { ScamFindingSchema } from "../scam-reports/scam-reports.schema.js"
+
 /** Event kinds are a closed vocabulary; new kinds are added by later tickets. */
 export const InteractionEventKindSchema = z.enum([
 	"conversation_started",
@@ -11,11 +14,50 @@ export const InteractionEventKindSchema = z.enum([
 	"tracking_lookup",
 	"scam_assessed",
 	"scam_reported",
+	"scam_report_reviewed",
 	"escalated",
 	"escalation_missed",
 	"conversation_closed",
 	"feedback_given",
 ])
+
+export const SCAM_INDICATOR_CODE_PATTERN = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/
+export const SCAM_REPORTING_DOMAIN_PATTERN =
+	/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/
+export const ScamTrendIndicatorCodeSchema = z.string().max(60).regex(SCAM_INDICATOR_CODE_PATTERN)
+export const ScamReportingDomainSchema = z
+	.string()
+	.max(253)
+	.regex(SCAM_REPORTING_DOMAIN_PATTERN)
+	.refine(domain => !/[0-9]{7}/.test(domain))
+
+export const ScamTrendsFiltersSchema = z
+	.object({ startDate: z.iso.date(), endDate: z.iso.date() })
+	.refine(filters => filters.startDate <= filters.endDate, {
+		message: "Start date must be on or before end date",
+		path: ["endDate"],
+	})
+
+const trendCount = z.number().int().nonnegative()
+export const ScamTrendsSchema = z.object({
+	daily: z.array(z.object({ date: z.iso.date(), count: trendCount })),
+	byRisk: z.array(z.object({ code: ScamRiskLevelSchema, count: trendCount })),
+	byIndicator: z.array(z.object({ code: ScamTrendIndicatorCodeSchema, count: trendCount })),
+	byFinding: z.array(z.object({ code: ScamFindingSchema, count: trendCount })),
+	patterns: z.array(
+		z.object({
+			id: z.uuid(),
+			title: z.string(),
+			firstSeen: z.iso.datetime(),
+			lastSeen: z.iso.datetime(),
+			matchCount: trendCount,
+		})
+	),
+	domains: z.array(z.object({ domain: ScamReportingDomainSchema, count: trendCount })),
+})
+
+export type ScamTrendsFilters = z.infer<typeof ScamTrendsFiltersSchema>
+export type ScamTrends = z.infer<typeof ScamTrendsSchema>
 
 /** Daily counts derived only from the append-only interaction_events table. */
 export const AnalyticsOverviewSchema = z.object({

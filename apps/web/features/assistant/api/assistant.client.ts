@@ -1,6 +1,7 @@
 "use client"
 
 import {
+	CustomerScreenshotResultSchema,
 	ScamReportReceiptSchema,
 	type CustomerAnswer,
 	type CustomerLanguage,
@@ -144,6 +145,24 @@ export async function sendScamReport(
 	})
 	if (!response.ok) throw await parseError(response)
 	return ScamReportReceiptSchema.parse(await response.json())
+}
+
+export async function assessScamScreenshot(
+	file: File,
+	sessionToken: string,
+	conversationId?: string
+) {
+	const body = new FormData()
+	// The original filename is unnecessary for assessment.
+	body.append("file", file, file.type === "image/png" ? "screenshot.png" : "screenshot.jpg")
+	if (conversationId) body.append("conversationId", conversationId)
+	const response = await fetch(`${API_BASE}/customer/scam/screenshot`, {
+		method: "POST",
+		headers: { [CUSTOMER_SESSION_HEADER]: sessionToken },
+		body,
+	})
+	if (!response.ok) throw await parseError(response)
+	return CustomerScreenshotResultSchema.parse(await response.json())
 }
 
 export async function endConversation(input: {

@@ -4,6 +4,7 @@ import { and, asc, eq } from "drizzle-orm"
 import type { CreateScamReport, ScamReportChange, ScamReportReceipt } from "@repo/contracts"
 import {
 	conversations,
+	customerSessions,
 	escalations,
 	scamAssessments,
 	scamPatterns,
@@ -116,6 +117,7 @@ export class ScamReportsService {
 						kind: "scam_reported",
 						language: session.language,
 						channelCode: conversation.channelCode,
+						payload: { submissionId: input.submissionId, reportId: reference },
 					},
 					tx
 				)
@@ -239,6 +241,31 @@ export class ScamReportsService {
 				.where(eq(scamReports.id, input.id))
 				.returning(review)
 			if (!updated) throw new Error("Could not update scam report")
+			if (input.action === "record_finding") {
+				const [context] = await tx
+					.select({
+						conversationId: conversations.id,
+						channelCode: conversations.channelCode,
+						language: customerSessions.language,
+					})
+					.from(scamReports)
+					.innerJoin(scamSubmissions, eq(scamSubmissions.id, scamReports.submissionId))
+					.innerJoin(conversations, eq(conversations.id, scamSubmissions.conversationId))
+					.leftJoin(customerSessions, eq(customerSessions.id, conversations.customerSessionId))
+					.where(eq(scamReports.id, input.id))
+				if (!context) throw new Error("Could not find the reviewed report's conversation")
+				await this.events.record(
+					{
+						conversationId: context.conversationId,
+						kind: "scam_report_reviewed",
+						category: "scam",
+						language: context.language ?? "en",
+						channelCode: context.channelCode ?? "web",
+						payload: { reportId: input.id, finding: input.finding },
+					},
+					tx
+				)
+			}
 			await this.audit.writeAudit(
 				{
 					actorId,

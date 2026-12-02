@@ -1,6 +1,7 @@
 import { ConversationService } from "./conversation.service"
 
 jest.mock("@repo/contracts", () => ({}))
+jest.mock("../analytics/event.service", () => ({ EventService: class {} }))
 jest.mock("@repo/db/schema", () => ({
 	conversations: {
 		name: "conversations",
@@ -317,6 +318,33 @@ describe("ConversationService (CNV-1 sole writer)", () => {
 
 			expect(inserted[0]?.values.turnIndex).toBe(0)
 			expect(inserted[1]?.values.turnIndex).toBe(1)
+		})
+
+		it("records structured scam metadata once and preserves turn indexes on other events", async () => {
+			const payload = {
+				submissionId: "00000000-0000-4000-8000-000000000001",
+				riskLevel: "high" as const,
+				indicators: ["payment_request"],
+				lookalikeDomains: ["parcel-alert.example"],
+			}
+			await service.recordTurn({
+				conversationId: "conversation-1",
+				maskedQuery: "q",
+				answer: "a",
+				answerKind: "tool",
+				additionalEventKinds: ["scam_assessed", "tracking_lookup"],
+				additionalEvents: [{ kind: "scam_assessed", payload }],
+			})
+
+			expect(
+				jest
+					.mocked(eventService.record)
+					.mock.calls.filter(([event]) => event.kind === "scam_assessed")
+			).toEqual([[expect.objectContaining({ kind: "scam_assessed", payload }), tx]])
+			expect(eventService.record).toHaveBeenCalledWith(
+				expect.objectContaining({ kind: "tracking_lookup", payload: { turnIndex: 0 } }),
+				tx
+			)
 		})
 
 		it("appends after the existing turns when the conversation continues", async () => {

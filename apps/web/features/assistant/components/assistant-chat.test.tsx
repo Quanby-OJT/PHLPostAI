@@ -8,6 +8,7 @@ import { ApiError } from "@/core/lib/api-error"
 
 import {
 	endConversation,
+	assessScamScreenshot,
 	getChannelStatus,
 	RateLimitedError,
 	SESSION_STORAGE_KEY,
@@ -23,6 +24,7 @@ vi.mock("../api/assistant.client", async importOriginal => {
 	return {
 		...actual,
 		endConversation: vi.fn(),
+		assessScamScreenshot: vi.fn(),
 		getChannelStatus: vi.fn(),
 		startSession: vi.fn(),
 		streamQuestion: vi.fn(),
@@ -80,6 +82,7 @@ beforeAll(() => {
 
 beforeEach(() => {
 	window.sessionStorage.clear()
+	vi.mocked(assessScamScreenshot).mockReset()
 	vi.mocked(getChannelStatus).mockReset().mockResolvedValue({ enabled: true, welcomeText: "" })
 	vi.mocked(endConversation).mockReset().mockResolvedValue({ resolvedByAi: true })
 	vi.mocked(startSession).mockReset().mockResolvedValue(NEW_SESSION)
@@ -137,6 +140,56 @@ describe("AssistantChat live agent replies (ESC-2)", () => {
 })
 
 describe("AssistantChat (CHN-1)", () => {
+	it("assesses a screenshot through the scam form and offers the normal report action", async () => {
+		seedChat({ accepted: true })
+		vi.mocked(assessScamScreenshot).mockResolvedValue({
+			...FINAL,
+			answer: "Assessed risk: High",
+			answerKind: "tool",
+			scamAssessment: { riskLevel: "high", indicators: ["payment_request"], confidence: 1 },
+			scamSubmissionId: "3f5a2c1e-0000-4000-8000-000000000004",
+		})
+		const user = userEvent.setup()
+		render(<AssistantChat />)
+		await user.click(screen.getByRole("button", { name: "Check a suspicious message" }))
+		const image = new File(["fixture"], "private-filename.png", { type: "image/png" })
+		await user.upload(screen.getByLabelText(/upload a screenshot/i), image)
+		await user.click(screen.getByRole("button", { name: "Check message" }))
+		await screen.findByText("Assessed risk: High")
+		expect(screen.getByRole("button", { name: "Report to PHLPost" })).toBeInTheDocument()
+		expect(assessScamScreenshot).toHaveBeenCalledWith(image, "new-token", undefined)
+		expect(streamQuestion).not.toHaveBeenCalled()
+		expect(window.sessionStorage.getItem(CHAT_STORAGE_KEY)).not.toContain(image.name)
+	})
+
+	it("asks for a manual paste when the screenshot is unreadable", async () => {
+		seedChat({ accepted: true })
+		vi.mocked(assessScamScreenshot).mockResolvedValue({
+			unreadable: true,
+			message: "Please paste the message.",
+		})
+		const user = userEvent.setup()
+		render(<AssistantChat />)
+		await user.click(screen.getByRole("button", { name: "Check a suspicious message" }))
+		await user.upload(
+			screen.getByLabelText(/upload a screenshot/i),
+			new File(["fixture"], "blank.jpg", { type: "image/jpeg" })
+		)
+		await user.click(screen.getByRole("button", { name: "Check message" }))
+		await screen.findByText(/couldn't read the screenshot.*please paste/i)
+		expect(screen.queryByRole("button", { name: "Report to PHLPost" })).toBeNull()
+		await user.type(
+			screen.getByRole("textbox", { name: "Paste the message, email, or link" }),
+			"Please pay a fee."
+		)
+		await user.click(screen.getByRole("button", { name: "Check message" }))
+		expect(streamQuestion).toHaveBeenCalledWith(
+			{ query: "Please pay a fee.", intent: "scam", conversationId: undefined },
+			"new-token",
+			expect.any(Object)
+		)
+	})
+
 	it("disables both the question composer and scam entry when the widget channel is disabled", async () => {
 		seedChat({ accepted: true })
 		vi.mocked(getChannelStatus).mockResolvedValue({ enabled: false, welcomeText: "" })

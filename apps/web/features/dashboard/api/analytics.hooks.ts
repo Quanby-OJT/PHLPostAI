@@ -7,6 +7,8 @@ import type {
 	AnalyticsDashboardFilters,
 	AnalyticsOverview,
 	DashboardLayout,
+	ScamTrends,
+	ScamTrendsFilters,
 } from "@repo/contracts"
 
 import { ApiError } from "@/core/lib/api-error"
@@ -81,6 +83,16 @@ export function useDashboardLayoutQuery(enabled: boolean) {
 		queryKey: ["analytics", "dashboard-layout"] as const,
 		enabled,
 		queryFn: () => request<DashboardLayout>("/analytics/dashboard/layout"),
+	})
+}
+
+export function useScamTrendsQuery(filters: ScamTrendsFilters) {
+	return useQuery({
+		queryKey: ["scam", "trends", filters] as const,
+		queryFn: () =>
+			request<ScamTrends>(`/analytics/scam-trends?${new URLSearchParams(filters).toString()}`, {
+				cache: "no-store",
+			}),
 	})
 }
 

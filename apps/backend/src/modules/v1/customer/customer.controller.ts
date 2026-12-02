@@ -4,23 +4,34 @@ import {
 	ConflictException,
 	Controller,
 	Get,
+	Header,
 	Headers,
+	HttpCode,
 	NotFoundException,
 	Param,
+	PayloadTooLargeException,
 	Post,
 	Query,
 	Req,
 	Res,
 	UnauthorizedException,
+	UploadedFile,
 	UseGuards,
+	UseInterceptors,
 } from "@nestjs/common"
+import { FileInterceptor } from "@nestjs/platform-express"
 import { Implement } from "@orpc/nest"
 import { implement } from "@orpc/server"
 import { AllowAnonymous } from "@thallesp/nestjs-better-auth"
 import type { Request, Response } from "express"
 import { z } from "zod"
 
-import { CustomerChatRequestSchema, type CustomerAnswer } from "@repo/contracts"
+import {
+	CustomerChatRequestSchema,
+	SCAM_SCREENSHOT_MAX_BYTES,
+	type CustomerAnswer,
+	type CustomerScreenshotResult,
+} from "@repo/contracts"
 
 import { ConversationLiveService } from "@/common/conversation-live/conversation-live.service"
 import { db } from "@/common/database/database.client"
@@ -45,10 +56,12 @@ import {
 import { ragLanguageFields } from "./customer-language"
 import { CustomerSessionService, type CustomerSessionRow } from "./customer-session.service"
 import { ScamAssessmentService } from "./scam-assessment.service"
+import { scamScreenshotUploadOptions } from "./scam-screenshot.upload"
 import { formatSseFrame, readSseFrames } from "./sse-frames"
 
 /** Permissions the public turn's service JWT carries into the RAG service. */
 const CUSTOMER_SERVICE_PERMISSIONS = ["chat.query.submit", "corpus.read"] as const
+const ScreenshotFormSchema = z.strictObject({ conversationId: z.uuid().optional() })
 
 type RequestWithId = Request & { id?: string | number }
 
@@ -665,6 +678,97 @@ export class CustomerController {
 		} finally {
 			response.end()
 		}
+	}
+
+	@Post("v1/customer/scam/screenshot")
+	@HttpCode(200)
+	@Header("Cache-Control", "no-store")
+	@AllowAnonymous()
+	@StrictThrottle()
+	@SessionThrottle()
+	@UseGuards(AllowedOriginGuard)
+	@UseInterceptors(FileInterceptor("file", scamScreenshotUploadOptions))
+	async assessScreenshot(
+		@UploadedFile() file: Express.Multer.File | undefined,
+		@Body() body: unknown,
+		@Headers("x-customer-session") sessionToken: string | undefined,
+		@Req() request: RequestWithId
+	): Promise<CustomerScreenshotResult> {
+		const startedAt = performance.now()
+		const session = await this.requireSession(sessionToken)
+		if (!file) throw new BadRequestException("Choose one PNG or JPEG screenshot.")
+		if (file.size > SCAM_SCREENSHOT_MAX_BYTES) {
+			throw new PayloadTooLargeException("The screenshot must be 5 MiB or smaller.")
+		}
+		const parsed = ScreenshotFormSchema.safeParse(body)
+		if (!parsed.success) throw new BadRequestException("Invalid screenshot form.")
+		const { conversationId } = parsed.data
+		const existing = conversationId ? await this.resolveConversation(session, conversationId) : null
+		if (existing && existing.status !== "ai_active") {
+			throw new ConflictException("Start a new chat to check a suspicious message.")
+		}
+		const correlationId = String(request.id ?? crypto.randomUUID())
+		const screenshot = await this.scamAssessmentService.extractScreenshot({
+			file,
+			userId: this.principalFor(session),
+			permissions: CUSTOMER_SERVICE_PERMISSIONS,
+			requestId: correlationId,
+		})
+		if (!screenshot) {
+			return {
+				unreadable: true,
+				message: "I couldn't read the screenshot. Please paste the message or link instead.",
+			}
+		}
+
+		const conversation = existing ?? (await this.resolveConversation(session, undefined))
+		const adapter = this.channelAdapters.get(
+			session.channelCode === "web" ? "web-widget" : session.channelCode
+		)
+		const message = adapter.receive({ query: screenshot.text, conversationId, intent: "scam" })
+		const escalationSettings = await this.assistantSettingsService.getEscalationSettings()
+		if (matchesEscalationRule(message.text, undefined, escalationSettings)) {
+			return adapter.send(
+				await this.routeToAgent(
+					session,
+					conversation.id,
+					message.text,
+					correlationId,
+					"An escalation rule matched"
+				)
+			)
+		}
+		const classification = await this.classify(
+			session,
+			conversation.id,
+			{ query: message.text, intent: "scam" },
+			correlationId
+		)
+		if (matchesEscalationRule(message.text, classification.category, escalationSettings)) {
+			return adapter.send(
+				await this.routeToAgent(
+					session,
+					conversation.id,
+					message.text,
+					correlationId,
+					"An escalation rule matched",
+					classification.category
+				)
+			)
+		}
+		return adapter.send(
+			await this.scamAssessmentService.answer({
+				conversationId: conversation.id,
+				query: message.text,
+				classification,
+				sessionLanguage: session.language,
+				principal: this.principalFor(session),
+				permissions: CUSTOMER_SERVICE_PERMISSIONS,
+				correlationId,
+				requestStartedAt: startedAt,
+				image: screenshot.image,
+			})
+		)
 	}
 
 	@Get("v1/customer/conversations/:id/events")
