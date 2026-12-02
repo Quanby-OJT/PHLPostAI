@@ -278,6 +278,9 @@ export {
 	CustomerAnswerSchema,
 	AgentModeResultSchema,
 	CustomerChatResultSchema,
+	CustomerScreenshotResultSchema,
+	SCAM_SCREENSHOT_MAX_BYTES,
+	SCAM_SCREENSHOT_MIME_TYPES,
 	CustomerChannelStatusSchema,
 } from "./modules/v1/customer/customer.schema.js"
 export type {
@@ -293,6 +296,7 @@ export type {
 	CustomerSessionLanguage,
 	CustomerAnswerSource,
 	CustomerAnswer,
+	CustomerScreenshotResult,
 	CustomerChannelStatus,
 } from "./modules/v1/customer/customer.schema.js"
 

@@ -338,6 +338,12 @@ class Settings(BaseSettings):
     # CE-8: vision-capable model + images attached per request cap.
     vision_model: str = Field(alias="VISION_MODEL", default="gpt-4o-mini", min_length=1)
     vision_max_images: int = Field(alias="VISION_MAX_IMAGES", default=4, ge=1, le=10)
+    scam_screenshot_clamd_host: str | None = Field(
+        alias="SCAM_SCREENSHOT_CLAMD_HOST", default=None
+    )
+    scam_screenshot_clamd_port: int = Field(
+        alias="SCAM_SCREENSHOT_CLAMD_PORT", default=3310, ge=1, le=65535
+    )
 
     # --- Timeouts (seconds) for the shared hard-timeout helper ---
     db_timeout_seconds: float = Field(alias="DB_TIMEOUT_SECONDS", default=5.0, gt=0)

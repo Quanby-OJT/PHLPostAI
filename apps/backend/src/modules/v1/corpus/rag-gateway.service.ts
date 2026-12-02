@@ -666,6 +666,30 @@ export class RagGatewayService {
 		})
 	}
 
+	async extractScamScreenshot(input: {
+		file: Express.Multer.File
+		userId: string
+		permissions: readonly string[]
+		requestId: string
+	}): Promise<unknown> {
+		const token = this.mintServiceToken({
+			sub: input.userId,
+			permissions: input.permissions,
+			requestId: input.requestId,
+			traceId: input.requestId,
+			actorType: "customer",
+		})
+		return this.forward("/internal/scam/screenshot", {
+			headers: {
+				"authorization": `Bearer ${token}`,
+				"content-type": input.file.mimetype,
+				"x-request-id": input.requestId,
+			},
+			body: new Uint8Array(input.file.buffer),
+			failureMessage: "Screenshot reading is unavailable. Please paste the message.",
+		})
+	}
+
 	/** KB-2: read service, zone and weight from a screened rates question. */
 	async extractRateQuery(input: {
 		text: string
@@ -704,7 +728,7 @@ export class RagGatewayService {
 		path: string,
 		options: {
 			headers: Record<string, string>
-			body?: FormData | string
+			body?: FormData | string | Uint8Array<ArrayBuffer>
 			method?: "GET" | "POST"
 			failureMessage: string
 		}
