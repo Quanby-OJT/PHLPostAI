@@ -28,6 +28,10 @@
 		"./audit-sink": {
 			"types": "./dist/audit-sink.d.ts",
 			"default": "./dist/audit-sink.js"
+		},
+		"./mailer": {
+			"types": "./dist/mailer/index.d.ts",
+			"default": "./dist/mailer/index.js"
 		}
 	},
 	"scripts": {

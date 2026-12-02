@@ -51,6 +51,7 @@ jest.mock("@/modules/v1/assistant/assistant-settings.service", () => ({
 }))
 
 jest.mock("./escalation-rules", () => ({ isWithinBusinessHours: jest.fn() }))
+jest.mock("./handoff-connectors.service", () => ({ HandoffConnectorsService: class {} }))
 
 describe("EscalationService", () => {
 	let service: EscalationService
@@ -91,7 +92,8 @@ describe("EscalationService", () => {
 			conversationService as never,
 			auditService as never,
 			liveService as never,
-			settingsService as never
+			settingsService as never,
+			{ enqueueForEscalation: jest.fn().mockResolvedValue(0) } as never
 		)
 		mockUpdate.mockReturnValue({ set: () => ({ where: async () => [] }) })
 		mockInsert.mockReturnValue({

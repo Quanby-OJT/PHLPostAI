@@ -184,6 +184,14 @@ export const navItems: readonly DashboardNavItem[] = [
 		requiredPermission: "settings.escalation.manage",
 	},
 	{
+		// ESC-4: configure external helpdesk delivery and review handoff results.
+		label: "Helpdesk Connectors",
+		href: "/helpdesk-connectors",
+		icon: Settings02Icon,
+		section: "Administration",
+		requiredPermission: "escalations.connectors.manage",
+	},
+	{
 		// CNV-2: inquiry category classification & self-service eligibility.
 		label: "Inquiry Categories",
 		href: "/inquiry-categories",

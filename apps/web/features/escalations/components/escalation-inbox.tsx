@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useSearchParams } from "next/navigation"
 
 import { Button } from "@/core/components/ui/button"
 
@@ -30,12 +31,18 @@ function pretty(value: string): string {
 }
 
 export function EscalationInbox() {
+	const searchParams = useSearchParams()
 	const queue = useEscalationQueueQuery()
 	const mine = useMyOpenEscalationsQuery()
 	const presence = useAgentPresenceQuery()
 	const setAvailability = useSetAgentAvailabilityMutation()
 	const [selectedId, setSelectedId] = useState<string | null>(null)
-	const selected = selectedId ?? mine.data?.[0]?.id ?? queue.data?.[0]?.id ?? null
+	const selected =
+		selectedId ??
+		searchParams.get("escalationId") ??
+		mine.data?.[0]?.id ??
+		queue.data?.[0]?.id ??
+		null
 	const detail = useEscalationDetailQuery(selected)
 	const availableAgents = useAvailableAgentsQuery(Boolean(detail.data?.canHandle))
 	const claim = useClaimEscalationMutation()
@@ -184,8 +191,17 @@ export function EscalationInbox() {
 									? "Waiting for an agent"
 									: detail.data.status === "claimed"
 										? "An agent has joined this chat"
-										: "This conversation is resolved"}
+										: detail.data.status === "pushed_external"
+											? "Sent to the external helpdesk"
+											: detail.data.status === "contact_captured"
+												? "Customer contact captured for follow-up"
+												: "This conversation is resolved"}
 							</p>
+							{detail.data.externalRef ? (
+								<p className="text-muted-foreground mt-1 text-xs">
+									External helpdesk reference: {detail.data.externalRef}
+								</p>
+							) : null}
 							<p className="text-muted-foreground mt-1 text-xs">
 								Waiting{" "}
 								{waitingLabel(

@@ -639,6 +639,61 @@ export const escalationTransfers = createTable(
 	t => [index("escalation_transfers_escalation_id_created_at_idx").on(t.escalationId, t.createdAt)]
 )
 
+/** ESC-4 destinations for signed webhooks and configured email handoffs. */
+export const handoffConnectors = createTable(
+	"handoff_connectors",
+	t => ({
+		code: t.text("code").primaryKey(),
+		kind: t.text("kind").notNull().$type<"webhook" | "email">(),
+		config: t.jsonb("config").notNull().$type<Record<string, string>>(),
+		isEnabled: t.boolean("is_enabled").notNull().default(false),
+		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+		updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+	}),
+	t => [
+		check("handoff_connectors_kind_check", sql`${t.kind} in ('webhook', 'email')`),
+		check("handoff_connectors_config_object_check", sql`jsonb_typeof(${t.config}) = 'object'`),
+	]
+)
+
+/** ESC-4 durable retry queue; payloads are assembled at delivery time, never stored here. */
+export const handoffDeliveries = createTable(
+	"handoff_deliveries",
+	t => ({
+		id: t.uuid("id").primaryKey().defaultRandom(),
+		escalationId: t
+			.uuid("escalation_id")
+			.notNull()
+			.references(() => escalations.id, { onDelete: "cascade" }),
+		connectorCode: t
+			.text("connector_code")
+			.notNull()
+			.references(() => handoffConnectors.code, { onDelete: "restrict" }),
+		status: t
+			.text("status")
+			.notNull()
+			.default("queued")
+			.$type<"queued" | "delivering" | "delivered" | "failed">(),
+		attempts: t.integer("attempts").notNull().default(0),
+		externalRef: t.text("external_ref"),
+		nextAttemptAt: t.timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
+		lockedUntil: t.timestamp("locked_until", { withTimezone: true }),
+		lastError: t.text("last_error"),
+		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+		updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+	}),
+	t => [
+		unique("handoff_deliveries_escalation_connector_uq").on(t.escalationId, t.connectorCode),
+		index("handoff_deliveries_due_idx").on(t.status, t.nextAttemptAt),
+		index("handoff_deliveries_escalation_idx").on(t.escalationId, t.createdAt),
+		check(
+			"handoff_deliveries_status_check",
+			sql`${t.status} in ('queued', 'delivering', 'delivered', 'failed')`
+		),
+		check("handoff_deliveries_attempts_check", sql`${t.attempts} >= 0`),
+	]
+)
+
 /**
  * Append-only analytics fact (DOMAIN-MODEL `interaction_events`, ANL-1).
  * `payload` is reserved for validated structured metadata; ANL-1 records null
@@ -1449,6 +1504,8 @@ export const schema = Object.assign(
 		escalations,
 		agentPresence,
 		escalationTransfers,
+		handoffConnectors,
+		handoffDeliveries,
 		interactionEvents,
 		dashboardLayouts,
 		goldenItems,

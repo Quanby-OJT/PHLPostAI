@@ -36,6 +36,7 @@ export interface EscalationDetail extends EscalationQueueItem {
 	conversationCreatedAt: string
 	status: "queued" | "claimed" | "resolved" | "contact_captured" | "pushed_external"
 	assignedAgentId: string | null
+	externalRef: string | null
 	outcomeNote: string | null
 	canHandle: boolean
 	messages: EscalationMessage[]

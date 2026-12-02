@@ -25,7 +25,7 @@ export async function sendMail(
 	transporter: Transporter,
 	from: string,
 	message: MailMessage
-): Promise<void> {
+): Promise<{ responseCode: number | null }> {
 	const info = await transporter.sendMail({
 		from,
 		to: message.to,
@@ -45,4 +45,11 @@ export async function sendMail(
 			)} — body and links withheld`
 		)
 	}
+	const responseCode =
+		typeof info?.responseCode === "number"
+			? info.responseCode
+			: typeof info?.response === "string"
+				? Number(info.response.match(/^(\d{3})/)?.[1]) || null
+				: null
+	return { responseCode }
 }

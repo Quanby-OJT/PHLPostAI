@@ -8,6 +8,7 @@ import {
 	customerSessions,
 	escalations,
 	escalationTransfers,
+	handoffDeliveries,
 	messages,
 	users,
 } from "@repo/db/schema"
@@ -20,6 +21,7 @@ import { ConversationService } from "@/modules/v1/customer/conversation.service"
 
 import { decryptEscalationContact, encryptEscalationContact } from "./contact-crypto"
 import { isWithinBusinessHours } from "./escalation-rules"
+import { HandoffConnectorsService } from "./handoff-connectors.service"
 
 @Injectable()
 export class EscalationService {
@@ -29,7 +31,8 @@ export class EscalationService {
 		private readonly conversationService: ConversationService,
 		private readonly auditService: AuditService,
 		private readonly conversationLiveService: ConversationLiveService,
-		private readonly settingsService: AssistantSettingsService
+		private readonly settingsService: AssistantSettingsService,
+		private readonly handoffConnectorsService: HandoffConnectorsService
 	) {}
 
 	async getAgentPresence(agentId: string) {
@@ -524,8 +527,12 @@ export class EscalationService {
 			if (offline) {
 				await this.conversationService.markContactCaptured(tx, conversation.id, { missed: false })
 			}
+			const externalDeliveryCount = await this.handoffConnectorsService.enqueueForEscalation(
+				tx,
+				row.id
+			)
 			const assignedAgentId =
-				!offline && settings.routing.mode === "least_busy"
+				!offline && externalDeliveryCount === 0 && settings.routing.mode === "least_busy"
 					? await this.assignLeastBusy(
 							tx,
 							row.id,
@@ -880,6 +887,12 @@ export class EscalationService {
 			.where(eq(escalations.id, id))
 			.limit(1)
 		if (!row) throw new NotFoundException("Escalation not found")
+		const [externalDelivery] = await db
+			.select({ externalRef: handoffDeliveries.externalRef })
+			.from(handoffDeliveries)
+			.where(eq(handoffDeliveries.escalationId, id))
+			.orderBy(desc(handoffDeliveries.updatedAt))
+			.limit(1)
 
 		const rows = await db
 			.select({
@@ -932,6 +945,7 @@ export class EscalationService {
 			language: row.language ?? "unknown",
 			createdAt: row.createdAt,
 			status: row.status,
+			externalRef: externalDelivery?.externalRef ?? null,
 			assignedAgentId: row.assignedAgentId,
 			outcomeNote: row.outcomeNote,
 			waitingSeconds: Math.max(0, Math.floor((Date.now() - row.createdAt.getTime()) / 1000)),
