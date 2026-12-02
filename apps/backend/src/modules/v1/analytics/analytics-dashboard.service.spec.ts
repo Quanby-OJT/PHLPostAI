@@ -183,6 +183,9 @@ describe("AnalyticsDashboardService", () => {
 			"by-channel",
 			"escalations",
 			"response-time",
+			"sentiment",
+			"customer-concerns",
+			"category-trends",
 		])
 	})
 })

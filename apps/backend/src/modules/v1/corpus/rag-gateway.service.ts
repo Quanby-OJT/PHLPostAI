@@ -740,6 +740,33 @@ export class RagGatewayService {
 		})
 	}
 
+	/** ANL-4: classify a closed conversation with the cheap model. */
+	async labelConversationSentiment(input: {
+		transcript: string
+		principal: string
+		correlationId: string
+	}): Promise<"positive" | "neutral" | "negative"> {
+		const token = this.mintServiceToken({
+			sub: input.principal,
+			permissions: ["analytics.dashboard.view"],
+			requestId: input.correlationId,
+			traceId: input.correlationId,
+		})
+		const body = (await this.forward("/internal/analytics/sentiment", {
+			headers: {
+				"authorization": "Bearer " + token,
+				"content-type": "application/json",
+				"x-request-id": input.correlationId,
+			},
+			body: JSON.stringify({ transcript: input.transcript }),
+			failureMessage: "Conversation sentiment unavailable",
+		})) as { sentiment?: unknown } | null
+		if (!body || !["positive", "neutral", "negative"].includes(String(body.sentiment))) {
+			throw new BadGatewayException("Sentiment service returned an invalid label")
+		}
+		return body.sentiment as "positive" | "neutral" | "negative"
+	}
+
 	/** KB-2: read service, zone and weight from a screened rates question. */
 	async extractRateQuery(input: {
 		text: string

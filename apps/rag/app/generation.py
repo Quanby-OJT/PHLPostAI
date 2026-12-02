@@ -62,6 +62,7 @@ from app.scam_assessment import (
 from app.scam_screenshot import read_screenshot
 from app.security import ServicePrincipal, verify_service_jwt
 from app.security_screen import QueryBlockedError, screen_query
+from app.sentiment import classify_sentiment
 from app.single_flight import SingleFlight, SingleFlightError
 from app.tracing import set_span_io, stage, traced
 
@@ -1847,6 +1848,10 @@ async def _refuse_blocked(
     raise HTTPException(status_code=400, detail=str(QueryBlockedError(injection)))
 
 
+class SentimentRequest(BaseModel):
+    transcript: str = Field(min_length=1, max_length=20000)
+
+
 class ClassifyCategory(BaseModel):
     code: str = Field(min_length=1, max_length=60)
     name: str = Field(default="", max_length=120)
@@ -1864,6 +1869,19 @@ def get_classifier_client(request: Request) -> ChatModelClient:
     """CNV-2 seam: the cheap tier of the deployment's router (overridden in tests)."""
     settings: Settings = request.app.state.settings
     return build_model_router(settings, bucket=get_provider_bucket(request)).cheap
+
+
+@router.post("/analytics/sentiment", dependencies=[Depends(rate_limit("rate_limit_classify"))])
+async def label_conversation_sentiment(
+    payload: SentimentRequest,
+    client: Annotated[ChatModelClient, Depends(get_classifier_client)],
+) -> dict[str, str]:
+    """ANL-4: return only a coarse label for an already-masked transcript."""
+    try:
+        return {"sentiment": await classify_sentiment(client, payload.transcript)}
+    except Exception:
+        # Do not expose provider errors that may include transcript content.
+        raise HTTPException(status_code=503, detail="Sentiment classification unavailable") from None
 
 
 @router.post("/chat/classify", dependencies=[Depends(rate_limit("rate_limit_classify"))])

@@ -32,6 +32,12 @@ describe("ManagementDashboard tile customization", () => {
 				escalationRate: null,
 				medianResponseTimeMs: null,
 				p95ResponseTimeMs: null,
+				customerInsights: {
+					sentiment: [],
+					helpfulRatingShare: null,
+					topConcerns: [],
+					risingCategories: [],
+				},
 			},
 			isLoading: false,
 			isFetching: false,
@@ -46,6 +52,9 @@ describe("ManagementDashboard tile customization", () => {
 					"by-channel",
 					"escalations",
 					"response-time",
+					"sentiment",
+					"customer-concerns",
+					"category-trends",
 				],
 			},
 			isError: false,
@@ -76,5 +85,15 @@ describe("ManagementDashboard tile customization", () => {
 				labels.indexOf("Inquiry volume over time")
 			)
 		})
+	})
+
+	it("renders the three ANL-4 insights as separate dashboard tiles", () => {
+		render(
+			<ManagementDashboard access={{ roles: [], permissions: ["analytics.dashboard.view"] }} />
+		)
+
+		expect(screen.getAllByText("Sentiment and helpful ratings")).toHaveLength(2)
+		expect(screen.getAllByText("Recurring customer concerns")).toHaveLength(2)
+		expect(screen.getAllByText("Rising inquiry categories")).toHaveLength(2)
 	})
 })

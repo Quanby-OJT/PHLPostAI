@@ -25,6 +25,9 @@ const DEFAULT_TILES: DashboardTile[] = [
 	"by-channel",
 	"escalations",
 	"response-time",
+	"sentiment",
+	"customer-concerns",
+	"category-trends",
 ]
 
 const TILE_LABELS: Record<DashboardTile, string> = {
@@ -34,6 +37,9 @@ const TILE_LABELS: Record<DashboardTile, string> = {
 	"by-channel": "Inquiries by channel",
 	"escalations": "Escalation rate",
 	"response-time": "Response time",
+	"sentiment": "Sentiment and helpful ratings",
+	"customer-concerns": "Recurring customer concerns",
+	"category-trends": "Rising inquiry categories",
 }
 
 const CATEGORIES = ["tracking", "rates", "postal-id", "service-info", "scam", "complaint", "other"]
@@ -410,6 +416,67 @@ export function ManagementDashboard({ access }: { access: AccessProfile }) {
 										value: item.value,
 									}))}
 								/>
+							</ChartTile>
+						)
+					if (tile === "sentiment")
+						return (
+							<ChartTile key={tile} title={TILE_LABELS[tile]}>
+								<h3 className="text-sm font-medium">AI-estimated sentiment</h3>
+								<div className="mt-2 space-y-1 text-sm">
+									{(data?.customerInsights.sentiment ?? []).map(item => (
+										<p key={item.label} className="flex justify-between">
+											<span className="capitalize">{item.label}</span>
+											<span>
+												{(item.share * 100).toFixed(1)}% ({item.count})
+											</span>
+										</p>
+									))}
+								</div>
+								<h3 className="mt-4 text-sm font-medium">Helpful ratings</h3>
+								<p className="mt-2 text-2xl font-semibold tabular-nums">
+									{data?.customerInsights.helpfulRatingShare == null
+										? "—"
+										: `${(data.customerInsights.helpfulRatingShare * 100).toFixed(1)}%`}
+								</p>
+							</ChartTile>
+						)
+					if (tile === "customer-concerns")
+						return (
+							<ChartTile key={tile} title={TILE_LABELS[tile]}>
+								<ul className="space-y-1 text-sm">
+									{(data?.customerInsights.topConcerns ?? []).map((item, index) => (
+										<li
+											key={item.category + item.language + index}
+											className="flex justify-between gap-2"
+										>
+											<span className="truncate" title={item.topic}>
+												{item.topic}
+											</span>
+											<span className="shrink-0">
+												{item.count} ({item.change >= 0 ? "+" : ""}
+												{item.change})
+											</span>
+										</li>
+									))}
+								</ul>
+							</ChartTile>
+						)
+					if (tile === "category-trends")
+						return (
+							<ChartTile key={tile} title={TILE_LABELS[tile]}>
+								<ul className="space-y-1 text-sm">
+									{(data?.customerInsights.risingCategories ?? []).map(item => (
+										<li key={item.category} className="flex justify-between">
+											<span>
+												{item.category} since {item.startDate}
+											</span>
+											<span>+{item.changePercent.toFixed(0)}%</span>
+										</li>
+									))}
+									{data?.customerInsights.risingCategories.length === 0 ? (
+										<li>No categories exceed the configured trend threshold.</li>
+									) : null}
+								</ul>
 							</ChartTile>
 						)
 					if (tile === "escalations")

@@ -7,6 +7,7 @@ import type { Request } from "express"
 import { v1 } from "@/config/api-versions.config"
 import { RequirePermissions } from "@/shared/decorators/require-permissions.decorator"
 
+import { AnalyticsCustomerInsightsService } from "./analytics-customer-insights.service"
 import { AnalyticsDashboardService } from "./analytics-dashboard.service"
 import { AnalyticsOverviewService } from "./analytics-overview.service"
 import { DeflectionKpiService } from "./deflection-kpi.service"
@@ -20,7 +21,8 @@ export class AnalyticsController {
 		private readonly analyticsOverviewService: AnalyticsOverviewService,
 		private readonly deflectionKpiService: DeflectionKpiService,
 		private readonly analyticsDashboardService: AnalyticsDashboardService,
-		private readonly scamTrendsService: ScamTrendsService
+		private readonly scamTrendsService: ScamTrendsService,
+		private readonly customerInsightsService: AnalyticsCustomerInsightsService
 	) {}
 
 	@RequirePermissions("analytics.dashboard.view")
@@ -42,9 +44,13 @@ export class AnalyticsController {
 	@RequirePermissions("analytics.dashboard.view")
 	@Implement(v1.analytics.dashboard)
 	async dashboard() {
-		return implement(v1.analytics.dashboard).handler(async ({ input }) =>
-			this.analyticsDashboardService.getDashboard(input)
-		)
+		return implement(v1.analytics.dashboard).handler(async ({ input }) => {
+			const [dashboard, customerInsights] = await Promise.all([
+				this.analyticsDashboardService.getDashboard(input),
+				this.customerInsightsService.getCustomerInsights(input),
+			])
+			return { ...dashboard, customerInsights }
+		})
 	}
 
 	@RequirePermissions("scam.reports.view")

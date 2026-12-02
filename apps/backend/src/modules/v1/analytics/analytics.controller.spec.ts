@@ -9,6 +9,7 @@ jest.mock("@/config/api-versions.config", () => ({
 	v1: {
 		analytics: {
 			overview: {},
+			dashboard: {},
 			scamTrends: {},
 			deflectionReport: {},
 			deflectionDrilldown: {},
@@ -19,6 +20,9 @@ jest.mock("@/config/api-versions.config", () => ({
 }))
 jest.mock("./analytics-overview.service", () => ({ AnalyticsOverviewService: class {} }))
 jest.mock("./deflection-kpi.service", () => ({ DeflectionKpiService: class {} }))
+jest.mock("./analytics-customer-insights.service", () => ({
+	AnalyticsCustomerInsightsService: class {},
+}))
 jest.mock("./scam-trends.service", () => ({ ScamTrendsService: class {} }))
 
 describe("AnalyticsController", () => {

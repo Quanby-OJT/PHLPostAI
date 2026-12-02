@@ -18,13 +18,18 @@ export const DEFAULT_DASHBOARD_TILES = [
 	"by-channel",
 	"escalations",
 	"response-time",
+	"sentiment",
+	"customer-concerns",
+	"category-trends",
 ] as const
 
 @Injectable()
 export class AnalyticsDashboardService {
 	constructor(private readonly auditService: AuditService) {}
 
-	async getDashboard(filters: AnalyticsDashboardFilters): Promise<AnalyticsDashboard> {
+	async getDashboard(
+		filters: AnalyticsDashboardFilters
+	): Promise<Omit<AnalyticsDashboard, "customerInsights">> {
 		const where = this.eventFilters(filters)
 		const dateBucket = sql<string>`to_char(${interactionEvents.occurredAt} at time zone 'Asia/Manila', 'YYYY-MM-DD')`
 		const [
