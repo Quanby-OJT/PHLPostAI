@@ -34,6 +34,7 @@ import {
 } from "@repo/contracts"
 
 import { ConversationLiveService } from "@/common/conversation-live/conversation-live.service"
+import { db } from "@/common/database/database.client"
 import { v1 } from "@/config/api-versions.config"
 import { env } from "@/config/env.config"
 import { AssistantSettingsService } from "@/modules/v1/assistant/assistant-settings.service"
@@ -136,6 +137,89 @@ export class CustomerController {
 				customerSessionId: session.id,
 			})
 		})
+	}
+
+	@AllowAnonymous()
+	@StrictThrottle()
+	@SessionThrottle()
+	@UseGuards(AllowedOriginGuard)
+	@Implement(v1.customer.conversation.feedback)
+	async submitFeedback(@Headers("x-customer-session") sessionToken: string | undefined) {
+		return implement(v1.customer.conversation.feedback).handler(async ({ input }) => {
+			const session = await this.requireSession(sessionToken, toORPCError)
+			let commentMasked: string | undefined
+			if (input.comment?.trim()) {
+				const requestId = crypto.randomUUID()
+				const screened = await this.ragGatewayService.screenQuery({
+					query: input.comment,
+					userId: this.principalFor(session),
+					permissions: CUSTOMER_SERVICE_PERMISSIONS,
+					requestId,
+					traceId: requestId,
+					actorType: "customer",
+				})
+				commentMasked = screened.screenedQuery
+			}
+			await this.conversationService.submitCustomerFeedback({
+				conversationId: input.conversationId,
+				customerSessionId: session.id,
+				rating: input.rating,
+				commentMasked,
+			})
+			return { saved: true as const, personOffered: input.rating === "no" }
+		})
+	}
+
+	@AllowAnonymous()
+	@StrictThrottle()
+	@SessionThrottle()
+	@UseGuards(AllowedOriginGuard)
+	@Implement(v1.customer.conversation.requestPersonAfterFeedback)
+	async requestPersonAfterFeedback(
+		@Headers("x-customer-session") sessionToken: string | undefined
+	) {
+		return implement(v1.customer.conversation.requestPersonAfterFeedback).handler(
+			async ({ input }) => {
+				const session = await this.requireSession(sessionToken, toORPCError)
+				const result = await db.transaction(async tx => {
+					const eligible = await this.conversationService.consumeNegativeFeedbackPersonOffer(
+						{ conversationId: input.conversationId, customerSessionId: session.id },
+						tx
+					)
+					if (!eligible) {
+						throw new BadRequestException(
+							"This conversation is not eligible for another person request"
+						)
+					}
+					const newConversation = await this.conversationService.startCustomerConversation(
+						{
+							customerSessionId: session.id,
+							channelCode: session.channelCode,
+							language: session.language,
+						},
+						tx
+					)
+					const escalation = await this.escalationService.request(
+						{
+							conversationId: newConversation.id,
+							customerSessionId: session.id,
+							reason: "Customer requested a person after a negative chat rating",
+						},
+						tx
+					)
+					return { escalation, conversationId: newConversation.id }
+				})
+				if (result.escalation.status !== "queued") {
+					await this.conversationLiveService.publish(result.conversationId)
+				}
+				return {
+					id: result.escalation.id,
+					conversationId: result.conversationId,
+					status: result.escalation.status,
+					createdAt: result.escalation.createdAt.toISOString(),
+				}
+			}
+		)
 	}
 
 	@AllowAnonymous()

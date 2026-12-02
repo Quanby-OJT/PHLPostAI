@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react"
+import { act, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -7,6 +7,7 @@ import type { CustomerAnswer } from "@repo/contracts"
 import { ApiError } from "@/core/lib/api-error"
 
 import {
+	endConversation,
 	assessScamScreenshot,
 	getChannelStatus,
 	RateLimitedError,
@@ -22,6 +23,7 @@ vi.mock("../api/assistant.client", async importOriginal => {
 	const actual = await importOriginal<Record<string, unknown>>()
 	return {
 		...actual,
+		endConversation: vi.fn(),
 		assessScamScreenshot: vi.fn(),
 		getChannelStatus: vi.fn(),
 		startSession: vi.fn(),
@@ -82,6 +84,7 @@ beforeEach(() => {
 	window.sessionStorage.clear()
 	vi.mocked(assessScamScreenshot).mockReset()
 	vi.mocked(getChannelStatus).mockReset().mockResolvedValue({ enabled: true, welcomeText: "" })
+	vi.mocked(endConversation).mockReset().mockResolvedValue({ resolvedByAi: true })
 	vi.mocked(startSession).mockReset().mockResolvedValue(NEW_SESSION)
 	vi.mocked(setSessionLanguage).mockReset().mockResolvedValue(undefined)
 	vi.mocked(watchAgentConversation).mockReset().mockResolvedValue(undefined)
@@ -453,5 +456,41 @@ describe("AssistantChat (CHN-1)", () => {
 
 			expect(screen.getByRole("textbox", { name: "Ang iyong tanong" })).toBeTruthy()
 		})
+	})
+})
+
+describe("AssistantChat (CHN-3 feedback)", () => {
+	it("ends the active chat when the widget closes and restores the rating prompt", async () => {
+		seedSession("customer-token")
+		seedChat({
+			accepted: true,
+			conversationId: "conv-1",
+			turns: [
+				{ sender: "customer", content: "Track RR123456789PH" },
+				{ sender: "assistant", content: FINAL.answer },
+			],
+		})
+		render(<AssistantChat />)
+
+		await screen.findByRole("textbox", { name: "Your question" })
+		act(() => {
+			window.dispatchEvent(
+				new MessageEvent("message", {
+					data: { type: "phlpost-widget-end-chat" },
+					source: window,
+				})
+			)
+		})
+
+		await waitFor(() =>
+			expect(endConversation).toHaveBeenCalledWith({
+				conversationId: "conv-1",
+				sessionToken: "customer-token",
+			})
+		)
+		expect(await screen.findByText("Did this help?")).toBeVisible()
+		expect(screen.getByRole("button", { name: "Yes" })).toBeVisible()
+		expect(screen.getByRole("button", { name: "No" })).toBeVisible()
+		expect(screen.getByLabelText("Comment (optional)")).toBeVisible()
 	})
 })

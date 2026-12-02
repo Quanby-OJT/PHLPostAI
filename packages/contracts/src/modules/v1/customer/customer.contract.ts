@@ -8,8 +8,12 @@ import {
 	CustomerSessionSchema,
 	EndCustomerConversationRequestSchema,
 	EndCustomerConversationResponseSchema,
+	RequestPersonAfterFeedbackRequestSchema,
+	RequestPersonAfterFeedbackResponseSchema,
 	SetCustomerLanguageRequestSchema,
 	StartCustomerSessionRequestSchema,
+	SubmitCustomerFeedbackRequestSchema,
+	SubmitCustomerFeedbackResponseSchema,
 } from "./customer.schema.js"
 
 /**
@@ -81,5 +85,25 @@ export const customerContract = {
 			})
 			.input(EndCustomerConversationRequestSchema)
 			.output(EndCustomerConversationResponseSchema),
+		feedback: oc
+			.route({
+				method: "POST",
+				path: "/customer/conversations/feedback",
+				summary: "Rate a completed customer conversation",
+				description:
+					"Stores or replaces the customer's helpfulness rating. Optional comments are screened before storage.",
+				tags: ["Customer"],
+			})
+			.input(SubmitCustomerFeedbackRequestSchema)
+			.output(SubmitCustomerFeedbackResponseSchema),
+		requestPersonAfterFeedback: oc
+			.route({
+				method: "POST",
+				path: "/customer/conversations/feedback/person",
+				summary: "Request a person after a negative rating",
+				tags: ["Customer"],
+			})
+			.input(RequestPersonAfterFeedbackRequestSchema)
+			.output(RequestPersonAfterFeedbackResponseSchema),
 	},
 }

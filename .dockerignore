@@ -6,6 +6,7 @@ pnpm-debug.log
 
 # Python (apps/rag)
 .venv/
+.uv-cache/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
@@ -79,4 +80,17 @@ logs/
 .cache/
 *.cache
 .temp/
+.tmp/
 tmp/
+.worktrees/
+
+# Monorepo-local dependencies, builds, and worktrees can occur below app/package roots.
+**/node_modules/
+**/.next/
+**/.next-turbo/
+**/.venv/
+**/.turbo/
+**/.cache/
+**/dist/
+**/build/
+**/.worktrees/

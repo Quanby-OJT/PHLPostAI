@@ -20,10 +20,12 @@ import {
 	getChannelStatus,
 	RateLimitedError,
 	requestHumanHandoff,
+	requestPersonAfterFeedback,
 	SESSION_STORAGE_KEY,
 	setSessionLanguage,
 	startSession,
 	streamQuestion,
+	submitCustomerFeedback,
 	submitOfflineContact,
 	watchAgentConversation,
 	type AssistantStreamHandlers,
@@ -71,6 +73,11 @@ interface StoredChat {
 	contactCaptured?: boolean
 	contactSubmitted?: boolean
 	language?: CustomerLanguage
+	feedbackConversationId?: string
+	feedbackSubmitted?: boolean
+	feedbackRating?: "yes" | "no"
+	feedbackComment?: string
+	personOfferUsed?: boolean
 }
 
 function readStoredSession(): StoredSession | null {
@@ -147,6 +154,12 @@ export function AssistantChat() {
 	const [handoffBusy, setHandoffBusy] = useState(false)
 	const [ending, setEnding] = useState(false)
 	const [endNotice, setEndNotice] = useState<string | null>(null)
+	const [feedbackConversationId, setFeedbackConversationId] = useState<string | undefined>()
+	const [feedbackSubmitted, setFeedbackSubmitted] = useState(false)
+	const [feedbackRating, setFeedbackRating] = useState<"yes" | "no" | undefined>()
+	const [feedbackComment, setFeedbackComment] = useState("")
+	const [feedbackBusy, setFeedbackBusy] = useState(false)
+	const [personOfferUsed, setPersonOfferUsed] = useState(false)
 	const [channelEnabled, setChannelEnabled] = useState(true)
 	const [welcomeText, setWelcomeText] = useState("")
 	const [language, setLanguage] = useState<CustomerLanguage>("en")
@@ -168,6 +181,11 @@ export function AssistantChat() {
 			setAgentResolved(stored.agentResolved ?? false)
 			setContactCaptured(stored.contactCaptured ?? false)
 			setContactSubmitted(stored.contactSubmitted ?? false)
+			setFeedbackConversationId(stored.feedbackConversationId)
+			setFeedbackSubmitted(stored.feedbackSubmitted ?? false)
+			setFeedbackRating(stored.feedbackRating)
+			setFeedbackComment(stored.feedbackComment ?? "")
+			setPersonOfferUsed(stored.personOfferUsed ?? false)
 			if (isCustomerLanguage(stored.language)) setLanguage(stored.language)
 		}
 		setReady(true)
@@ -206,6 +224,11 @@ export function AssistantChat() {
 			agentResolved,
 			contactCaptured,
 			contactSubmitted,
+			feedbackConversationId,
+			feedbackSubmitted,
+			feedbackRating,
+			feedbackComment,
+			personOfferUsed,
 			language,
 		})
 	}, [
@@ -214,6 +237,11 @@ export function AssistantChat() {
 		agentResolved,
 		contactCaptured,
 		contactSubmitted,
+		feedbackConversationId,
+		feedbackSubmitted,
+		feedbackRating,
+		feedbackComment,
+		personOfferUsed,
 		busy,
 		conversationId,
 		handoffDone,
@@ -239,7 +267,10 @@ export function AssistantChat() {
 								setTurns(previous =>
 									previous.some(turn => turn.id === message.id)
 										? previous
-										: [...previous, { id: message.id, sender: message.sender, content: message.content }]
+										: [
+												...previous,
+												{ id: message.id, sender: message.sender, content: message.content },
+											]
 								)
 							},
 							onStatus: status => {
@@ -565,8 +596,13 @@ export function AssistantChat() {
 		try {
 			const sessionToken = await ensureSession()
 			await endConversation({ conversationId, sessionToken })
+			setFeedbackConversationId(conversationId)
+			setFeedbackSubmitted(false)
+			setFeedbackRating(undefined)
+			setFeedbackComment("")
+			setPersonOfferUsed(false)
 			setConversationId(undefined)
-			setEndNotice("Chat ended. You can start a new chat any time.")
+			setEndNotice(null)
 		} catch (caught) {
 			setError(
 				caught instanceof ApiError ? caught.message : "We couldn't end this chat. Please try again."
@@ -576,15 +612,77 @@ export function AssistantChat() {
 		}
 	}, [busy, contactCaptured, conversationId, ending, ensureSession, handoffDone])
 
+	const sendFeedback = useCallback(async () => {
+		if (!feedbackConversationId || !feedbackRating || feedbackBusy) return
+		setFeedbackBusy(true)
+		setError(null)
+		try {
+			const sessionToken = await ensureSession()
+			await submitCustomerFeedback({
+				conversationId: feedbackConversationId,
+				rating: feedbackRating,
+				comment: feedbackComment.trim() || undefined,
+				sessionToken,
+			})
+			setFeedbackSubmitted(true)
+		} catch (caught) {
+			setError(
+				caught instanceof ApiError
+					? caught.message
+					: "We couldn't save your rating. Please try again."
+			)
+		} finally {
+			setFeedbackBusy(false)
+		}
+	}, [ensureSession, feedbackBusy, feedbackComment, feedbackConversationId, feedbackRating])
+
+	const requestPersonFromFeedback = useCallback(async () => {
+		if (!feedbackConversationId || personOfferUsed || feedbackBusy) return
+		setFeedbackBusy(true)
+		setError(null)
+		try {
+			const sessionToken = await ensureSession()
+			const result = await requestPersonAfterFeedback({
+				conversationId: feedbackConversationId,
+				sessionToken,
+			})
+			setPersonOfferUsed(true)
+			setFeedbackConversationId(undefined)
+			setConversationId(result.conversationId)
+			setHandoffDone(true)
+			setAgentJoined(result.status === "claimed")
+			setContactCaptured(result.status === "contact_captured")
+			setEndNotice("A person has been requested. You can add a message while you wait.")
+		} catch (caught) {
+			setError(
+				caught instanceof ApiError
+					? caught.message
+					: "We couldn't request a person. Please try again."
+			)
+		} finally {
+			setFeedbackBusy(false)
+		}
+	}, [ensureSession, feedbackBusy, feedbackConversationId, personOfferUsed])
+
 	// Embedded in the widget iframe: Esc is delivered here, not to the host page, so ask the parent to close.
 	useEffect(() => {
-		if (window.parent === window) return
+		const onWidgetMessage = (event: MessageEvent) => {
+			if (event.source !== window.parent) return
+			if (event.data?.type === "phlpost-widget-end-chat") void endChat()
+		}
+		window.addEventListener("message", onWidgetMessage)
+		if (window.parent === window) {
+			return () => window.removeEventListener("message", onWidgetMessage)
+		}
 		const onKeyDown = (event: KeyboardEvent) => {
 			if (event.key === "Escape") window.parent.postMessage({ type: "phlpost-widget-close" }, "*")
 		}
 		document.addEventListener("keydown", onKeyDown)
-		return () => document.removeEventListener("keydown", onKeyDown)
-	}, [])
+		return () => {
+			window.removeEventListener("message", onWidgetMessage)
+			document.removeEventListener("keydown", onKeyDown)
+		}
+	}, [endChat])
 
 	if (!ready) return null
 
@@ -689,7 +787,7 @@ export function AssistantChat() {
 									>
 										<span
 											className={
-											turn.sender === "agent" || turn.sender === "system"
+												turn.sender === "agent" || turn.sender === "system"
 													? "text-muted-foreground text-xs font-medium"
 													: "sr-only"
 											}
@@ -847,6 +945,78 @@ export function AssistantChat() {
 						<p role="status" className="rounded-lg border p-3 text-sm">
 							{endNotice}
 						</p>
+					) : null}
+
+					{feedbackConversationId ? (
+						<section aria-label="Chat rating" className="space-y-3 rounded-lg border p-3">
+							{feedbackSubmitted ? (
+								<>
+									<p role="status" className="text-sm">
+										Thanks for your feedback.
+									</p>
+									{feedbackRating === "no" && !personOfferUsed ? (
+										<div className="space-y-2">
+											<p className="text-sm">Would you like a person to help?</p>
+											<button
+												type="button"
+												onClick={requestPersonFromFeedback}
+												disabled={feedbackBusy}
+												className="bg-secondary text-secondary-foreground min-h-11 rounded-lg px-4 text-sm font-medium disabled:opacity-50"
+											>
+												{feedbackBusy ? copy.requestingHandoff : "Request a person"}
+											</button>
+										</div>
+									) : null}
+									<button
+										type="button"
+										onClick={() => setFeedbackSubmitted(false)}
+										className="text-muted-foreground min-h-9 px-2 text-sm underline underline-offset-2"
+									>
+										Change rating
+									</button>
+								</>
+							) : (
+								<>
+									<p className="text-sm font-medium">Did this help?</p>
+									<div className="flex gap-2">
+										<button
+											type="button"
+											aria-pressed={feedbackRating === "yes"}
+											onClick={() => setFeedbackRating("yes")}
+											className="aria-pressed:bg-secondary min-h-11 rounded-lg border px-4 text-sm"
+										>
+											Yes
+										</button>
+										<button
+											type="button"
+											aria-pressed={feedbackRating === "no"}
+											onClick={() => setFeedbackRating("no")}
+											className="aria-pressed:bg-secondary min-h-11 rounded-lg border px-4 text-sm"
+										>
+											No
+										</button>
+									</div>
+									<label className="block space-y-1 text-sm">
+										<span>Comment (optional)</span>
+										<textarea
+											value={feedbackComment}
+											onChange={event => setFeedbackComment(event.target.value)}
+											maxLength={2000}
+											rows={3}
+											className="min-h-20 w-full rounded-lg border px-3 py-2"
+										/>
+									</label>
+									<button
+										type="button"
+										onClick={sendFeedback}
+										disabled={!feedbackRating || feedbackBusy}
+										className="bg-primary text-primary-foreground min-h-11 rounded-lg px-4 text-sm font-medium disabled:opacity-50"
+									>
+										{feedbackBusy ? "Saving…" : "Send rating"}
+									</button>
+								</>
+							)}
+						</section>
 					) : null}
 
 					{waitSeconds > 0 ? (

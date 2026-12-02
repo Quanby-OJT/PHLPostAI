@@ -18,6 +18,7 @@ export const InteractionEventKindSchema = z.enum([
 	"escalated",
 	"escalation_missed",
 	"conversation_closed",
+	"feedback_given",
 ])
 
 export const SCAM_INDICATOR_CODE_PATTERN = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/

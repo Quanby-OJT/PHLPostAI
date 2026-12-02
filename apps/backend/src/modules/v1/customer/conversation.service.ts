@@ -1,12 +1,13 @@
 import { ConflictException, Injectable, NotFoundException } from "@nestjs/common"
 import { createHash } from "node:crypto"
-import { and, desc, eq, sql } from "drizzle-orm"
+import { and, desc, eq, isNull, sql } from "drizzle-orm"
 
 import type { CustomerAnswerKind, InteractionEventKind } from "@repo/contracts"
 import {
 	conversations,
 	customerSessions,
 	escalations,
+	feedback,
 	inquiryCategories,
 	messages,
 } from "@repo/db/schema"
@@ -315,12 +316,15 @@ export class ConversationService {
 	 * Open a conversation for a customer session, in `ai_active` (§5.1 entry
 	 * state). CNV-1 never leaves that state; ESC-1 drives the rest.
 	 */
-	async startCustomerConversation(input: {
-		customerSessionId: string
-		channelCode: string
-		language: string
-	}): Promise<ConversationRow> {
-		return db.transaction(async tx => {
+	async startCustomerConversation(
+		input: {
+			customerSessionId: string
+			channelCode: string
+			language: string
+		},
+		transaction?: DbTransaction
+	): Promise<ConversationRow> {
+		const create = async (tx: DbTransaction) => {
 			const [row] = await tx
 				.insert(conversations)
 				.values({
@@ -357,7 +361,8 @@ export class ConversationService {
 				tx
 			)
 			return row
-		})
+		}
+		return transaction ? create(transaction) : db.transaction(create)
 	}
 
 	/**
@@ -451,6 +456,92 @@ export class ConversationService {
 			)
 			return { resolvedByAi }
 		})
+	}
+
+	/** Save or replace a customer's rating after the conversation has ended. */
+	async submitCustomerFeedback(input: {
+		conversationId: string
+		customerSessionId: string
+		rating: "yes" | "no"
+		commentMasked?: string
+	}): Promise<void> {
+		await db.transaction(async tx => {
+			const [conversation] = await tx
+				.select({
+					status: conversations.status,
+					channelCode: conversations.channelCode,
+					language: customerSessions.language,
+				})
+				.from(conversations)
+				.innerJoin(customerSessions, eq(conversations.customerSessionId, customerSessions.id))
+				.where(
+					and(
+						eq(conversations.id, input.conversationId),
+						eq(conversations.customerSessionId, input.customerSessionId)
+					)
+				)
+				.for("update")
+				.limit(1)
+			if (!conversation) throw new NotFoundException("Conversation not found")
+			if (!["resolved_by_ai", "resolved_by_agent", "abandoned"].includes(conversation.status)) {
+				throw new ConflictException("Rate the conversation after it has ended")
+			}
+			await tx
+				.insert(feedback)
+				.values({
+					conversationId: input.conversationId,
+					rating: input.rating,
+					commentMasked: input.commentMasked || null,
+				})
+				.onConflictDoUpdate({
+					target: feedback.conversationId,
+					set: { rating: input.rating, commentMasked: input.commentMasked || null },
+				})
+			await this.eventService.record(
+				{
+					conversationId: input.conversationId,
+					kind: "feedback_given",
+					category: "other",
+					language: conversation.language,
+					channelCode: conversation.channelCode ?? "web",
+				},
+				tx
+			)
+		})
+	}
+
+	/** Only a session whose completed chat received a "no" may request follow-up. */
+	async consumeNegativeFeedbackPersonOffer(
+		input: {
+			conversationId: string
+			customerSessionId: string
+		},
+		tx: DbTransaction
+	): Promise<boolean> {
+		const [row] = await tx
+			.select({
+				conversationId: feedback.conversationId,
+				personRequestedAt: feedback.personRequestedAt,
+			})
+			.from(feedback)
+			.innerJoin(conversations, eq(conversations.id, feedback.conversationId))
+			.where(
+				and(
+					eq(feedback.conversationId, input.conversationId),
+					eq(conversations.customerSessionId, input.customerSessionId),
+					eq(feedback.rating, "no")
+				)
+			)
+			.for("update")
+			.limit(1)
+		if (!row || row.personRequestedAt) return false
+		await tx
+			.update(feedback)
+			.set({ personRequestedAt: new Date() })
+			.where(
+				and(eq(feedback.conversationId, input.conversationId), isNull(feedback.personRequestedAt))
+			)
+		return true
 	}
 
 	/** Record a failed classified inquiry without storing its text. */
