@@ -1,15 +1,39 @@
+import type { TrackingConnectorSettings } from "@repo/contracts"
+
+import type { IntegrationLogService } from "@/common/integration-log/integration-log.service"
+
 import { MockTrackingSource } from "./connectors/mock/mock.connector"
 import type { StatusExplanationsRepository } from "./status-explanations.repository"
+import { TrackingCircuitBreaker } from "./tracking-circuit-breaker"
+import type { TrackingConnectorSettingsService } from "./tracking-connector-settings.service"
 import { TrackingConnectorRegistry } from "./tracking-connector.registry"
+import { TrackingLookupGateway } from "./tracking-lookup.gateway"
 import { hashTrackingNumber } from "./tracking-number"
+import { TrackingResultCache } from "./tracking-result-cache"
 import type { TrackingSource } from "./tracking-source"
 import type { TrackingConfig } from "./tracking.config"
 import { foundReply, TRACKING_REPLIES } from "./tracking.replies"
 import { TrackingService } from "./tracking.service"
 
 jest.mock("@/config/env.config", () => ({ env: {} }))
+jest.mock("@orpc/server", () => ({
+	ORPCError: class ORPCError extends Error {
+		constructor(
+			public readonly code: string,
+			options?: { message?: string }
+		) {
+			super(options?.message ?? code)
+		}
+	},
+}))
 jest.mock("./status-explanations.repository", () => ({
 	StatusExplanationsRepository: class StatusExplanationsRepository {},
+}))
+jest.mock("@/common/integration-log/integration-log.service", () => ({
+	IntegrationLogService: class IntegrationLogService {},
+}))
+jest.mock("@/modules/v1/assistant/assistant-settings.service", () => ({
+	AssistantSettingsService: class AssistantSettingsService {},
 }))
 
 const CONFIG: TrackingConfig = {
@@ -22,16 +46,49 @@ const CONFIG: TrackingConfig = {
 }
 
 let explanations: { findActive: jest.Mock }
+let integrationLog: { record: jest.Mock }
 
 beforeEach(() => {
 	explanations = { findActive: jest.fn().mockResolvedValue(null) }
+	integrationLog = { record: jest.fn().mockResolvedValue(undefined) }
 })
 
-function serviceWith(source: TrackingSource = new MockTrackingSource()) {
+function settingsFor(
+	code: string,
+	overrides: Partial<TrackingConnectorSettings> = {}
+): TrackingConnectorSettings {
+	return {
+		activeConnector: code,
+		timeoutMs: CONFIG.timeoutMs,
+		credentialsRef: null,
+		breakerWaitSeconds: 60,
+		cacheSeconds: 0,
+		...overrides,
+	}
+}
+
+function serviceWith(
+	source: TrackingSource = new MockTrackingSource(),
+	options: {
+		settings?: Partial<TrackingConnectorSettings>
+		breaker?: TrackingCircuitBreaker
+		cache?: TrackingResultCache
+	} = {}
+) {
+	const registry = new TrackingConnectorRegistry([source])
+	const settings = { get: jest.fn().mockResolvedValue(settingsFor(source.code, options.settings)) }
+	const gateway = new TrackingLookupGateway(
+		registry,
+		settings as unknown as TrackingConnectorSettingsService,
+		options.breaker ?? new TrackingCircuitBreaker(null),
+		options.cache ?? new TrackingResultCache(null),
+		integrationLog as unknown as IntegrationLogService
+	)
 	return new TrackingService(
-		new TrackingConnectorRegistry([source]),
+		registry,
 		{ ...CONFIG, connectorCode: source.code },
-		explanations as unknown as StatusExplanationsRepository
+		explanations as unknown as StatusExplanationsRepository,
+		gateway
 	)
 }
 
@@ -42,7 +99,8 @@ describe("TrackingService (TRK-1, Flow B)", () => {
 				new TrackingService(
 					new TrackingConnectorRegistry([new MockTrackingSource()]),
 					{ ...CONFIG, connectorCode: "phlpost-track-trace" },
-					explanations as unknown as StatusExplanationsRepository
+					explanations as unknown as StatusExplanationsRepository,
+					{} as TrackingLookupGateway
 				)
 		).toThrow(/Unknown tracking connector/)
 	})

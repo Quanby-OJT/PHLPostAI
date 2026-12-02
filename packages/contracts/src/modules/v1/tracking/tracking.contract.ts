@@ -3,12 +3,18 @@ import { z } from "zod"
 
 import {
 	NeededExplanationSchema,
+	TrackingConnectorSettingsSchema,
+	TrackingConnectorsOverviewSchema,
+	UpdateTrackingConnectorSettingsRequestSchema,
 	SaveStatusExplanationRequestSchema,
 	StatusExplanationIdSchema,
 	StatusExplanationSchema,
 } from "./tracking.schema.js"
 
-/** Status Explanations (TRK-2). Every route requires `tracking.explanations.manage`. */
+/**
+ * Status Explanations (TRK-2) require `tracking.explanations.manage`;
+ * connectors (TRK-3) require `tracking.connectors.manage`.
+ */
 export const trackingContract = {
 	explanations: {
 		list: oc
@@ -46,5 +52,26 @@ export const trackingContract = {
 			})
 			.input(StatusExplanationIdSchema)
 			.output(StatusExplanationSchema),
+	},
+	connectors: {
+		overview: oc
+			.route({
+				method: "GET",
+				path: "/tracking/connectors",
+				summary: "Health of each tracking connector and the active settings",
+				description: "Built from integration_log; contains no customer data.",
+				tags: ["Tracking"],
+			})
+			.output(TrackingConnectorsOverviewSchema),
+		update: oc
+			.route({
+				method: "PUT",
+				path: "/tracking/connectors/settings",
+				summary: "Change the active connector, timeout, credentials reference, wait or cache time",
+				description: "Applies to the next lookup without a deploy and is audited.",
+				tags: ["Tracking"],
+			})
+			.input(UpdateTrackingConnectorSettingsRequestSchema)
+			.output(TrackingConnectorSettingsSchema),
 	},
 }

@@ -67,6 +67,13 @@ export const navItems: readonly DashboardNavItem[] = [
 		requiredPermission: "tracking.explanations.manage",
 	},
 	{
+		// TRK-3: connector health, circuit breaker and active connector settings.
+		label: "Tracking connectors",
+		href: "/tracking-connectors",
+		icon: Settings02Icon,
+		requiredPermission: "tracking.connectors.manage",
+	},
+	{
 		// Grounded Q&A over the corpus (CH-1). Only users who can ask see it;
 		// the chat route itself is guarded server-side by chat.query.submit.
 		label: "Chat",
@@ -86,6 +93,14 @@ export const navItems: readonly DashboardNavItem[] = [
 		href: "/transcripts",
 		icon: BubbleChatIcon,
 		requiredPermission: "conversations.transcripts.view",
+	},
+	{
+		// ADM-4: search and export the audit trail (every export is itself audited).
+		label: "Audit log",
+		href: "/audit",
+		icon: CheckmarkBadge01Icon,
+		section: "Administration",
+		requiredPermission: "audit.log.view",
 	},
 	{
 		label: "Scam Reports",

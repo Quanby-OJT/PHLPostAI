@@ -11,11 +11,14 @@ import { fromNodeHeaders } from "better-auth/node"
 
 import { getAuth } from "@repo/auth"
 
-import { AuditService } from "@/common/audit/audit.service"
 import { ApiKeysService, type ApiKeyPrincipal } from "@/common/apikeys/apikeys.service"
+import { AuditService } from "@/common/audit/audit.service"
 import { RbacService } from "@/common/rbac/rbac.service"
 import { env } from "@/config/env.config"
-import { REQUIRED_PERMISSIONS_KEY } from "@/shared/decorators/require-permissions.decorator"
+import {
+	REQUIRED_PERMISSIONS_KEY,
+	type PermissionPolicy,
+} from "@/shared/decorators/require-permissions.decorator"
 
 @Injectable()
 export class RbacGuard implements CanActivate {
@@ -29,13 +32,17 @@ export class RbacGuard implements CanActivate {
 	async canActivate(context: ExecutionContext): Promise<boolean> {
 		// Handler-level metadata overrides class-level (standard NestJS precedence):
 		// a method's @RequirePermissions takes priority over the controller's.
-		const requiredPermissions = this.reflector.getAllAndOverride<string[]>(
+		const permissionPolicy = this.reflector.getAllAndOverride<string[] | PermissionPolicy>(
 			REQUIRED_PERMISSIONS_KEY,
 			[context.getHandler(), context.getClass()]
 		)
+		const requiredPermissions = Array.isArray(permissionPolicy)
+			? permissionPolicy
+			: (permissionPolicy?.all ?? [])
+		const anyPermissions = Array.isArray(permissionPolicy) ? [] : (permissionPolicy?.any ?? [])
 
 		// No decorator applied → guard is inert.
-		if (!requiredPermissions || requiredPermissions.length === 0) {
+		if (requiredPermissions.length === 0 && anyPermissions.length === 0) {
 			return true
 		}
 
@@ -82,9 +89,10 @@ export class RbacGuard implements CanActivate {
 				throw new UnauthorizedException("Invalid or revoked API key")
 			}
 			const route = `${request.method ?? "UNKNOWN"} ${request.originalUrl ?? request.url ?? "unknown"}`
-			const inScope = requiredPermissions.every(permission =>
-				key.scopes.includes(permission)
-			)
+			const inScope =
+				requiredPermissions.every(permission => key.scopes.includes(permission)) &&
+				(anyPermissions.length === 0 ||
+					anyPermissions.some(permission => key.scopes.includes(permission)))
 			// All integration activity lands on the audit spine (SC-3 AC).
 			try {
 				await this.auditService.writeAudit({
@@ -94,8 +102,15 @@ export class RbacGuard implements CanActivate {
 					resourceType: "route",
 					resourceId: route,
 					after: inScope
-						? { scopes: requiredPermissions }
-						: { outcome: "denied", requiredPermissions, ip },
+						? anyPermissions.length > 0
+							? { scopes: requiredPermissions, anyScopes: anyPermissions }
+							: { scopes: requiredPermissions }
+						: {
+								outcome: "denied",
+								requiredPermissions,
+								...(anyPermissions.length > 0 ? { requiredAnyPermissions: anyPermissions } : {}),
+								ip,
+							},
 				})
 			} catch {
 				// best-effort; the decision below is authoritative
@@ -134,7 +149,18 @@ export class RbacGuard implements CanActivate {
 			throw new UnauthorizedException("Authentication required")
 		}
 
-		const allowed = await this.rbacService.hasAllPermissions(userId, requiredPermissions)
+		const hasRequiredPermissions = await this.rbacService.hasAllPermissions(
+			userId,
+			requiredPermissions
+		)
+		const hasAnyPermission =
+			anyPermissions.length === 0 ||
+			(
+				await Promise.all(
+					anyPermissions.map(permission => this.rbacService.hasAllPermissions(userId, [permission]))
+				)
+			).some(Boolean)
+		const allowed = hasRequiredPermissions && hasAnyPermission
 		if (allowed) {
 			return true
 		}
@@ -152,7 +178,12 @@ export class RbacGuard implements CanActivate {
 				resourceId: route,
 				// FND-2 AC: the denial records the outcome, the key(s), the actor
 				// (actorId above) and the IP address.
-				after: { outcome: "denied", requiredPermissions, ip },
+				after: {
+					outcome: "denied",
+					requiredPermissions,
+					...(anyPermissions.length > 0 ? { requiredAnyPermissions: anyPermissions } : {}),
+					ip,
+				},
 			})
 		} catch {
 			// Swallow: denial auditing is best-effort; the 403 below is authoritative.
@@ -166,7 +197,14 @@ export class RbacGuard implements CanActivate {
 				userId,
 				requiredPermissions
 			)
-			throw new ForbiddenException({ message: "Forbidden", missingPermissions })
+			if (!hasAnyPermission && anyPermissions.length > 0) {
+				missingPermissions.push(`one of: ${anyPermissions.join(", ")}`)
+			}
+			throw new ForbiddenException({
+				message: "Forbidden",
+				missingPermissions,
+				requiredAnyPermissions: anyPermissions,
+			})
 		}
 
 		throw new ForbiddenException("Forbidden")

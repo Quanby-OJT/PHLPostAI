@@ -3,9 +3,9 @@
   "dialect": "postgres",
   "id": "ed3cc244-c239-4f1b-b3cb-1d8e937892c6",
   "prevIds": [
-    "93ab38a0-2985-491c-b8b0-343533d3ba67",
-    "972e97c3-246b-4537-87ea-7c3c22635019",
-    "c6984b80-3c4c-4cc1-b74c-288277256b37"
+    "83a30acf-c02c-4550-8964-b287f45f7bd2",
+    "b3c2945d-7404-491d-9a61-b5ea26796c40",
+    "fbfda30a-aa8e-4de3-9e72-913e6388dc29"
   ],
   "ddl": [
     {
@@ -148,6 +148,12 @@
     },
     {
       "isRlsEnabled": false,
+      "name": "integration_log",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "isRlsEnabled": false,
       "name": "interaction_events",
       "entityType": "tables",
       "schema": "public"
@@ -167,6 +173,12 @@
     {
       "isRlsEnabled": false,
       "name": "knowledge_articles",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "isRlsEnabled": false,
+      "name": "knowledge_gaps",
       "entityType": "tables",
       "schema": "public"
     },
@@ -2486,6 +2498,110 @@
       "name": "id",
       "entityType": "columns",
       "schema": "public",
+      "table": "integration_log"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "connector_code",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "integration_log"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "direction",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "integration_log"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "endpoint",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "integration_log"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "outcome",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "integration_log"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "latency_ms",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "integration_log"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "error",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "integration_log"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "integration_log"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "public",
       "table": "interaction_events"
     },
     {
@@ -2981,6 +3097,136 @@
       "entityType": "columns",
       "schema": "public",
       "table": "knowledge_articles"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "knowledge_gaps"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "label",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "knowledge_gaps"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "category",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "knowledge_gaps"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "language",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "knowledge_gaps"
+    },
+    {
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "name": "question_count",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "knowledge_gaps"
+    },
+    {
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'[]'",
+      "generated": null,
+      "identity": null,
+      "name": "examples_masked",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "knowledge_gaps"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'open'",
+      "generated": null,
+      "identity": null,
+      "name": "status",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "knowledge_gaps"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "draft_article_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "knowledge_gaps"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "knowledge_gaps"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "updated_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "knowledge_gaps"
     },
     {
       "type": "uuid",
@@ -5758,6 +6004,34 @@
       "nameExplicit": true,
       "columns": [
         {
+          "value": "connector_code",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "created_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "integration_log_connector_created_idx",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "integration_log"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
           "value": "occurred_at",
           "isExpression": false,
           "asc": true,
@@ -5886,6 +6160,62 @@
       "entityType": "indexes",
       "schema": "public",
       "table": "knowledge_articles"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "status",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "question_count",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "knowledge_gaps_status_question_count_idx",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "knowledge_gaps"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "category",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "language",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "knowledge_gaps_category_language_idx",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "knowledge_gaps"
     },
     {
       "nameExplicit": true,
@@ -6658,6 +6988,23 @@
     {
       "nameExplicit": false,
       "columns": [
+        "draft_article_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "knowledge_articles",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "name": "knowledge_gaps_draft_article_id_knowledge_articles_id_fkey",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "knowledge_gaps"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
         "approved_by"
       ],
       "schemaTo": "public",
@@ -7278,6 +7625,16 @@
         "id"
       ],
       "nameExplicit": false,
+      "name": "integration_log_pkey",
+      "schema": "public",
+      "table": "integration_log",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
       "name": "interaction_events_pkey",
       "schema": "public",
       "table": "interaction_events",
@@ -7311,6 +7668,16 @@
       "name": "knowledge_articles_pkey",
       "schema": "public",
       "table": "knowledge_articles",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "knowledge_gaps_pkey",
+      "schema": "public",
+      "table": "knowledge_gaps",
       "entityType": "pks"
     },
     {
@@ -7732,6 +8099,27 @@
       "entityType": "checks",
       "schema": "public",
       "table": "agent_presence"
+    },
+    {
+      "value": "\"status\" in ('open', 'in_progress', 'resolved')",
+      "name": "knowledge_gaps_status_check",
+      "entityType": "checks",
+      "schema": "public",
+      "table": "knowledge_gaps"
+    },
+    {
+      "value": "\"question_count\" >= 0",
+      "name": "knowledge_gaps_question_count_check",
+      "entityType": "checks",
+      "schema": "public",
+      "table": "knowledge_gaps"
+    },
+    {
+      "value": "jsonb_typeof(\"examples_masked\") = 'array'",
+      "name": "knowledge_gaps_examples_masked_array_check",
+      "entityType": "checks",
+      "schema": "public",
+      "table": "knowledge_gaps"
     },
     {
       "value": "\"kind\" in ('domain', 'sender', 'payment-channel')",

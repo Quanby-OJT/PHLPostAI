@@ -6,6 +6,12 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/core/components/ui/button"
 import { Field, FieldLabel } from "@/core/components/ui/field"
 import { Input } from "@/core/components/ui/input"
+import {
+	InputOTP,
+	InputOTPGroup,
+	InputOTPSeparator,
+	InputOTPSlot,
+} from "@/core/components/ui/input-otp"
 import { authClient } from "@/services/better-auth/auth-client"
 
 type Enrolment = { secret: string; backupCodes: string[] }
@@ -120,16 +126,30 @@ export function MfaEnrolmentForm() {
 					</ul>
 				</section>
 				<Field>
-					<FieldLabel htmlFor="mfa-confirm-code">Code from the app</FieldLabel>
-					<Input
+					<FieldLabel htmlFor="mfa-confirm-code" className="justify-center text-center">Code from the app</FieldLabel>
+					<InputOTP
 						id="mfa-confirm-code"
 						name="code"
+						containerClassName="w-full justify-center"
+						maxLength={6}
 						inputMode="numeric"
 						autoComplete="one-time-code"
 						required
 						value={code}
-						onChange={e => setCode(e.target.value)}
-					/>
+						onChange={setCode}
+					>
+						<InputOTPGroup>
+							<InputOTPSlot index={0} />
+							<InputOTPSlot index={1} />
+							<InputOTPSlot index={2} />
+						</InputOTPGroup>
+						<InputOTPSeparator />
+						<InputOTPGroup>
+							<InputOTPSlot index={3} />
+							<InputOTPSlot index={4} />
+							<InputOTPSlot index={5} />
+						</InputOTPGroup>
+					</InputOTP>
 				</Field>
 				{message ? (
 					<p role="alert" className="text-destructive text-sm">

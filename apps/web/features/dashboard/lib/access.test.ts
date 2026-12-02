@@ -175,6 +175,17 @@ describe("navItems", () => {
 			"Status explanations"
 		)
 
+		// TRK-3: the connectors screen needs tracking.connectors.manage.
+		expect(
+			getAccessibleNavItems({
+				roles: [],
+				permissions: ["tracking.connectors.manage"],
+			}).map(item => item.label)
+		).toContain("Tracking connectors")
+		expect(getAccessibleNavItems(noAccess).map(item => item.label)).not.toContain(
+			"Tracking connectors"
+		)
+
 		// ADM-3: transcripts need conversations.transcripts.view.
 		expect(
 			getAccessibleNavItems({
@@ -194,9 +205,11 @@ describe("navItems", () => {
 			"Knowledge base",
 			"Postal rates",
 			"Status explanations",
+			"Tracking connectors",
 			"Chat",
 			"Agent inbox",
 			"Transcripts",
+			"Audit log",
 			"Scam Reports",
 			"Scam Patterns",
 			"Deflection KPI",

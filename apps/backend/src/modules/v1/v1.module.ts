@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common"
 import { env } from "@/config/env.config"
 
 import { AnalyticsModule } from "./analytics/analytics.module"
+import { AuditLogModule } from "./audit/audit.module"
 import { ApiKeysV1Module } from "./apikeys/apikeys.module"
 import { AssistantModule } from "./assistant/assistant.module"
 import { ChannelsModule } from "./channels/channels.module"
@@ -28,6 +29,7 @@ import { ScamModule } from "./scam/scam.module"
 		AssistantModule,
 		ApiKeysV1Module,
 		AnalyticsModule,
+		AuditLogModule,
 		ChatModule,
 		ConversationTranscriptsModule,
 		ChannelsModule,

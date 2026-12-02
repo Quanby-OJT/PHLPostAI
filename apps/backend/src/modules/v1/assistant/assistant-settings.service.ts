@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common"
 import {
 	type AssistantSettings,
 	type EscalationSettings,
+	type TrackingConnectorSettings,
 	type UpdateAssistantSettingsRequest,
 	type UpdateEscalationSettingsRequest,
 } from "@repo/contracts"
@@ -221,6 +222,30 @@ export class AssistantSettingsService {
 			action: "assistant.settings.update",
 			resourceType: "assistant_settings",
 			resourceId: "customer-support",
+			before,
+			after,
+		})
+		return after
+	}
+
+	/** TRK-3: the stored `tracking_connector` value; the tracking module validates it. */
+	async getTrackingConnectorValue(): Promise<unknown> {
+		const rows = await this.repository.list()
+		return rows.find(row => row.key === "tracking_connector")?.value
+	}
+
+	async updateTrackingConnectorSettings(
+		before: TrackingConnectorSettings,
+		after: TrackingConnectorSettings,
+		actor: { userId: string }
+	): Promise<TrackingConnectorSettings> {
+		await this.repository.setMany([{ key: "tracking_connector", value: after }], actor.userId)
+		await this.auditService.writeAudit({
+			actorId: actor.userId,
+			actorType: "user",
+			action: "tracking.connectors.update",
+			resourceType: "assistant_settings",
+			resourceId: "tracking_connector",
 			before,
 			after,
 		})

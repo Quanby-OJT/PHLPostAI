@@ -4,13 +4,14 @@ import type { CustomerLanguage } from "@repo/contracts"
 
 import { StatusExplanationsRepository } from "./status-explanations.repository"
 import { TrackingConnectorRegistry } from "./tracking-connector.registry"
+import { TrackingLookupGateway } from "./tracking-lookup.gateway"
 import {
 	hashTrackingNumber,
 	maskTrackingNumber,
 	mentionsTracking,
 	scanForTrackingNumber,
 } from "./tracking-number"
-import type { TrackingEvent, TrackingSource } from "./tracking-source"
+import type { TrackingEvent } from "./tracking-source"
 import { TRACKING_CONFIG, type TrackingConfig } from "./tracking.config"
 import { foundReply, trackingReply, type ReplyExplanation } from "./tracking.replies"
 import type { TrackingLookupRecord } from "./tracking.repository"
@@ -24,23 +25,22 @@ export interface TrackingAnswer {
 	event?: TrackingEvent
 }
 
-type LookupResult =
-	| { outcome: "found"; event: TrackingEvent }
-	| { outcome: "not_found" }
-	| { outcome: "unavailable" }
-
-/** Flow B steps 1 to 3: extract the number, look it up with a hard timeout, word the reply. */
+/**
+ * Flow B steps 1 to 3: extract the number, look it up through the gateway (timeout,
+ * retry, circuit breaker, cache; TRK-3), word the reply.
+ */
 @Injectable()
 export class TrackingService {
 	private readonly logger = new Logger(TrackingService.name)
-	private readonly source: TrackingSource
 
 	constructor(
 		registry: TrackingConnectorRegistry,
 		@Inject(TRACKING_CONFIG) private readonly config: TrackingConfig,
-		private readonly explanations: StatusExplanationsRepository
+		private readonly explanations: StatusExplanationsRepository,
+		private readonly gateway: TrackingLookupGateway
 	) {
-		this.source = registry.get(config.connectorCode)
+		// Fails at startup when the environment names a connector that is not registered.
+		registry.get(config.connectorCode)
 	}
 
 	/** Keyword check CNV-2 falls back on when the classifier model is unavailable. */
@@ -63,10 +63,14 @@ export class TrackingService {
 		}
 
 		const started = Date.now()
-		const result = await this.lookupWithTimeout(scan.trackingNumber)
+		const trackingNumberHash = hashTrackingNumber(scan.trackingNumber, this.config.hashSecret)
+		const { connectorCode, result } = await this.gateway.lookup(
+			scan.trackingNumber,
+			trackingNumberHash
+		)
 		const lookup: TrackingLookupRecord = {
-			connectorCode: this.source.code,
-			trackingNumberHash: hashTrackingNumber(scan.trackingNumber, this.config.hashSecret),
+			connectorCode,
+			trackingNumberHash,
 			outcome: result.outcome,
 			statusCode: result.outcome === "found" ? result.event.statusCode : null,
 			latencyMs: Date.now() - started,
@@ -103,36 +107,6 @@ export class TrackingService {
 				`Status explanation lookup failed: ${error instanceof Error ? error.message : "unknown error"}`
 			)
 			return null
-		}
-	}
-
-	private async lookupWithTimeout(trackingNumber: string): Promise<LookupResult> {
-		const controller = new AbortController()
-		let timer: NodeJS.Timeout | undefined
-		const timedOut = new Promise<"timeout">(resolve => {
-			timer = setTimeout(() => resolve("timeout"), this.config.timeoutMs)
-		})
-
-		try {
-			const event = await Promise.race([
-				this.source.lookup(trackingNumber, controller.signal),
-				timedOut,
-			])
-			if (event === "timeout") {
-				controller.abort()
-				this.logger.warn(
-					`Tracking connector "${this.source.code}" did not answer within ${this.config.timeoutMs}ms`
-				)
-				return { outcome: "unavailable" }
-			}
-			return event ? { outcome: "found", event } : { outcome: "not_found" }
-		} catch (error) {
-			this.logger.warn(
-				`Tracking connector "${this.source.code}" failed: ${error instanceof Error ? error.message : "unknown error"}`
-			)
-			return { outcome: "unavailable" }
-		} finally {
-			clearTimeout(timer)
 		}
 	}
 }

@@ -183,3 +183,17 @@ export function useSetUserDisabledMutation() {
 		},
 	})
 }
+
+/** ADM-2: remove a user's authenticator app and recovery codes; they enrol again at next sign-in. */
+export function useResetSecondFactorMutation() {
+	const queryClient = useQueryClient()
+	return useMutation({
+		mutationFn: (userId: string) =>
+			apiFetch<{ id: string; twoFactorEnabled: boolean }>(`/rbac/users/${userId}/mfa/reset`, {
+				method: "POST",
+			}),
+		onSuccess: () => {
+			void queryClient.invalidateQueries({ queryKey: rbacKeys.users })
+		},
+	})
+}
