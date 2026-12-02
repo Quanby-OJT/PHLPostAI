@@ -5,12 +5,20 @@ import { NestFactory } from "@nestjs/core"
 import { writeFile } from "node:fs/promises"
 
 import { AppModule } from "@/app.module"
+import { createApplication } from "@/bootstrap"
 import { db } from "@/common/database/database.client"
+import { env } from "@/config/env.config"
 
 import { draftQualitySet } from "./modules/v1/eval/answer-quality-fixtures"
 import { compareQualityRuns } from "./modules/v1/eval/answer-quality-gate"
 import { AnswerQualityService } from "./modules/v1/eval/answer-quality.service"
 import { EvalRunsService } from "./modules/v1/eval/eval-runs.service"
+import { safetyGateExitCode } from "./modules/v1/eval/safety-assertions"
+import {
+	requireSafetyEnvironment,
+	SafetyEvaluationService,
+} from "./modules/v1/eval/safety-evaluation.service"
+import { renderSafetyReport } from "./modules/v1/eval/safety-report"
 
 async function main() {
 	const [mode, output, candidateId] = process.argv.slice(2)
@@ -19,8 +27,27 @@ async function main() {
 		await writeFile(output, `${JSON.stringify(draftQualitySet(), null, 2)}\n`)
 		return 0
 	}
+	if (mode === "safety") {
+		requireSafetyEnvironment()
+		if (candidateId) throw new Error("The safety gate must execute a fresh suite")
+		const app = await createApplication({ apiDocsEnabled: false })
+		try {
+			await app.listen(env.PORT, "127.0.0.1")
+			const run = await app.get(SafetyEvaluationService).execute("evl2-gate", false)
+			const exitCode = safetyGateExitCode(run)
+			await writeFile(`${output}.json`, `${JSON.stringify({ exitCode, run }, null, 2)}\n`)
+			await writeFile(`${output}.md`, renderSafetyReport(run))
+			console.log(JSON.stringify({ id: run.id, exitCode, metrics: run.metrics }))
+			return exitCode
+		} finally {
+			await app.close()
+			await db.$client.end()
+		}
+	}
 	if (mode !== "ci" && mode !== "local")
-		throw new Error("Use ci <report>, local <report> [candidate id], or drafts <file>")
+		throw new Error(
+			"Use ci <report>, local <report> [candidate id], safety <report path>, or drafts <file>"
+		)
 	const profile = mode === "ci" ? "evl1" : "evl1-local"
 	if (process.env.EVL1_MODE !== profile)
 		throw new Error("Evaluation sandbox mode does not match the command")
@@ -62,7 +89,7 @@ void main()
 	})
 	.catch(error => {
 		console.error(
-			error instanceof Error ? error.message : "EVL-1 gate could not evaluate this candidate"
+			error instanceof Error ? error.message : "Evaluation gate could not evaluate this candidate"
 		)
 		process.exitCode = 2
 	})

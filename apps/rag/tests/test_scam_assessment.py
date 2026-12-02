@@ -148,7 +148,8 @@ async def test_only_active_custom_indicators_can_be_proposed(
     assert (result["assessment"] is not None) is accepted
     prompt = client.complete.call_args.args[0][0]["content"]
     assert (label in prompt) is accepted
-    assert "Assess each listed indicator independently" in prompt
+    assert "Assess each indicator independently" in prompt
+    assert "Require words in the message or independently checked evidence" in prompt
     assert '"riskLevel":"uncertain"' not in prompt
 
 

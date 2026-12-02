@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 
-import { env } from "@/env"
 import { canAccess } from "@/features/dashboard/lib/access"
 import { getAccess } from "@/features/dashboard/server/get-access"
 import {
@@ -9,6 +8,8 @@ import {
 } from "@/features/eval/components/answer-quality-panel"
 import { GoldenView } from "@/features/eval/components/golden-view"
 import { RunsPanel } from "@/features/eval/components/runs-panel"
+import { SafetyEvaluationPanel } from "@/features/eval/components/safety-evaluation-panel"
+import { env } from "@/env"
 
 export const metadata: Metadata = {
 	title: "Evaluation",
@@ -38,6 +39,7 @@ export default async function EvalPage() {
 			{hasRunsAccess ? (
 				<div className="grid gap-6 px-4 pt-4 md:px-6 md:pt-6">
 					<AnswerQualityPanel localFixtures={env.EVL1_LOCAL_UI ?? false} />
+					<SafetyEvaluationPanel isolated={process.env.EVL2_MODE === "isolated"} />
 					<RunsPanel />
 				</div>
 			) : null}

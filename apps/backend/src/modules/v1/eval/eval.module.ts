@@ -12,11 +12,18 @@ import { AnswerQualityService } from "./answer-quality.service"
 import { EvalGoldenService } from "./eval-golden.service"
 import { EvalRunsService } from "./eval-runs.service"
 import { EvalController } from "./eval.controller"
+import { SafetyEvaluationService } from "./safety-evaluation.service"
 
 @Module({
 	imports: [RbacModule, AuditModule, AssistantModule, CustomerModule, RatesModule, TrackingModule],
 	controllers: [EvalController],
-	providers: [EvalGoldenService, EvalRunsService, RagGatewayService, AnswerQualityService],
+	providers: [
+		EvalGoldenService,
+		EvalRunsService,
+		RagGatewayService,
+		AnswerQualityService,
+		SafetyEvaluationService,
+	],
 	// RP-3's quality report reads runs/baseline through this service.
 	exports: [EvalRunsService],
 })

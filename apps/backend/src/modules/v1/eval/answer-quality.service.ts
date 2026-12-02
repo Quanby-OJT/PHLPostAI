@@ -1,4 +1,4 @@
-import { Injectable, Logger } from "@nestjs/common"
+import { Injectable } from "@nestjs/common"
 import { createHash, randomUUID } from "node:crypto"
 import { ORPCError } from "@orpc/server"
 import { and, asc, eq, inArray } from "drizzle-orm"
@@ -62,8 +62,6 @@ function tokenCount(value: unknown): number | null {
 
 @Injectable()
 export class AnswerQualityService {
-	private readonly logger = new Logger(AnswerQualityService.name)
-
 	constructor(
 		private readonly settingsService: AssistantSettingsService,
 		private readonly chat: CustomerChatService,
@@ -147,32 +145,9 @@ export class AnswerQualityService {
 				.update(JSON.stringify({ rows, settings, workflowVersion, execution, environment }))
 				.digest("hex"),
 		}
-		const [run] = await db
-			.insert(evalRuns)
-			.values({
-				kind: "generation",
-				status: "running",
-				gitSha: process.env.GIT_SHA ?? "local-working-tree",
-				config,
-				triggeredBy: userId,
-			})
-			.returning({ id: evalRuns.id })
-		if (!run) throw new ORPCError("INTERNAL_SERVER_ERROR")
-		const work = this.finish(run.id, rows, settings, userId).catch(async (error: unknown) => {
-			this.logger.error("EVL-1 could not complete the run", error)
-			await db
-				.update(evalRuns)
-				.set({
-					status: "failed",
-					error: "Evaluation could not complete every item",
-					finishedAt: new Date(),
-				})
-				.where(eq(evalRuns.id, run.id))
-		})
-		if (background)
-			void work.catch(error => this.logger.error("EVL-1 run could not be finalized", error))
-		else await work
-		return this.runs.get(run.id)
+		return this.runs.startGeneration(config, userId, background, id =>
+			this.finish(id, rows, settings, userId)
+		)
 	}
 
 	private async releaseEnvironment(userId: string) {

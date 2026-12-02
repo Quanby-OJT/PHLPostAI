@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common"
+import { Injectable, Logger } from "@nestjs/common"
 import { ORPCError } from "@orpc/server"
 import { desc, eq, sql } from "drizzle-orm"
 
@@ -13,14 +13,47 @@ import { qualityBlockers } from "./answer-quality-gate"
 type EvalRunRow = typeof evalRuns.$inferSelect
 
 /**
- * Eval-run reads (EV-2). READ-ONLY over the evaluation-owned `eval_runs`
- * table — the Python runner owns writes (it executes against the real
- * retrieval pipeline). Comparison produces the per-metric deltas the EV-4
- * gate and IN-8 verification consume.
+ * Run history and the shared lifecycle for TypeScript generation evaluations.
  */
 @Injectable()
 export class EvalRunsService {
+	private readonly logger = new Logger(EvalRunsService.name)
+
 	constructor(private readonly auditService: AuditService) {}
+
+	async startGeneration(
+		config: EvalRun["config"],
+		userId: string,
+		background: boolean,
+		finish: (id: string) => Promise<void>
+	): Promise<EvalRun> {
+		const [run] = await db
+			.insert(evalRuns)
+			.values({
+				kind: "generation",
+				status: "running",
+				gitSha: process.env.GIT_SHA ?? "local-working-tree",
+				config,
+				triggeredBy: userId,
+			})
+			.returning({ id: evalRuns.id })
+		if (!run) throw new ORPCError("INTERNAL_SERVER_ERROR")
+		const work = finish(run.id).catch(async (error: unknown) => {
+			this.logger.error("Evaluation could not complete the run", error)
+			await db
+				.update(evalRuns)
+				.set({
+					status: "failed",
+					error: "Evaluation could not complete every item",
+					finishedAt: new Date(),
+				})
+				.where(eq(evalRuns.id, run.id))
+		})
+		if (background)
+			void work.catch(error => this.logger.error("Evaluation could not be finalized", error))
+		else await work
+		return this.get(run.id)
+	}
 
 	private toRun(row: EvalRunRow): EvalRun {
 		return {
@@ -82,6 +115,9 @@ export class EvalRunsService {
 	 */
 	async promote(userId: string, runId: string, note?: string): Promise<EvalBaseline> {
 		const run = await this.get(runId)
+		if (run.config.profile === "evl2") {
+			throw new ORPCError("CONFLICT", { message: "Safety runs use a fixed deployment gate" })
+		}
 		if (run.status !== "completed") {
 			throw new ORPCError("CONFLICT", {
 				message: `Only completed runs can become the baseline (run is ${run.status})`,
