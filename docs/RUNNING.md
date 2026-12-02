@@ -357,6 +357,46 @@ Try it:
 3. Track `CE444555666PH` and add an explanation for `HELD_AT_CUSTOMS` with the
    required documents as next steps.
 
+### Connector health and the circuit breaker (TRK-3)
+
+Every tracking lookup goes through a timeout, one retry for a connector error (a
+timeout is not retried), a short result cache, and a circuit breaker. After 5
+consecutive failed or timed-out lookups the breaker **opens**: lookups answer
+"unavailable" at once without calling the source. After the wait period one
+trial lookup is let through; if it succeeds, normal lookups resume and the
+recovery is logged, otherwise the breaker opens again. Breaker state and
+cached results live in Redis (keyed by the number's hash, never the number), so
+every backend replica agrees. A cached reply still shows the source's own time.
+
+Every call and every breaker change is written to `integration_log` through
+`IntegrationLogService` (no payloads, no tracking numbers).
+
+Users with `tracking.connectors.manage` (System Administrator by default) open
+**Tracking connectors** (`/tracking-connectors`). It shows each connector's
+breaker state, success rate, median and 95th percentile latency over the last
+24 hours, and the last error. Its settings change the active connector, the
+timeout, the credentials reference (the *name* of a secret; the secret is never
+entered or shown), the wait before a trial, and the cache time. A save applies
+to the next lookup and is audited as `tracking.connectors.update`. Until the
+settings are saved, `TRACKING_CONNECTOR` and `TRACKING_LOOKUP_TIMEOUT_MS` apply.
+Only `mock` is registered until TRK-4 adds the PHLPost adapter.
+
+Try it:
+
+1. Set **Timeout** to `1000` and **Cache results for** to `0`, and save, so the
+   test is quick and every lookup reaches the source.
+2. Track `RR000000000PH` (the mock never answers) 5 times on `/assistant`. Each
+   reply says the tracking system cannot be reached (after two of them the chat
+   may also offer a person, which is ESC-3 working as designed).
+3. Refresh **Tracking connectors**: the breaker is **Open**, with 5 consecutive
+   failures and the timeout as the last error. Tracking `RR123456789PH` now
+   answers "unavailable" at once.
+4. Wait for the wait period (60 s by default) and track `RR123456789PH` again.
+   The status comes back, the breaker is **Closed**, and `integration_log` has a
+   `breaker_recovered` row.
+5. Sign in as a user without `tracking.connectors.manage` and open the screen:
+   the API answers 403 and `audit_log` records the denial.
+
 ## Inquiry categories (CNV-2)
 
 Every customer message is screened and classified in one RAG call

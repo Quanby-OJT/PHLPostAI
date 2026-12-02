@@ -67,6 +67,13 @@ export const navItems: readonly DashboardNavItem[] = [
 		requiredPermission: "tracking.explanations.manage",
 	},
 	{
+		// TRK-3: connector health, circuit breaker and active connector settings.
+		label: "Tracking connectors",
+		href: "/tracking-connectors",
+		icon: Settings02Icon,
+		requiredPermission: "tracking.connectors.manage",
+	},
+	{
 		// Grounded Q&A over the corpus (CH-1). Only users who can ask see it;
 		// the chat route itself is guarded server-side by chat.query.submit.
 		label: "Chat",
