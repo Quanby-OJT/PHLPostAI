@@ -5,14 +5,9 @@ import type {
 	AssistantSettings,
 	EscalationSettings,
 	MonitoringSettings,
+	TrackingConnectorSettings,
 	UpdateAssistantSettingsRequest,
 	UpdateEscalationSettingsRequest,
-import {
-	type AssistantSettings,
-	type EscalationSettings,
-	type TrackingConnectorSettings,
-	type UpdateAssistantSettingsRequest,
-	type UpdateEscalationSettingsRequest,
 } from "@repo/contracts"
 
 import { AuditService } from "@/common/audit/audit.service"
