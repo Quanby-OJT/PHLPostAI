@@ -37,6 +37,9 @@
   }
 
   function setOpen(next) {
+    if (!next && open && frame.contentWindow) {
+      frame.contentWindow.postMessage({ type: "phlpost-widget-end-chat" }, origin)
+    }
     open = next
     frame.hidden = !open
     button.setAttribute("aria-expanded", String(open))

@@ -643,13 +643,23 @@ export function AssistantChat() {
 
 	// Embedded in the widget iframe: Esc is delivered here, not to the host page, so ask the parent to close.
 	useEffect(() => {
-		if (window.parent === window) return
+		const onWidgetMessage = (event: MessageEvent) => {
+			if (event.source !== window.parent) return
+			if (event.data?.type === "phlpost-widget-end-chat") void endChat()
+		}
+		window.addEventListener("message", onWidgetMessage)
+		if (window.parent === window) {
+			return () => window.removeEventListener("message", onWidgetMessage)
+		}
 		const onKeyDown = (event: KeyboardEvent) => {
 			if (event.key === "Escape") window.parent.postMessage({ type: "phlpost-widget-close" }, "*")
 		}
 		document.addEventListener("keydown", onKeyDown)
-		return () => document.removeEventListener("keydown", onKeyDown)
-	}, [])
+		return () => {
+			window.removeEventListener("message", onWidgetMessage)
+			document.removeEventListener("keydown", onKeyDown)
+		}
+	}, [endChat])
 
 	if (!ready) return null
 
