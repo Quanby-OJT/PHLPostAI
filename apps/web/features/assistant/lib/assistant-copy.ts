@@ -53,6 +53,12 @@ export interface AssistantCopy {
 	viewScamPattern: string
 	scamPatternReference: string
 	scamAsk: string
+	scamScreenshot: string
+	scamScreenshotSelected: string
+	scamScreenshotRemove: string
+	scamScreenshotUnreadable: string
+	scamScreenshotInvalidType: string
+	scamScreenshotTooLarge: string
 	ask: string
 	asking: string
 	unavailable: string
@@ -105,6 +111,13 @@ export const ASSISTANT_COPY: Record<CustomerLanguage, AssistantCopy> = {
 		viewScamPattern: "View matched scam pattern",
 		scamPatternReference: "Confirmed scam pattern reference",
 		scamAsk: "Check message",
+		scamScreenshot: "Or upload a screenshot (PNG or JPEG, up to 5 MiB)",
+		scamScreenshotSelected: "Screenshot selected",
+		scamScreenshotRemove: "Remove screenshot",
+		scamScreenshotUnreadable:
+			"I couldn't read the screenshot. Please paste the message or link instead.",
+		scamScreenshotInvalidType: "Choose a PNG or JPEG screenshot.",
+		scamScreenshotTooLarge: "The screenshot must be 5 MiB or smaller.",
 		ask: "Ask",
 		asking: "Asking…",
 		unavailable: "The assistant is unavailable. Please try again.",
@@ -157,6 +170,12 @@ export const ASSISTANT_COPY: Record<CustomerLanguage, AssistantCopy> = {
 		viewScamPattern: "Tingnan ang katugmang scam pattern",
 		scamPatternReference: "Sanggunian ng kumpirmadong scam pattern",
 		scamAsk: "Suriin",
+		scamScreenshot: "O mag-upload ng screenshot (PNG o JPEG, hanggang 5 MiB)",
+		scamScreenshotSelected: "Napili na ang screenshot",
+		scamScreenshotRemove: "Alisin ang screenshot",
+		scamScreenshotUnreadable: "Hindi ko mabasa ang screenshot. I-paste na lang ang mensahe o link.",
+		scamScreenshotInvalidType: "Pumili ng PNG o JPEG na screenshot.",
+		scamScreenshotTooLarge: "Hanggang 5 MiB lang ang puwedeng i-upload.",
 		ask: "Itanong",
 		asking: "Nagtatanong…",
 		unavailable: "Hindi available ang assistant ngayon. Pakisubukan ulit.",
@@ -208,6 +227,12 @@ export const ASSISTANT_COPY: Record<CustomerLanguage, AssistantCopy> = {
 		viewScamPattern: "Tan-awa ang susamang scam pattern",
 		scamPatternReference: "Reperensiya sa gikumpirmang scam pattern",
 		scamAsk: "Susihon",
+		scamScreenshot: "O pag-upload og screenshot (PNG o JPEG, hangtod 5 MiB)",
+		scamScreenshotSelected: "Napili na ang screenshot",
+		scamScreenshotRemove: "Tangtanga ang screenshot",
+		scamScreenshotUnreadable: "Dili nako mabasa ang screenshot. I-paste ang mensahe o link.",
+		scamScreenshotInvalidType: "Pagpili og screenshot nga PNG o JPEG.",
+		scamScreenshotTooLarge: "Kinahanglang 5 MiB o mas gamay ang screenshot.",
 		ask: "Pangutana",
 		asking: "Nangutana…",
 		unavailable: "Dili magamit ang assistant karon. Palihug sulayi pag-usab.",
@@ -258,6 +283,12 @@ export const ASSISTANT_COPY: Record<CustomerLanguage, AssistantCopy> = {
 		viewScamPattern: "Kitaem ti kapada a scam pattern",
 		scamPatternReference: "Reperensia ti napasingkedan a scam pattern",
 		scamAsk: "Sukimaten",
+		scamScreenshot: "Wenno mang-upload iti screenshot (PNG wenno JPEG, agingga iti 5 MiB)",
+		scamScreenshotSelected: "Napili ti screenshot",
+		scamScreenshotRemove: "Ikkaten ti screenshot",
+		scamScreenshotUnreadable: "Diak mabasa ti screenshot. Ipasta ti mensahe wenno link.",
+		scamScreenshotInvalidType: "Agpili iti screenshot a PNG wenno JPEG.",
+		scamScreenshotTooLarge: "Masapul a 5 MiB wenno nababbaba ti kadakkel ti screenshot.",
 		questionPlaceholder: "Kasano ti agipatulod iti Express Mail?",
 		ask: "Agdamag",
 		asking: "Agdamdamag…",
