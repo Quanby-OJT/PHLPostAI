@@ -15,11 +15,19 @@ jest.mock("@/config/api-versions.config", () => ({
 			deflectionDrilldown: {},
 			listKpiDefinitions: {},
 			saveKpiDefinition: {},
+			generateSummary: {},
+			listSummaries: {},
+			getSummary: {},
+			approveSummary: {},
+			discardSummary: {},
+			exportSummary: {},
 		},
 	},
 }))
 jest.mock("./analytics-overview.service", () => ({ AnalyticsOverviewService: class {} }))
+jest.mock("./analytics-dashboard.service", () => ({ AnalyticsDashboardService: class {} }))
 jest.mock("./deflection-kpi.service", () => ({ DeflectionKpiService: class {} }))
+jest.mock("./management-summaries.service", () => ({ ManagementSummariesService: class {} }))
 jest.mock("./analytics-customer-insights.service", () => ({
 	AnalyticsCustomerInsightsService: class {},
 }))
@@ -40,4 +48,34 @@ describe("AnalyticsController", () => {
 			])
 		}
 	)
+	it("requires summary generation permission to create a draft", () => {
+		expect(
+			Reflect.getMetadata(
+				REQUIRED_PERMISSIONS_KEY,
+				AnalyticsController.prototype.generateSummary
+			)
+		).toEqual(["analytics.summaries.generate"])
+	})
+	it("requires approval permission to approve, discard, or export", () => {
+		for (const method of ["approveSummary", "discardSummary", "exportSummary"] as const) {
+			expect(
+				Reflect.getMetadata(REQUIRED_PERMISSIONS_KEY, AnalyticsController.prototype[method])
+			).toEqual(["analytics.summaries.approve"])
+		}
+	})
+	it("requires summary generation permission to create a draft", () => {
+		expect(
+			Reflect.getMetadata(
+				REQUIRED_PERMISSIONS_KEY,
+				AnalyticsController.prototype.generateSummary
+			)
+		).toEqual(["analytics.summaries.generate"])
+	})
+	it("requires approval permission to approve or export", () => {
+		for (const method of ["approveSummary", "discardSummary", "exportSummary"] as const) {
+			expect(
+				Reflect.getMetadata(REQUIRED_PERMISSIONS_KEY, AnalyticsController.prototype[method])
+			).toEqual(["analytics.summaries.approve"])
+		}
+	})
 })

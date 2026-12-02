@@ -60,6 +60,123 @@ export const ScamTrendsSchema = z.object({
 export type ScamTrendsFilters = z.infer<typeof ScamTrendsFiltersSchema>
 export type ScamTrends = z.infer<typeof ScamTrendsSchema>
 
+export const ManagementSummaryPeriodSchema = z
+	.object({ startDate: z.iso.date(), endDate: z.iso.date() })
+	.refine(value => value.startDate <= value.endDate, {
+		message: "startDate must be on or before endDate",
+		path: ["endDate"],
+	})
+
+export const ManagementSummaryFiguresSchema = z.object({
+	inquiries: z.number().int().nonnegative(),
+	previousInquiries: z.number().int().nonnegative(),
+	escalations: z.number().int().nonnegative(),
+	previousEscalations: z.number().int().nonnegative(),
+	escalationRate: z.number().min(0).max(1).nullable(),
+	previousEscalationRate: z.number().min(0).max(1).nullable(),
+	medianResponseTimeMs: z.number().nonnegative().nullable(),
+	previousMedianResponseTimeMs: z.number().nonnegative().nullable(),
+	p95ResponseTimeMs: z.number().nonnegative().nullable(),
+	previousP95ResponseTimeMs: z.number().nonnegative().nullable(),
+	byCategory: z.array(z.object({ code: z.string(), count: z.number().int().nonnegative() })),
+	previousByCategory: z.array(
+		z.object({ code: z.string(), count: z.number().int().nonnegative() })
+	),
+	sentiment: z.array(
+		z.object({
+			label: z.enum(["positive", "neutral", "negative"]),
+			count: z.number().int().nonnegative(),
+			share: z.number().min(0).max(1),
+		})
+	),
+	previousSentiment: z.array(
+		z.object({
+			label: z.enum(["positive", "neutral", "negative"]),
+			count: z.number().int().nonnegative(),
+			share: z.number().min(0).max(1),
+		})
+	),
+	deflection: z.object({
+		version: z.number().int().positive(),
+		numerator: z.number().int().nonnegative(),
+		denominator: z.number().int().nonnegative(),
+		rate: z.number().min(0).max(1).nullable(),
+	}),
+	previousDeflection: z.object({
+		version: z.number().int().positive(),
+		numerator: z.number().int().nonnegative(),
+		denominator: z.number().int().nonnegative(),
+		rate: z.number().min(0).max(1).nullable(),
+	}),
+})
+
+export const ManagementSummaryGenerateRequestSchema = z.object({
+	period: ManagementSummaryPeriodSchema,
+})
+export const ManagementSummaryApproveRequestSchema = z.object({
+	id: z.uuid(),
+	draft: z.string().trim().min(1).max(12000),
+})
+export const ManagementSummaryIdSchema = z.object({ id: z.uuid() })
+export const ManagementSummaryNumberReferenceSchema = z.object({
+	start: z.number().int().nonnegative(),
+	end: z.number().int().positive(),
+	text: z.string(),
+	value: z.number(),
+	matchedFigurePaths: z.array(z.string()),
+	matchedFigures: z.array(z.object({ path: z.string(), value: z.number() })),
+})
+export const ManagementSummarySchema = z.object({
+	id: z.uuid(),
+	period: ManagementSummaryPeriodSchema,
+	draft: z.string(),
+	figures: ManagementSummaryFiguresSchema,
+	status: z.enum(["draft", "approved", "discarded"]),
+	approvedBy: z.string().nullable(),
+	approvedByName: z.string().nullable(),
+	createdAt: z.iso.datetime(),
+	numberReferences: z.array(ManagementSummaryNumberReferenceSchema),
+})
+export const ManagementSummaryExportSchema = z.object({
+	filename: z.string(),
+	contentType: z.string(),
+	contentBase64: z.string(),
+})
+export type ManagementSummaryPeriod = z.infer<typeof ManagementSummaryPeriodSchema>
+export type ManagementSummaryFigures = z.infer<typeof ManagementSummaryFiguresSchema>
+export type ManagementSummaryGenerateRequest = z.infer<
+	typeof ManagementSummaryGenerateRequestSchema
+>
+export type ManagementSummaryApproveRequest = z.infer<typeof ManagementSummaryApproveRequestSchema>
+export type ManagementSummary = z.infer<typeof ManagementSummarySchema>
+export type ManagementSummaryExport = z.infer<typeof ManagementSummaryExportSchema>
+
+/** Deterministic client/server number-to-figure check; only numeric aggregate leaves are eligible. */
+export function findSummaryNumberReferences(draft: string, figures: ManagementSummaryFigures) {
+	const values: Array<{ path: string; value: number }> = []
+	const visit = (value: unknown, path: string) => {
+		if (typeof value === "number" && Number.isFinite(value)) values.push({ path, value })
+		else if (Array.isArray(value))
+			value.forEach((item, index) => visit(item, `${path}[${index}]`))
+		else if (value && typeof value === "object")
+			Object.entries(value).forEach(([key, child]) =>
+				visit(child, path ? `${path}.${key}` : key)
+			)
+	}
+	visit(figures, "")
+	return [...draft.matchAll(/(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%?/g)].map(match => {
+		const text = match[0]!
+		const percent = text.endsWith("%")
+		const value = Number(text.replaceAll(",", "").replace(/%$/, ""))
+		const matchedFigures = values.filter(
+			item => item.value === value || (percent && item.value * 100 === value)
+		)
+		const matchedFigurePaths = matchedFigures.map(item => item.path)
+		const start = match.index!
+		return { start, end: start + text.length, text, value, matchedFigurePaths, matchedFigures }
+	})
+}
+
 /** Daily counts derived only from the append-only interaction_events table. */
 export const AnalyticsOverviewSchema = z.object({
 	date: z.string().date(),

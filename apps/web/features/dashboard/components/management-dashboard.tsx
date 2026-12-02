@@ -17,6 +17,7 @@ import {
 	useSaveDashboardLayoutMutation,
 } from "@/features/dashboard/api/analytics.hooks"
 import { canAccess, type AccessProfile } from "@/features/dashboard/lib/access"
+import { ManagementSummariesPanel } from "./management-summaries-panel"
 
 const DEFAULT_TILES: DashboardTile[] = [
 	"inquiry-volume",
@@ -160,7 +161,13 @@ export function ManagementDashboard({ access }: { access: AccessProfile }) {
 	const savedTiles = savedLayout.data?.tiles ?? DEFAULT_TILES
 	const tiles = editedTiles ?? savedTiles
 
-	if (!canView) return null
+	if (!canView)
+		return (
+			<ManagementSummariesPanel
+				access={access}
+				period={{ startDate: filters.startDate, endDate: filters.endDate }}
+			/>
+		)
 
 	const setFilter = (key: "category" | "language" | "channel", value: string) => {
 		setFilters(current => ({ ...current, [key]: value || undefined }))
@@ -520,6 +527,7 @@ export function ManagementDashboard({ access }: { access: AccessProfile }) {
 					)
 				})}
 			</div>
+			<ManagementSummariesPanel access={access} period={{ startDate: filters.startDate, endDate: filters.endDate }} />
 		</section>
 	)
 }

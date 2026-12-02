@@ -7,12 +7,22 @@ const mocks = vi.hoisted(() => ({
 	useAnalyticsDashboardQuery: vi.fn(),
 	useDashboardLayoutQuery: vi.fn(),
 	useSaveDashboardLayoutMutation: vi.fn(),
+	useManagementSummariesQuery: vi.fn(() => ({ data: [], isError: false })),
+	useGenerateManagementSummaryMutation: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
+	useApproveManagementSummaryMutation: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
+	useDiscardManagementSummaryMutation: vi.fn(() => ({ mutate: vi.fn() })),
+	useExportManagementSummaryMutation: vi.fn(() => ({ mutateAsync: vi.fn() })),
 }))
 
 vi.mock("@/features/dashboard/api/analytics.hooks", () => ({
 	useAnalyticsDashboardQuery: mocks.useAnalyticsDashboardQuery,
 	useDashboardLayoutQuery: mocks.useDashboardLayoutQuery,
 	useSaveDashboardLayoutMutation: mocks.useSaveDashboardLayoutMutation,
+	useManagementSummariesQuery: mocks.useManagementSummariesQuery,
+	useGenerateManagementSummaryMutation: mocks.useGenerateManagementSummaryMutation,
+	useApproveManagementSummaryMutation: mocks.useApproveManagementSummaryMutation,
+	useDiscardManagementSummaryMutation: mocks.useDiscardManagementSummaryMutation,
+	useExportManagementSummaryMutation: mocks.useExportManagementSummaryMutation,
 }))
 
 describe("ManagementDashboard tile customization", () => {
