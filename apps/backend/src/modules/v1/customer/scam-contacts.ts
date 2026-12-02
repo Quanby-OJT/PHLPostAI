@@ -100,6 +100,7 @@ export function inspectScamContactFields(
 	)
 	let unofficialSender = false
 	let unofficialPaymentChannel = false
+	let senderValue: string | null = null
 	for (const [, label, raw] of text.matchAll(CONTACT_FIELD)) {
 		if (!label || !raw?.trim()) continue
 		const sender = /^(from|sender)$/i.test(label)
@@ -112,13 +113,16 @@ export function inspectScamContactFields(
 			: raw
 		const normalized = normalizeOfficialContact(kind, value)
 		if (!normalized || !configured.has(`${kind}:${normalized}`)) {
-			if (sender) unofficialSender = true
-			else unofficialPaymentChannel = true
+			if (sender) {
+				unofficialSender = true
+				// A mailbox is less ambiguous than its display name.
+				senderValue ??= raw.match(/<([^<>]+)>\s*$/u)?.[1] ?? value
+			} else unofficialPaymentChannel = true
 		}
 	}
 	const textWithoutContactValues = textWithoutLinks.replace(
 		CONTACT_FIELD,
 		(_field, label: string) => `${label}: [CONTACT]`
 	)
-	return { textWithoutContactValues, unofficialSender, unofficialPaymentChannel }
+	return { textWithoutContactValues, unofficialSender, unofficialPaymentChannel, senderValue }
 }
