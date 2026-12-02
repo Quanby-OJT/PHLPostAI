@@ -667,6 +667,30 @@ export class RagGatewayService {
 		})
 	}
 
+	async extractScamScreenshot(input: {
+		file: Express.Multer.File
+		userId: string
+		permissions: readonly string[]
+		requestId: string
+	}): Promise<unknown> {
+		const token = this.mintServiceToken({
+			sub: input.userId,
+			permissions: input.permissions,
+			requestId: input.requestId,
+			traceId: input.requestId,
+			actorType: "customer",
+		})
+		return this.forward("/internal/scam/screenshot", {
+			headers: {
+				"authorization": `Bearer ${token}`,
+				"content-type": input.file.mimetype,
+				"x-request-id": input.requestId,
+			},
+			body: new Uint8Array(input.file.buffer),
+			failureMessage: "Screenshot reading is unavailable. Please paste the message.",
+		})
+	}
+
 	async embedScam(input: {
 		query: string
 		principal: string
@@ -689,6 +713,30 @@ export class RagGatewayService {
 			},
 			body: JSON.stringify({ query: input.query }),
 			failureMessage: "Scam pattern embedding unavailable",
+		})
+	}
+
+	/** KB-3: embed already-masked unanswered questions so they can be grouped. Nothing is stored. */
+	async embedGapQuestions(input: {
+		texts: readonly string[]
+		principal: string
+		permissions: readonly string[]
+		correlationId: string
+	}): Promise<unknown> {
+		const token = this.mintServiceToken({
+			sub: input.principal,
+			permissions: input.permissions,
+			requestId: input.correlationId,
+			traceId: input.correlationId,
+		})
+		return this.forward("/internal/knowledge/gaps/embed", {
+			headers: {
+				"authorization": `Bearer ${token}`,
+				"content-type": "application/json",
+				"x-request-id": input.correlationId,
+			},
+			body: JSON.stringify({ texts: input.texts }),
+			failureMessage: "Question embedding unavailable",
 		})
 	}
 
@@ -730,7 +778,7 @@ export class RagGatewayService {
 		path: string,
 		options: {
 			headers: Record<string, string>
-			body?: FormData | string
+			body?: FormData | string | Uint8Array<ArrayBuffer>
 			method?: "GET" | "POST"
 			failureMessage: string
 		}

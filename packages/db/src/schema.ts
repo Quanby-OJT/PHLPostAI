@@ -530,10 +530,17 @@ export const messages = createTable(
 		tokenUsage: t.jsonb("token_usage").$type<unknown>(),
 		traceId: t.text("trace_id"),
 		modelUsed: t.text("model_used"),
+		provider: t.text("provider"),
+		flaggedInaccurateAt: t.timestamp("flagged_inaccurate_at", { withTimezone: true }),
+		flaggedBy: t.text("flagged_by").references(() => users.id, { onDelete: "set null" }),
+		flagNote: t.text("flag_note"),
 		turnIndex: t.integer("turn_index").notNull(),
 		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 	}),
-	t => [index("messages_conversation_id_idx").on(t.conversationId)]
+	t => [
+		index("messages_conversation_id_idx").on(t.conversationId),
+		index("messages_flagged_inaccurate_at_idx").on(t.flaggedInaccurateAt),
+	]
 )
 
 // ============================================================================
@@ -1225,6 +1232,13 @@ type ScamPatternSignature = ScamPatternEvidence & {
 	semantic: boolean
 }
 
+export const scamSubmissionImages = createTable.withRLS("scam_submission_images", t => ({
+	id: t.uuid("id").primaryKey().defaultRandom(),
+	image: bytea("image").notNull(),
+	createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+	updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}))
+
 export const scamSubmissions = createTable(
 	"scam_submissions",
 	t => ({
@@ -1236,6 +1250,10 @@ export const scamSubmissions = createTable(
 		kind: t.text("kind", { enum: ["text", "link", "email", "image"] }).notNull(),
 		contentMasked: t.text("content_masked").notNull(),
 		extractedUrls: t.jsonb("extracted_urls").$type<string[]>().notNull(),
+		imageRef: t
+			.uuid("image_ref")
+			.unique()
+			.references(() => scamSubmissionImages.id),
 		patternEvidence: t.jsonb("pattern_evidence").$type<ScamPatternEvidence>(),
 		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -1244,6 +1262,7 @@ export const scamSubmissions = createTable(
 		index("scam_submissions_conversation_idx").on(t.conversationId),
 		check("scam_submissions_kind_check", sql`${t.kind} in ('text', 'link', 'email', 'image')`),
 		check("scam_submissions_urls_check", sql`jsonb_typeof(${t.extractedUrls}) = 'array'`),
+		check("scam_submissions_image_kind_check", sql`${t.imageRef} is null or ${t.kind} = 'image'`),
 	]
 )
 
@@ -1435,6 +1454,7 @@ export const schema = Object.assign(
 		statusExplanations,
 		inquiryCategories,
 		scamSubmissions,
+		scamSubmissionImages,
 		scamAssessments,
 		scamReports,
 		scamPatterns,

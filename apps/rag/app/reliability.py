@@ -294,6 +294,11 @@ class ReliabilityRouter:
         ]
         for alternate in alternates:
             if await self._breaker.allow(alternate.provider):
+                from app.metrics import PROVIDER_FAILOVERS
+
+                PROVIDER_FAILOVERS.labels(
+                    from_provider=selected.provider, to_provider=alternate.provider
+                ).inc()
                 decision = {
                     **decision,
                     "tier": "failover",

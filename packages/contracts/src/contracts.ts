@@ -250,6 +250,12 @@ export {
 	ScamTrendsSchema,
 	SCAM_INDICATOR_CODE_PATTERN,
 	SCAM_REPORTING_DOMAIN_PATTERN,
+	MonitoringRequestSchema,
+	MonitoringLimitSchema,
+	MonitoringAllowanceSchema,
+	MonitoringSettingsSchema,
+	InaccurateAnswerRequestSchema,
+	MonitoringReportSchema,
 } from "./modules/v1/analytics/analytics.schema.js"
 export type {
 	InteractionEventKind,
@@ -269,6 +275,11 @@ export type {
 	DashboardLayout,
 	ScamTrends,
 	ScamTrendsFilters,
+	MonitoringRequest,
+	MonitoringSettings,
+	MonitoringReport,
+	MonitoringLimit,
+	MonitoringAllowance,
 } from "./modules/v1/analytics/analytics.schema.js"
 export {
 	CUSTOMER_CHANNEL_CODES,
@@ -288,6 +299,9 @@ export {
 	ScamRiskLevelSchema,
 	AgentModeResultSchema,
 	CustomerChatResultSchema,
+	CustomerScreenshotResultSchema,
+	SCAM_SCREENSHOT_MAX_BYTES,
+	SCAM_SCREENSHOT_MIME_TYPES,
 	CustomerChannelStatusSchema,
 } from "./modules/v1/customer/customer.schema.js"
 export type {
@@ -303,6 +317,7 @@ export type {
 	CustomerSessionLanguage,
 	CustomerAnswerSource,
 	CustomerAnswer,
+	CustomerScreenshotResult,
 	CustomerChannelStatus,
 } from "./modules/v1/customer/customer.schema.js"
 

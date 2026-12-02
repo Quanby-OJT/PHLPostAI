@@ -198,6 +198,14 @@ services:
   # ----------------------------------------------------------
   # No published ports and no Nginx route: only reachable on app-network
   # (the backend calls http://rag:8000 with a signed service JWT).
+  clamav:
+    image: clamav/clamav:stable
+    networks:
+      - app-network
+    volumes:
+      - clamav-data:/var/lib/clamav
+    restart: unless-stopped
+
   rag:
     build:
       context: .
@@ -207,6 +215,9 @@ services:
       - DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-password}@postgres:5432/${POSTGRES_DB:-ragai}
       - REDIS_URL=redis://redis:6379/0
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - SCAM_SCREENSHOT_CLAMD_HOST=${SCAM_SCREENSHOT_CLAMD_HOST:-clamav}
+      - SCAM_SCREENSHOT_CLAMD_PORT=${SCAM_SCREENSHOT_CLAMD_PORT:-3310}
+      - VISION_MODEL=${VISION_MODEL:-gpt-4o-mini}
       # GN-4 model routing: strong tier (Anthropic) is optional — without the
       # key the router serves everything cheap-fast and records why.
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
@@ -239,6 +250,8 @@ services:
     networks:
       - app-network
     depends_on:
+      clamav:
+        condition: service_started
       postgres:
         condition: service_healthy
       redis:
@@ -633,6 +646,7 @@ networks:
     driver: bridge
 
 volumes:
+  clamav-data:
   postgres-data:
   neo4j-data:
   langfuse-postgres-data:

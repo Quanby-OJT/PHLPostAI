@@ -59,6 +59,7 @@ from app.scam_assessment import (
     assess_submission,
     embed_scam_template,
 )
+from app.scam_screenshot import read_screenshot
 from app.security import ServicePrincipal, verify_service_jwt
 from app.security_screen import QueryBlockedError, screen_query
 from app.single_flight import SingleFlight, SingleFlightError
@@ -1114,6 +1115,7 @@ class GenerationService:
             "messageId": message_id,
             "traceId": trace_id,
             "model": model_used,
+            "provider": client.provider,
             "tokenUsage": token_usage,
             "isIDontKnow": is_i_dont_know,
             "degraded": degraded,
@@ -1554,6 +1556,7 @@ class GenerationService:
             "messageId": message_id,
             "traceId": trace_id,
             "model": stream_client.model,
+            "provider": stream_client.provider,
             "tokenUsage": token_usage,
             "isIDontKnow": is_i_dont_know,
             "degraded": degraded,
@@ -1659,21 +1662,25 @@ def get_agentic(request: Request, retrieval: RetrievalService) -> Any:
     return AgenticRetriever(settings, retrieval, client)
 
 
-def get_vision(request: Request) -> tuple[Any, Any]:
-    """CE-8 seam: (vision client, page-image store) when MULTIMODAL_ENABLED,
-    else (None, None) — the generation path stays byte-identical."""
+def get_vision_client(request: Request) -> Any:
     settings = request.app.state.settings
-    if not settings.multimodal_enabled:
-        return None, None
     client = getattr(request.app.state, "vision_client", None)
     if client is None:
         from app.multimodal import build_vision_client
 
         client = build_vision_client(settings, bucket=get_provider_bucket(request))
         request.app.state.vision_client = client
+    return client
+
+
+def get_vision(request: Request) -> tuple[Any, Any]:
+    """Enable vision in normal chat only when multimodal retrieval is configured."""
+    settings = request.app.state.settings
+    if not settings.multimodal_enabled:
+        return None, None
     from app.multimodal import PageImagesRepository
 
-    return client, PageImagesRepository(settings)
+    return get_vision_client(request), PageImagesRepository(settings)
 
 
 def get_compressor(request: Request) -> "Compressor | None":
@@ -1902,6 +1909,11 @@ async def assess_scam(
         payload,
         timeout_seconds=settings.external_call_timeout_seconds,
     )
+
+
+@router.post("/scam/screenshot", dependencies=[Depends(rate_limit("rate_limit_classify"))])
+async def extract_scam_screenshot(request: Request) -> dict[str, str | bool]:
+    return await read_screenshot(request, lambda: get_vision_client(request))
 
 
 @router.post("/scam/embed", dependencies=[Depends(rate_limit("rate_limit_classify"))])

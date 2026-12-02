@@ -147,6 +147,7 @@
 		"moduleNameMapper": {
 			"^(\\.{1,2}/.*)\\.js$": "$1",
 			"^@repo/db/(.*)$": "<rootDir>/../../../packages/db/src/$1",
+			"^@repo/contracts/monitoring$": "<rootDir>/../../../packages/contracts/src/monitoring.ts",
 			"^@repo/contracts$": "<rootDir>/../../../packages/contracts/src",
 			"^@repo/auth/(.*)$": "<rootDir>/../../../packages/auth/src/$1",
 			"^@repo/observability$": "<rootDir>/../../../packages/observability/src/index.ts",

@@ -102,7 +102,7 @@ function ProvenancePanel({ provenance }: Readonly<{ provenance: AnswerProvenance
 			</div>
 			<div className="sm:col-span-2">
 				<dt className="text-muted-foreground">Trace</dt>
-				<dd className="break-all font-medium">
+				<dd className="font-medium break-all">
 					{provenance.traceId === null ? (
 						"No trace recorded"
 					) : provenance.traceUrl ? (
@@ -173,15 +173,26 @@ function MessageView({ message }: Readonly<{ message: TranscriptMessage }>) {
 				{message.inquiryCategory ? <span>Category: {message.inquiryCategory}</span> : null}
 				{message.language ? <span>Language: {message.language}</span> : null}
 			</div>
-			<p className="whitespace-pre-wrap text-sm">{message.content}</p>
+			<p className="text-sm whitespace-pre-wrap">{message.content}</p>
 			{message.provenance ? <ProvenancePanel provenance={message.provenance} /> : null}
 		</li>
 	)
 }
 
-export function TranscriptsView({ hasAccess }: Readonly<{ hasAccess: boolean }>) {
-	const [form, setForm] = useState<TranscriptFilterForm>(EMPTY_TRANSCRIPT_FILTERS)
-	const [applied, setApplied] = useState<TranscriptSearch | null>(null)
+export function TranscriptsView({
+	hasAccess,
+	initialReference,
+}: Readonly<{ hasAccess: boolean; initialReference?: string }>) {
+	const [form, setForm] = useState<TranscriptFilterForm>({
+		...EMPTY_TRANSCRIPT_FILTERS,
+		reference: initialReference ?? "",
+	})
+	const initialSearch = initialReference
+		? toTranscriptSearch({ ...EMPTY_TRANSCRIPT_FILTERS, reference: initialReference }, 1)
+		: null
+	const [applied, setApplied] = useState<TranscriptSearch | null>(
+		initialSearch?.ok ? initialSearch.input : null
+	)
 	const [formError, setFormError] = useState<string | null>(null)
 	const [selectedId, setSelectedId] = useState<string | null>(null)
 

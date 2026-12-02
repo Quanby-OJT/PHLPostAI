@@ -52,6 +52,13 @@ export const navItems: readonly DashboardNavItem[] = [
 		requiredPermission: ["knowledge.articles.manage", "knowledge.articles.approve"],
 	},
 	{
+		// KB-3: unanswered questions grouped into topics to write articles for.
+		label: "Knowledge gaps",
+		href: "/knowledge-gaps",
+		icon: FolderLibraryIcon,
+		requiredPermission: "knowledge.gaps.view",
+	},
+	{
 		// KB-2: rate maintenance for knowledge.rates.manage, batch review for
 		// knowledge.articles.approve. Each route is guarded server-side.
 		label: "Postal rates",
@@ -127,7 +134,15 @@ export const navItems: readonly DashboardNavItem[] = [
 		label: "Scam Trends",
 		href: "/analytics/scam-trends",
 		icon: ChartLineData01Icon,
+		section: "Analytics",
 		requiredPermission: "scam.reports.view",
+	},
+	{
+		label: "AI Monitoring",
+		href: "/analytics/monitoring",
+		icon: ChartLineData01Icon,
+		section: "Analytics",
+		requiredPermission: "analytics.monitoring.view",
 	},
 	{
 		label: "User Management",

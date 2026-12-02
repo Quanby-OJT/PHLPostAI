@@ -164,6 +164,15 @@ describe("navItems", () => {
 		}
 		expect(getAccessibleNavItems(noAccess).map(item => item.label)).not.toContain("Knowledge base")
 
+		// KB-3: knowledge gaps need knowledge.gaps.view.
+		expect(
+			getAccessibleNavItems({
+				roles: [],
+				permissions: ["knowledge.gaps.view"],
+			}).map(item => item.label)
+		).toContain("Knowledge gaps")
+		expect(getAccessibleNavItems(noAccess).map(item => item.label)).not.toContain("Knowledge gaps")
+
 		// TRK-2: status explanations need tracking.explanations.manage.
 		expect(
 			getAccessibleNavItems({
@@ -203,6 +212,7 @@ describe("navItems", () => {
 			"Dashboard",
 			"Corpus",
 			"Knowledge base",
+			"Knowledge gaps",
 			"Postal rates",
 			"Status explanations",
 			"Tracking connectors",
@@ -214,6 +224,7 @@ describe("navItems", () => {
 			"Scam Patterns",
 			"Deflection KPI",
 			"Scam Trends",
+			"AI Monitoring",
 			"User Management",
 			"Evaluation",
 			"Reports",
@@ -236,6 +247,15 @@ describe("navItems", () => {
 		expect(labels([])).not.toContain("Scam Reports")
 		expect(labels(["scam.reports.validate"])).toContain("Scam Patterns")
 		expect(labels(["scam.reports.view"])).not.toContain("Scam Patterns")
+	})
+
+	it("keeps Scam Trends and AI Monitoring behind their own grants", () => {
+		const analyticsLinks = (permission: string) =>
+			getAccessibleNavItems({ roles: [], permissions: [permission] })
+				.map(item => item.href)
+				.filter(href => href.startsWith("/analytics/"))
+		expect(analyticsLinks("scam.reports.view")).toEqual(["/analytics/scam-trends"])
+		expect(analyticsLinks("analytics.monitoring.view")).toEqual(["/analytics/monitoring"])
 	})
 
 	it("gates both SCM-2 destinations with the same permission", () => {

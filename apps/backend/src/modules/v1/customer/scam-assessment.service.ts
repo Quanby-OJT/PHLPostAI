@@ -1,11 +1,21 @@
-import { Injectable } from "@nestjs/common"
+import { BadGatewayException, Injectable, InternalServerErrorException } from "@nestjs/common"
 import { eq } from "drizzle-orm"
 import { z } from "zod"
 
-import { ScamTrendIndicatorCodeSchema, type CustomerAnswer } from "@repo/contracts"
-import { officialContacts, riskIndicators, scamAssessments, scamSubmissions } from "@repo/db/schema"
+import {
+	SCAM_SCREENSHOT_MAX_BYTES,
+	ScamTrendIndicatorCodeSchema,
+	type CustomerAnswer,
+} from "@repo/contracts"
+import {
+	officialContacts,
+	riskIndicators,
+	scamAssessments,
+	scamSubmissionImages,
+	scamSubmissions,
+} from "@repo/db/schema"
 
-import { db } from "@/common/database/database.client"
+import { db, type DbTransaction } from "@/common/database/database.client"
 import { env } from "@/config/env.config"
 import { reportingDomains } from "@/modules/v1/analytics/scam-event-metadata"
 import { RagGatewayService } from "@/modules/v1/corpus/rag-gateway.service"
@@ -33,6 +43,13 @@ const RagScamResultSchema = z.object({
 })
 
 const UNAVAILABLE_MASKED_QUERY = "[SUBMISSION REDACTED]"
+const ScreenshotExtractionSchema = z.union([
+	z.object({ unreadable: z.literal(true) }),
+	z.object({
+		text: z.string().trim().min(1).max(4000),
+		image: z.base64().max(Math.ceil(SCAM_SCREENSHOT_MAX_BYTES / 3) * 4),
+	}),
+])
 
 @Injectable()
 export class ScamAssessmentService {
@@ -43,6 +60,37 @@ export class ScamAssessmentService {
 		private readonly ragGateway: RagGatewayService,
 		private readonly patterns: ScamPatternsService
 	) {}
+
+	async extractScreenshot(input: Parameters<RagGatewayService["extractScamScreenshot"]>[0]) {
+		const parsed = ScreenshotExtractionSchema.safeParse(
+			await this.ragGateway.extractScamScreenshot(input)
+		)
+		const unavailable = "Screenshot reading is unavailable. Please paste the message."
+		if (!parsed.success) throw new BadGatewayException(unavailable)
+		if ("unreadable" in parsed.data) return null
+		const image = Buffer.from(parsed.data.image, "base64")
+		if (
+			image.length > SCAM_SCREENSHOT_MAX_BYTES ||
+			!image.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))
+		) {
+			throw new BadGatewayException(unavailable)
+		}
+		return { text: parsed.data.text, image }
+	}
+
+	/** Remove identifying submission evidence while keeping the assessment for counts. */
+	async anonymizeSubmission(submissionId: string, transaction?: DbTransaction) {
+		await (transaction ?? db)
+			.update(scamSubmissions)
+			.set({
+				contentMasked: "[SUBMISSION ANONYMIZED]",
+				extractedUrls: [],
+				patternEvidence: null,
+				imageRef: null,
+				updatedAt: new Date(),
+			})
+			.where(eq(scamSubmissions.id, submissionId))
+	}
 
 	async evaluate(input: {
 		query: string
@@ -142,6 +190,7 @@ export class ScamAssessmentService {
 		permissions: readonly string[]
 		correlationId: string
 		requestStartedAt?: number
+		image?: Buffer
 	}): Promise<CustomerAnswer> {
 		const result = await this.evaluate({ ...input, actorType: "customer" })
 		const { assessment, links, matchedPatternId, maskedQuery, patternEvidence } = result
@@ -184,10 +233,21 @@ export class ScamAssessmentService {
 				},
 			],
 			onRecorded: async tx => {
+				let imageRef: string | null = null
+				if (input.image) {
+					imageRef = crypto.randomUUID()
+					try {
+						await tx.insert(scamSubmissionImages).values({ id: imageRef, image: input.image })
+					} catch {
+						// Avoid propagating Drizzle errors that include the image as a SQL parameter.
+						throw new InternalServerErrorException("Could not store the screenshot assessment.")
+					}
+				}
 				await tx.insert(scamSubmissions).values({
 					id: scamSubmissionId,
 					conversationId: input.conversationId,
-					kind: links.kind,
+					kind: imageRef ? "image" : links.kind,
+					imageRef,
 					contentMasked: maskedQuery,
 					extractedUrls: links.extractedUrls,
 					patternEvidence,

@@ -134,6 +134,30 @@ and the one-time `pnpm db:seed`. Run tests against local Postgres only.
 7. Run unit and e2e tests with `DATABASE_URL` pointing at local Postgres, for
    example `DATABASE_URL="postgresql://postgres:postgres@localhost:5432/ragai" pnpm test`.
 
+## SCM-5 screenshot assessment
+
+The public scam form accepts one PNG or JPEG up to 5 MiB. In Docker Compose,
+RAG uses the private `clamav` service and the configured `VISION_MODEL`. For a
+native or separately deployed RAG process, set `SCAM_SCREENSHOT_CLAMD_HOST`
+to a trusted private `clamd` listener and `SCAM_SCREENSHOT_CLAMD_PORT` if it
+uses a port other than 3310. Keep the scanner on a trusted network and its
+signature database updated. Configure `StreamMaxLength` for at least 5 MiB.
+The form offers manual paste if the scanner or vision provider is unavailable.
+[ClamAV daemon documentation](https://docs.clamav.net/manual/Usage/Scanning.html#clamd)
+
+The backend route is `POST /api/v1/customer/scam/screenshot`. Send multipart
+`file` and optional `conversationId` with the existing `x-customer-session` header.
+Readable screenshots return the normal scam assessment and report action.
+The assessment transaction stores only the metadata-free JPEG in a private
+database table. Deleting or anonymizing the submission removes those bytes in
+the same transaction.
+
+Run the Python upload tests with `uv run pytest tests/test_scam_screenshot.py`.
+The backend suite `test/scam-screenshot.e2e-spec.ts` runs when `SCM5_E2E=1` with
+the isolated `phlpost_scm5_qa` database. It expects a loopback backend on port
+3050, widget origin on port 3051, and `RAG_SERVICE_URL=http://127.0.0.1:18500`
+for the suite's deterministic RAG fixture.
+
 ## Health checks
 
 Template-default ports shown; use your `.env` ports if overridden.
@@ -227,6 +251,43 @@ _Knowledge Manager_ role and another the _Knowledge Approver_ role, then:
    approved version keeps serving.
 3. **Deactivate** removes the article from answers at once and clears the
    response cache. If the cache cannot be cleared, nothing changes.
+
+### Knowledge gaps (KB-3)
+
+**Knowledge gaps** (`/knowledge-gaps`, needs `knowledge.gaps.view`) lists the
+customer questions from the last 30 days that the assistant answered as
+`uncertain` (no article, or below the confidence threshold) or `refusal`,
+grouped by similar wording. Screening refusals store no question text, so in
+practice only uncertain answers appear. Each group shows its count, category,
+language and up to five example questions, already masked when they were stored.
+
+Grouping embeds the masked questions through the RAG service
+(`POST /internal/knowledge/gaps/embed`, nothing stored) and joins each question
+to the closest group in the same category and language whose average is at
+least 0.75 cosine similar. The job runs hourly; **Regroup now** runs it at once
+and is audited as `knowledge.gaps.rebuilt`. Open groups are rebuilt each run;
+groups in progress keep their draft and absorb matching new questions; resolved
+groups keep their state.
+
+Users who also hold `knowledge.articles.manage` see **Draft article** on an open
+group. It creates a Knowledge Article draft titled with the group's label,
+pre-filled with its example questions, marks the group **In progress**, and is
+audited as `knowledge.gap.draft_created`. After that article is approved, the
+next run marks the group **Resolved** once a similar question has been answered
+confidently (`answer_kind = answer`).
+
+Try it:
+
+1. Ask `/assistant` two or three questions with no article, worded alike (for
+   example "How do I renew my Postal ID?" and "Postal ID renewal steps?").
+2. As a Knowledge Manager, open **Knowledge gaps** and click **Regroup now**.
+   One group appears with the questions as examples.
+3. Click **Draft article**. The group shows **In progress**; the draft is on
+   **Knowledge base**. Write the answer, submit it, and approve it as another user.
+4. Ask a similar question again; once it is answered with citations, click
+   **Regroup now**. The group shows **Resolved**.
+5. Open the screen as a user without `knowledge.gaps.view`: the API answers 403
+   and the denial is audited.
 
 ## Public customer chat (CNV-1)
 

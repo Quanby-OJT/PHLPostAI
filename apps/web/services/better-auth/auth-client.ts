@@ -13,4 +13,4 @@ import { getAuthUrl } from "./lib/utils"
 export const authClient = createAuthClient({
 	baseURL: getAuthUrl(),
 	plugins: [twoFactorClient()],
-}) as ReturnType<typeof createAuthClient>
+})

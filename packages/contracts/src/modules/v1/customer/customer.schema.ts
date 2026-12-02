@@ -81,6 +81,9 @@ export const CustomerAnswerSourceSchema = z.object({
 
 export const ScamRiskLevelSchema = z.enum(["low", "medium", "high", "uncertain"])
 
+export const SCAM_SCREENSHOT_MAX_BYTES = 5 * 1024 * 1024
+export const SCAM_SCREENSHOT_MIME_TYPES = ["image/png", "image/jpeg"] as const
+
 export const CustomerAnswerSchema = z.object({
 	answer: z.string(),
 	conversationId: z.string().uuid(),
@@ -110,6 +113,14 @@ export const AgentModeResultSchema = z.object({
 
 export const CustomerChatResultSchema = z.union([CustomerAnswerSchema, AgentModeResultSchema])
 
+export const CustomerScreenshotResultSchema = z.union([
+	CustomerAnswerSchema,
+	AgentModeResultSchema.extend({
+		status: z.enum(["queued", "claimed", "contact_captured"]).optional(),
+	}),
+	z.object({ unreadable: z.literal(true), message: z.string() }),
+])
+
 // ============================================================================
 // TYPES
 // ============================================================================
@@ -126,4 +137,5 @@ export type SetCustomerLanguageRequest = z.infer<typeof SetCustomerLanguageReque
 export type CustomerSessionLanguage = z.infer<typeof CustomerSessionLanguageSchema>
 export type CustomerAnswerSource = z.infer<typeof CustomerAnswerSourceSchema>
 export type CustomerAnswer = z.infer<typeof CustomerAnswerSchema>
+export type CustomerScreenshotResult = z.infer<typeof CustomerScreenshotResultSchema>
 export type CustomerChannelStatus = z.infer<typeof CustomerChannelStatusSchema>

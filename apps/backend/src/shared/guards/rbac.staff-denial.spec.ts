@@ -39,12 +39,17 @@ jest.mock("better-auth/node", () => ({
 	fromNodeHeaders: jest.fn(() => ({})),
 }))
 
-jest.mock("@repo/auth", () => ({
-	getAuth: jest.fn(() => ({ api: { getSession: jest.fn().mockResolvedValue(null) } })),
-}))
+jest.mock(
+	"@repo/auth",
+	() => ({
+		getAuth: jest.fn(() => ({ api: { getSession: jest.fn().mockResolvedValue(null) } })),
+	}),
+	{ virtual: true }
+)
 
 const ACCOUNTS = "users.accounts.manage"
 const ROLES = "users.roles.manage"
+const MONITORING = "analytics.monitoring.view"
 
 /** Same decorators as RbacController's staff endpoints (rbac.controller.ts). */
 class StaffProbe {
@@ -62,6 +67,9 @@ class StaffProbe {
 
 	@RequirePermissions(ACCOUNTS)
 	setDisabled() {}
+
+	@RequirePermissions(MONITORING)
+	viewMonitoring() {}
 }
 
 const CALLER = "caller-1"
@@ -167,5 +175,17 @@ describe("ADM-1 staff endpoints: 403 and denial audit", () => {
 
 		await expect(guard.canActivate(contextFor("setDisabled"))).resolves.toBe(true)
 		expect(auditService.writeAudit).not.toHaveBeenCalled()
+	})
+
+	it("monitoring without analytics.monitoring.view is refused with 403 and audited", async () => {
+		await expect(guard.canActivate(contextFor("viewMonitoring"))).rejects.toBeInstanceOf(
+			ForbiddenException
+		)
+		expect(auditService.writeAudit).toHaveBeenCalledWith(
+			expect.objectContaining({
+				action: "rbac.denied",
+				after: expect.objectContaining({ outcome: "denied", requiredPermissions: [MONITORING] }),
+			})
+		)
 	})
 })
