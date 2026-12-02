@@ -70,6 +70,28 @@ export const EndCustomerConversationResponseSchema = z.object({
 	resolvedByAi: z.boolean(),
 })
 
+export const SubmitCustomerFeedbackRequestSchema = z.object({
+	conversationId: z.string().uuid(),
+	rating: z.enum(["yes", "no"]),
+	comment: z.string().trim().max(2000).optional(),
+})
+
+export const SubmitCustomerFeedbackResponseSchema = z.object({
+	saved: z.literal(true),
+	personOffered: z.boolean(),
+})
+
+export const RequestPersonAfterFeedbackRequestSchema = z.object({
+	conversationId: z.string().uuid(),
+})
+
+export const RequestPersonAfterFeedbackResponseSchema = z.object({
+	id: z.string().uuid(),
+	conversationId: z.string().uuid(),
+	status: z.enum(["queued", "claimed", "contact_captured"]),
+	createdAt: z.string().datetime(),
+})
+
 /**
  * One approved Knowledge Article an answer drew on (CNV-1 AC1: the customer
  * sees article TITLES, not internal document ids).
@@ -122,6 +144,14 @@ export type CustomerSession = z.infer<typeof CustomerSessionSchema>
 export type CustomerChatRequest = z.infer<typeof CustomerChatRequestSchema>
 export type EndCustomerConversationRequest = z.infer<typeof EndCustomerConversationRequestSchema>
 export type EndCustomerConversationResponse = z.infer<typeof EndCustomerConversationResponseSchema>
+export type SubmitCustomerFeedbackRequest = z.infer<typeof SubmitCustomerFeedbackRequestSchema>
+export type SubmitCustomerFeedbackResponse = z.infer<typeof SubmitCustomerFeedbackResponseSchema>
+export type RequestPersonAfterFeedbackRequest = z.infer<
+	typeof RequestPersonAfterFeedbackRequestSchema
+>
+export type RequestPersonAfterFeedbackResponse = z.infer<
+	typeof RequestPersonAfterFeedbackResponseSchema
+>
 export type SetCustomerLanguageRequest = z.infer<typeof SetCustomerLanguageRequestSchema>
 export type CustomerSessionLanguage = z.infer<typeof CustomerSessionLanguageSchema>
 export type CustomerAnswerSource = z.infer<typeof CustomerAnswerSourceSchema>

@@ -481,6 +481,21 @@ export const conversations = createTable(
 	t => [index("conversations_customer_session_id_idx").on(t.customerSessionId)]
 )
 
+/** Customer rating for a completed Conversation (CHN-3). One row per chat. */
+export const feedback = createTable(
+	"feedback",
+	t => ({
+		conversationId: t
+			.uuid("conversation_id")
+			.primaryKey()
+			.references(() => conversations.id, { onDelete: "cascade" }),
+		rating: t.text("rating").notNull().$type<"yes" | "no">(),
+		commentMasked: t.text("comment_masked"),
+		personRequestedAt: t.timestamp("person_requested_at", { withTimezone: true }),
+	}),
+	t => [check("feedback_rating_check", sql`${t.rating} in ('yes', 'no')`)]
+)
+
 /**
  * One turn in a conversation (DOMAIN-MODEL `messages`). The assistant row
  * carries the grounded-answer envelope: `citations` (resolved chunk ->

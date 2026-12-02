@@ -162,6 +162,52 @@ export async function endConversation(input: {
 	return (await response.json()) as { resolvedByAi: boolean }
 }
 
+export async function submitCustomerFeedback(input: {
+	conversationId: string
+	rating: "yes" | "no"
+	comment?: string
+	sessionToken: string
+}): Promise<{ saved: true; personOffered: boolean }> {
+	const response = await fetch(`${API_BASE}/customer/conversations/feedback`, {
+		method: "POST",
+		headers: {
+			"Content-Type": "application/json",
+			[CUSTOMER_SESSION_HEADER]: input.sessionToken,
+		},
+		body: JSON.stringify({
+			conversationId: input.conversationId,
+			rating: input.rating,
+			comment: input.comment,
+		}),
+	})
+	if (!response.ok) throw await parseError(response)
+	return (await response.json()) as { saved: true; personOffered: boolean }
+}
+
+export async function requestPersonAfterFeedback(input: {
+	conversationId: string
+	sessionToken: string
+}): Promise<{
+	id: string
+	conversationId: string
+	status: "queued" | "claimed" | "contact_captured"
+}> {
+	const response = await fetch(`${API_BASE}/customer/conversations/feedback/person`, {
+		method: "POST",
+		headers: {
+			"Content-Type": "application/json",
+			[CUSTOMER_SESSION_HEADER]: input.sessionToken,
+		},
+		body: JSON.stringify({ conversationId: input.conversationId }),
+	})
+	if (!response.ok) throw await parseError(response)
+	return (await response.json()) as {
+		id: string
+		conversationId: string
+		status: "queued" | "claimed" | "contact_captured"
+	}
+}
+
 export interface AssistantStreamHandlers {
 	onToken: (delta: string) => void
 	onFinal: (final: CustomerAnswer) => void

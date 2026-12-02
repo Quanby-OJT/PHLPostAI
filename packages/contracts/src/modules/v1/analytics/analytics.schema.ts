@@ -14,6 +14,7 @@ export const InteractionEventKindSchema = z.enum([
 	"escalated",
 	"escalation_missed",
 	"conversation_closed",
+	"feedback_given",
 ])
 
 /** Daily counts derived only from the append-only interaction_events table. */
