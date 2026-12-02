@@ -9,6 +9,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.classification import ChatClient, normalize_language
+from app.embeddings import EmbeddingsClient
 from app.security_screen import detect_injection, mask_pii, sanitize
 
 logger = logging.getLogger(__name__)
@@ -58,6 +59,10 @@ class ScamAssessmentRequest(BaseModel):
     deterministic_indicators: list[str] = Field(alias="deterministicIndicators", max_length=10)
 
 
+class ScamEmbeddingRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=12000)
+
+
 class _ModelAssessment(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
 
@@ -72,6 +77,17 @@ def _mask_submission(query: str) -> str:
     masked = _LABELED_PRIVATE_VALUE.sub("[PRIVATE_DETAIL]", masked)
     masked = _ADJACENT_PRIVATE_VALUE.sub(r"\1[NAME]", masked)
     return _ACCOUNT_NUMBER.sub("[ACCOUNT_OR_IDENTIFIER]", masked)
+
+
+async def embed_scam_template(
+    client: EmbeddingsClient, payload: ScamEmbeddingRequest
+) -> dict[str, object]:
+    # SCM-4 receives link-, header- and tracking-redacted text from the backend.
+    masked = _mask_submission(sanitize(payload.query))
+    words = re.sub(r"\[[A-Z_ ]+\]", "", masked)
+    semantic = len(re.findall(r"[^\W\d_]+", words)) >= 3
+    vectors, _ = await client.embed_texts([masked or "[SUBMISSION REDACTED]"])
+    return {"embeddingModel": client.model, "embedding": vectors[0], "semantic": semantic}
 
 
 async def assess_submission(

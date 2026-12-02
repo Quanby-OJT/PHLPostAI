@@ -7,6 +7,12 @@ import type {
 	MonitoringSettings,
 	UpdateAssistantSettingsRequest,
 	UpdateEscalationSettingsRequest,
+import {
+	type AssistantSettings,
+	type EscalationSettings,
+	type TrackingConnectorSettings,
+	type UpdateAssistantSettingsRequest,
+	type UpdateEscalationSettingsRequest,
 } from "@repo/contracts"
 
 import { AuditService } from "@/common/audit/audit.service"
@@ -17,6 +23,7 @@ import { AssistantSettingsRepository } from "./assistant-settings.repository"
 /** Defaults are deliberately conservative and can be changed by an administrator. */
 export const DEFAULT_ASSISTANT_SETTINGS: AssistantSettings = {
 	confidenceThreshold: 0.7,
+	scamPatternSimilarityThreshold: 0.9,
 	maxOutputTokens: 200,
 	blockedTopics: [],
 }
@@ -121,6 +128,7 @@ export class AssistantSettingsService {
 		const rows = await this.repository.list()
 		const values = new Map(rows.map(row => [row.key, row.value]))
 		const confidenceThreshold = values.get("confidence_threshold")
+		const scamPatternSimilarityThreshold = values.get("scam_pattern_similarity_threshold")
 		const maxOutputTokens = values.get("max_output_tokens")
 		const blockedTopics = values.get("blocked_topics")
 		return {
@@ -128,6 +136,10 @@ export class AssistantSettingsService {
 				typeof confidenceThreshold === "number"
 					? Math.max(0, Math.min(1, confidenceThreshold))
 					: DEFAULT_ASSISTANT_SETTINGS.confidenceThreshold,
+			scamPatternSimilarityThreshold:
+				typeof scamPatternSimilarityThreshold === "number"
+					? Math.max(0, Math.min(1, scamPatternSimilarityThreshold))
+					: DEFAULT_ASSISTANT_SETTINGS.scamPatternSimilarityThreshold,
 			maxOutputTokens:
 				typeof maxOutputTokens === "number"
 					? Math.max(1, Math.min(200, Math.trunc(maxOutputTokens)))
@@ -232,6 +244,12 @@ export class AssistantSettingsService {
 		if (input.confidenceThreshold !== undefined) {
 			entries.push({ key: "confidence_threshold", value: input.confidenceThreshold })
 		}
+		if (input.scamPatternSimilarityThreshold !== undefined) {
+			entries.push({
+				key: "scam_pattern_similarity_threshold",
+				value: input.scamPatternSimilarityThreshold,
+			})
+		}
 		if (input.maxOutputTokens !== undefined) {
 			entries.push({ key: "max_output_tokens", value: input.maxOutputTokens })
 		}
@@ -245,6 +263,30 @@ export class AssistantSettingsService {
 			action: "assistant.settings.update",
 			resourceType: "assistant_settings",
 			resourceId: "customer-support",
+			before,
+			after,
+		})
+		return after
+	}
+
+	/** TRK-3: the stored `tracking_connector` value; the tracking module validates it. */
+	async getTrackingConnectorValue(): Promise<unknown> {
+		const rows = await this.repository.list()
+		return rows.find(row => row.key === "tracking_connector")?.value
+	}
+
+	async updateTrackingConnectorSettings(
+		before: TrackingConnectorSettings,
+		after: TrackingConnectorSettings,
+		actor: { userId: string }
+	): Promise<TrackingConnectorSettings> {
+		await this.repository.setMany([{ key: "tracking_connector", value: after }], actor.userId)
+		await this.auditService.writeAudit({
+			actorId: actor.userId,
+			actorType: "user",
+			action: "tracking.connectors.update",
+			resourceType: "assistant_settings",
+			resourceId: "tracking_connector",
 			before,
 			after,
 		})

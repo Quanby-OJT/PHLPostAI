@@ -51,7 +51,7 @@ describe("AssistantSettingsService (CNV-3/CNV-5)", () => {
 			resourceType: "assistant_settings",
 			resourceId: "customer-support",
 			before: DEFAULT_ASSISTANT_SETTINGS,
-			after: { confidenceThreshold: 0.82, maxOutputTokens: 120, blockedTopics: [] },
+			after: { ...DEFAULT_ASSISTANT_SETTINGS, confidenceThreshold: 0.82, maxOutputTokens: 120 },
 		})
 	})
 
@@ -72,9 +72,38 @@ describe("AssistantSettingsService (CNV-3/CNV-5)", () => {
 
 		await expect(service.get()).resolves.toEqual({
 			confidenceThreshold: 0.6,
+			scamPatternSimilarityThreshold: 0.9,
 			maxOutputTokens: 90,
 			blockedTopics: [],
 		})
+	})
+
+	it("keeps the scam pattern threshold and tracking connector settings independent", async () => {
+		const connector = {
+			activeConnector: "mock",
+			timeoutMs: 5000,
+			credentialsRef: null,
+			breakerWaitSeconds: 120,
+			cacheSeconds: 30,
+		}
+		repository.list.mockResolvedValue([
+			{ key: "scam_pattern_similarity_threshold", value: 0.83 },
+			{ key: "tracking_connector", value: connector },
+		])
+
+		await expect(service.get()).resolves.toMatchObject({ scamPatternSimilarityThreshold: 0.83 })
+		await expect(service.getTrackingConnectorValue()).resolves.toEqual(connector)
+
+		await service.update({ scamPatternSimilarityThreshold: 0.91 }, { userId: "admin-1" })
+		const updatedConnector = { ...connector, timeoutMs: 6000 }
+		await service.updateTrackingConnectorSettings(connector, updatedConnector, {
+			userId: "admin-1",
+		})
+
+		expect(repository.setMany.mock.calls).toEqual([
+			[[{ key: "scam_pattern_similarity_threshold", value: 0.91 }], "admin-1"],
+			[[{ key: "tracking_connector", value: updatedConnector }], "admin-1"],
+		])
 	})
 
 	it("saves configured blocked topics and audits the change", async () => {

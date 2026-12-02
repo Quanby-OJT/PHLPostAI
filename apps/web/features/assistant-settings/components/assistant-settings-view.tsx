@@ -41,7 +41,7 @@ export function AssistantSettingsView() {
 				<p className="text-muted-foreground text-sm">Loading assistant settings…</p>
 			) : (
 				<SettingsForm
-					key={`${data.confidenceThreshold}:${data.maxOutputTokens}:${data.blockedTopics.join("|")}`}
+					key={`${data.confidenceThreshold}:${data.scamPatternSimilarityThreshold}:${data.maxOutputTokens}:${data.blockedTopics.join("|")}`}
 					initial={data}
 					saving={update.isPending}
 					onSave={values => update.mutate(values)}
@@ -62,6 +62,9 @@ function SettingsForm({
 	onSave: (values: AssistantSettings) => void
 }) {
 	const [threshold, setThreshold] = useState(String(initial.confidenceThreshold))
+	const [similarityThreshold, setSimilarityThreshold] = useState(
+		String(initial.scamPatternSimilarityThreshold)
+	)
 	const [maxOutputTokens, setMaxOutputTokens] = useState(String(initial.maxOutputTokens))
 	const [blockedTopics, setBlockedTopics] = useState(initial.blockedTopics.join("\n"))
 
@@ -69,6 +72,7 @@ function SettingsForm({
 		event.preventDefault()
 		onSave({
 			confidenceThreshold: Number(threshold),
+			scamPatternSimilarityThreshold: Number(similarityThreshold),
 			maxOutputTokens: Number(maxOutputTokens),
 			blockedTopics: blockedTopics
 				.split("\n")
@@ -102,6 +106,26 @@ function SettingsForm({
 						{Number(threshold).toFixed(2)}
 					</output>
 				</div>
+			</div>
+
+			<div className="space-y-2">
+				<label htmlFor="scam-pattern-similarity-threshold" className="block text-sm font-medium">
+					Scam pattern similarity threshold
+				</label>
+				<p className="text-muted-foreground text-sm">
+					A submission at or above this score matches the wording of an active scam pattern.
+				</p>
+				<input
+					id="scam-pattern-similarity-threshold"
+					type="number"
+					min="0"
+					max="1"
+					step="any"
+					required
+					value={similarityThreshold}
+					onChange={event => setSimilarityThreshold(event.target.value)}
+					className="border-input bg-background h-9 w-32 rounded-md border px-3 text-sm"
+				/>
 			</div>
 
 			<div className="space-y-2">

@@ -1074,6 +1074,31 @@ export const statusExplanations = createTable(
 	t => [unique("status_explanations_code_language_uq").on(t.statusCode, t.language)]
 )
 
+export type IntegrationDirection = "outbound" | "internal"
+export type IntegrationOutcome =
+	| "success"
+	| "not_found"
+	| "error"
+	| "timeout"
+	| "breaker_opened"
+	| "breaker_recovered"
+
+/** One call to, or breaker change of, an outside connector (TRK-3). Insert-only; no payload bodies. */
+export const integrationLog = createTable(
+	"integration_log",
+	t => ({
+		id: t.uuid("id").primaryKey().defaultRandom(),
+		connectorCode: t.text("connector_code").notNull(),
+		direction: t.text("direction").notNull().$type<IntegrationDirection>(),
+		endpoint: t.text("endpoint").notNull(),
+		outcome: t.text("outcome").notNull().$type<IntegrationOutcome>(),
+		latencyMs: t.integer("latency_ms").notNull(),
+		error: t.text("error"),
+		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+	}),
+	t => [index("integration_log_connector_created_idx").on(t.connectorCode, t.createdAt)]
+)
+
 export type RateBatchStatus = "pending" | "approved" | "rejected"
 
 /** One CSV import of postal rates; its rows go live only when a second user approves it (KB-2). */
@@ -1195,9 +1220,15 @@ export const assistantSettings = createTable("assistant_settings", t => ({
 	updatedBy: t.text("updated_by").notNull(),
 }))
 
-// ============================================================================
-// SCHEMA
-// ============================================================================
+export type ScamPatternEvidence = { domains: string[]; sender: string | null }
+
+type ScamPatternSignature = ScamPatternEvidence & {
+	keyPhrases: string[]
+	embeddingModel: string
+	embedding: number[]
+	semantic: boolean
+}
+
 export const scamSubmissions = createTable(
 	"scam_submissions",
 	t => ({
@@ -1209,6 +1240,7 @@ export const scamSubmissions = createTable(
 		kind: t.text("kind", { enum: ["text", "link", "email", "image"] }).notNull(),
 		contentMasked: t.text("content_masked").notNull(),
 		extractedUrls: t.jsonb("extracted_urls").$type<string[]>().notNull(),
+		patternEvidence: t.jsonb("pattern_evidence").$type<ScamPatternEvidence>(),
 		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 	}),
@@ -1230,12 +1262,14 @@ export const scamAssessments = createTable(
 			.references(() => scamSubmissions.id, { onDelete: "cascade" }),
 		riskLevel: t.text("risk_level", { enum: ["low", "medium", "high", "uncertain"] }).notNull(),
 		indicators: t.jsonb("indicators").$type<string[]>().notNull(),
+		matchedPatternId: t.uuid("matched_pattern_id").references(() => scamPatterns.id),
 		confidence: t.real("confidence").notNull(),
 		guidanceKey: t.text("guidance_key").notNull(),
 		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 	}),
 	t => [
+		index("scam_assessments_matched_pattern_idx").on(t.matchedPatternId),
 		check(
 			"scam_assessments_risk_check",
 			sql`${t.riskLevel} in ('low', 'medium', 'high', 'uncertain')`
@@ -1284,6 +1318,52 @@ export const scamReports = createTable(
 					and (${t.status} = ${t.finding} or ${t.status} = 'closed')
 					and ${t.notes} is not null and length(trim(${t.notes})) > 0)
 			)`
+		),
+	]
+)
+
+export const scamPatterns = createTable.withRLS("scam_patterns", t => ({
+	id: t.uuid("id").primaryKey().defaultRandom(),
+	title: t.text("title").notNull(),
+	signature: t.jsonb("signature").$type<ScamPatternSignature>().notNull(),
+	firstSeen: t.timestamp("first_seen", { withTimezone: true }).notNull(),
+	isActive: t.boolean("is_active").notNull().default(true),
+	sourceReportId: t
+		.uuid("source_report_id")
+		.unique()
+		.references(() => scamReports.id, { onDelete: "set null" }),
+	createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+	updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}))
+
+/** Domain-model knowledge gaps: grouped, masked inquiries awaiting article work. */
+export const knowledgeGaps = createTable(
+	"knowledge_gaps",
+	t => ({
+		id: t.uuid("id").primaryKey().defaultRandom(),
+		label: t.text("label").notNull(),
+		category: t.text("category").notNull(),
+		language: t.text("language").notNull(),
+		questionCount: t.integer("question_count").notNull().default(0),
+		examplesMasked: t.jsonb("examples_masked").$type<string[]>().notNull().default([]),
+		status: t
+			.text("status", { enum: ["open", "in_progress", "resolved"] })
+			.notNull()
+			.default("open"),
+		draftArticleId: t.uuid("draft_article_id").references(() => knowledgeArticles.id, {
+			onDelete: "set null",
+		}),
+		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+		updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+	}),
+	t => [
+		index("knowledge_gaps_status_question_count_idx").on(t.status, t.questionCount),
+		index("knowledge_gaps_category_language_idx").on(t.category, t.language),
+		check("knowledge_gaps_status_check", sql`${t.status} in ('open', 'in_progress', 'resolved')`),
+		check("knowledge_gaps_question_count_check", sql`${t.questionCount} >= 0`),
+		check(
+			"knowledge_gaps_examples_masked_array_check",
+			sql`jsonb_typeof(${t.examplesMasked}) = 'array'`
 		),
 	]
 )
@@ -1355,11 +1435,14 @@ export const schema = Object.assign(
 		knowledgeArticles,
 		knowledgeArticleVersions,
 		trackingLookups,
+		integrationLog,
 		statusExplanations,
 		inquiryCategories,
 		scamSubmissions,
 		scamAssessments,
 		scamReports,
+		scamPatterns,
+		knowledgeGaps,
 		riskIndicators,
 		officialContacts,
 		kpiDefinitions,

@@ -50,6 +50,8 @@ export interface AssistantCopy {
 	scamEntry: string
 	scamPlaceholder: string
 	scamSubmitted: string
+	viewScamPattern: string
+	scamPatternReference: string
 	scamAsk: string
 	ask: string
 	asking: string
@@ -100,6 +102,8 @@ export const ASSISTANT_COPY: Record<CustomerLanguage, AssistantCopy> = {
 		scamEntry: "Check a suspicious message",
 		scamPlaceholder: "Paste the message, email, or link",
 		scamSubmitted: "Suspicious message submitted",
+		viewScamPattern: "View matched scam pattern",
+		scamPatternReference: "Confirmed scam pattern reference",
 		scamAsk: "Check message",
 		ask: "Ask",
 		asking: "Asking…",
@@ -150,6 +154,8 @@ export const ASSISTANT_COPY: Record<CustomerLanguage, AssistantCopy> = {
 		scamEntry: "Suriin ang kahina-hinalang mensahe",
 		scamPlaceholder: "I-paste ang mensahe, email, o link",
 		scamSubmitted: "Naipadala ang kahina-hinalang mensahe",
+		viewScamPattern: "Tingnan ang katugmang scam pattern",
+		scamPatternReference: "Sanggunian ng kumpirmadong scam pattern",
 		scamAsk: "Suriin",
 		ask: "Itanong",
 		asking: "Nagtatanong…",
@@ -199,6 +205,8 @@ export const ASSISTANT_COPY: Record<CustomerLanguage, AssistantCopy> = {
 		scamEntry: "Susihon ang kadudahang mensahe",
 		scamPlaceholder: "I-paste ang mensahe, email, o link",
 		scamSubmitted: "Gipadala ang kadudahang mensahe",
+		viewScamPattern: "Tan-awa ang susamang scam pattern",
+		scamPatternReference: "Reperensiya sa gikumpirmang scam pattern",
 		scamAsk: "Susihon",
 		ask: "Pangutana",
 		asking: "Nangutana…",
@@ -247,6 +255,8 @@ export const ASSISTANT_COPY: Record<CustomerLanguage, AssistantCopy> = {
 		scamEntry: "Sukimatem ti makapagduda a mensahe",
 		scamPlaceholder: "Ipasta ti mensahe, email, wenno link",
 		scamSubmitted: "Naipatulod ti makapagduda a mensahe",
+		viewScamPattern: "Kitaem ti kapada a scam pattern",
+		scamPatternReference: "Reperensia ti napasingkedan a scam pattern",
 		scamAsk: "Sukimaten",
 		questionPlaceholder: "Kasano ti agipatulod iti Express Mail?",
 		ask: "Agdamag",

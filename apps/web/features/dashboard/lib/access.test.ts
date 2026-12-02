@@ -164,6 +164,15 @@ describe("navItems", () => {
 		}
 		expect(getAccessibleNavItems(noAccess).map(item => item.label)).not.toContain("Knowledge base")
 
+		// KB-3: knowledge gaps need knowledge.gaps.view.
+		expect(
+			getAccessibleNavItems({
+				roles: [],
+				permissions: ["knowledge.gaps.view"],
+			}).map(item => item.label)
+		).toContain("Knowledge gaps")
+		expect(getAccessibleNavItems(noAccess).map(item => item.label)).not.toContain("Knowledge gaps")
+
 		// TRK-2: status explanations need tracking.explanations.manage.
 		expect(
 			getAccessibleNavItems({
@@ -173,6 +182,17 @@ describe("navItems", () => {
 		).toContain("Status explanations")
 		expect(getAccessibleNavItems(noAccess).map(item => item.label)).not.toContain(
 			"Status explanations"
+		)
+
+		// TRK-3: the connectors screen needs tracking.connectors.manage.
+		expect(
+			getAccessibleNavItems({
+				roles: [],
+				permissions: ["tracking.connectors.manage"],
+			}).map(item => item.label)
+		).toContain("Tracking connectors")
+		expect(getAccessibleNavItems(noAccess).map(item => item.label)).not.toContain(
+			"Tracking connectors"
 		)
 
 		// ADM-3: transcripts need conversations.transcripts.view.
@@ -192,13 +212,16 @@ describe("navItems", () => {
 			"Dashboard",
 			"Corpus",
 			"Knowledge base",
+			"Knowledge gaps",
 			"Postal rates",
 			"Status explanations",
+			"Tracking connectors",
 			"Chat",
 			"Agent inbox",
 			"Transcripts",
 			"Audit log",
 			"Scam Reports",
+			"Scam Patterns",
 			"Deflection KPI",
 			"AI Monitoring",
 			"User Management",
@@ -221,6 +244,8 @@ describe("navItems", () => {
 		expect(labels(["scam.reports.view"])).toContain("Scam Reports")
 		expect(labels(["scam.reports.validate"])).not.toContain("Scam Reports")
 		expect(labels([])).not.toContain("Scam Reports")
+		expect(labels(["scam.reports.validate"])).toContain("Scam Patterns")
+		expect(labels(["scam.reports.view"])).not.toContain("Scam Patterns")
 	})
 
 	it("gates both SCM-2 destinations with the same permission", () => {

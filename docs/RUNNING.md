@@ -228,6 +228,43 @@ _Knowledge Manager_ role and another the _Knowledge Approver_ role, then:
 3. **Deactivate** removes the article from answers at once and clears the
    response cache. If the cache cannot be cleared, nothing changes.
 
+### Knowledge gaps (KB-3)
+
+**Knowledge gaps** (`/knowledge-gaps`, needs `knowledge.gaps.view`) lists the
+customer questions from the last 30 days that the assistant answered as
+`uncertain` (no article, or below the confidence threshold) or `refusal`,
+grouped by similar wording. Screening refusals store no question text, so in
+practice only uncertain answers appear. Each group shows its count, category,
+language and up to five example questions, already masked when they were stored.
+
+Grouping embeds the masked questions through the RAG service
+(`POST /internal/knowledge/gaps/embed`, nothing stored) and joins each question
+to the closest group in the same category and language whose average is at
+least 0.75 cosine similar. The job runs hourly; **Regroup now** runs it at once
+and is audited as `knowledge.gaps.rebuilt`. Open groups are rebuilt each run;
+groups in progress keep their draft and absorb matching new questions; resolved
+groups keep their state.
+
+Users who also hold `knowledge.articles.manage` see **Draft article** on an open
+group. It creates a Knowledge Article draft titled with the group's label,
+pre-filled with its example questions, marks the group **In progress**, and is
+audited as `knowledge.gap.draft_created`. After that article is approved, the
+next run marks the group **Resolved** once a similar question has been answered
+confidently (`answer_kind = answer`).
+
+Try it:
+
+1. Ask `/assistant` two or three questions with no article, worded alike (for
+   example "How do I renew my Postal ID?" and "Postal ID renewal steps?").
+2. As a Knowledge Manager, open **Knowledge gaps** and click **Regroup now**.
+   One group appears with the questions as examples.
+3. Click **Draft article**. The group shows **In progress**; the draft is on
+   **Knowledge base**. Write the answer, submit it, and approve it as another user.
+4. Ask a similar question again; once it is answered with citations, click
+   **Regroup now**. The group shows **Resolved**.
+5. Open the screen as a user without `knowledge.gaps.view`: the API answers 403
+   and the denial is audited.
+
 ## Public customer chat (CNV-1)
 
 The customer-facing assistant lives at **http://localhost:3001/assistant** and
@@ -356,6 +393,46 @@ Try it:
    ends with "What this means" and "Next steps".
 3. Track `CE444555666PH` and add an explanation for `HELD_AT_CUSTOMS` with the
    required documents as next steps.
+
+### Connector health and the circuit breaker (TRK-3)
+
+Every tracking lookup goes through a timeout, one retry for a connector error (a
+timeout is not retried), a short result cache, and a circuit breaker. After 5
+consecutive failed or timed-out lookups the breaker **opens**: lookups answer
+"unavailable" at once without calling the source. After the wait period one
+trial lookup is let through; if it succeeds, normal lookups resume and the
+recovery is logged, otherwise the breaker opens again. Breaker state and
+cached results live in Redis (keyed by the number's hash, never the number), so
+every backend replica agrees. A cached reply still shows the source's own time.
+
+Every call and every breaker change is written to `integration_log` through
+`IntegrationLogService` (no payloads, no tracking numbers).
+
+Users with `tracking.connectors.manage` (System Administrator by default) open
+**Tracking connectors** (`/tracking-connectors`). It shows each connector's
+breaker state, success rate, median and 95th percentile latency over the last
+24 hours, and the last error. Its settings change the active connector, the
+timeout, the credentials reference (the *name* of a secret; the secret is never
+entered or shown), the wait before a trial, and the cache time. A save applies
+to the next lookup and is audited as `tracking.connectors.update`. Until the
+settings are saved, `TRACKING_CONNECTOR` and `TRACKING_LOOKUP_TIMEOUT_MS` apply.
+Only `mock` is registered until TRK-4 adds the PHLPost adapter.
+
+Try it:
+
+1. Set **Timeout** to `1000` and **Cache results for** to `0`, and save, so the
+   test is quick and every lookup reaches the source.
+2. Track `RR000000000PH` (the mock never answers) 5 times on `/assistant`. Each
+   reply says the tracking system cannot be reached (after two of them the chat
+   may also offer a person, which is ESC-3 working as designed).
+3. Refresh **Tracking connectors**: the breaker is **Open**, with 5 consecutive
+   failures and the timeout as the last error. Tracking `RR123456789PH` now
+   answers "unavailable" at once.
+4. Wait for the wait period (60 s by default) and track `RR123456789PH` again.
+   The status comes back, the breaker is **Closed**, and `integration_log` has a
+   `breaker_recovered` row.
+5. Sign in as a user without `tracking.connectors.manage` and open the screen:
+   the API answers 403 and `audit_log` records the denial.
 
 ## Inquiry categories (CNV-2)
 

@@ -8,6 +8,11 @@ import type { PermissionName } from "@repo/contracts"
  */
 export const REQUIRED_PERMISSIONS_KEY = "required_permissions"
 
+export interface PermissionPolicy {
+	all?: string[]
+	any?: string[]
+}
+
 /**
  * Attach required permissions to a route handler (or controller class).
  *
@@ -20,3 +25,8 @@ export const REQUIRED_PERMISSIONS_KEY = "required_permissions"
  */
 export const RequirePermissions = (...permissions: (PermissionName | string)[]) =>
 	SetMetadata(REQUIRED_PERMISSIONS_KEY, permissions)
+
+/** Attach an OR permission policy to a route while leaving the default
+ * `RequirePermissions` AND semantics unchanged for existing routes. */
+export const RequireAnyPermission = (...permissions: (PermissionName | string)[]) =>
+	SetMetadata(REQUIRED_PERMISSIONS_KEY, { any: permissions } satisfies PermissionPolicy)

@@ -46,6 +46,7 @@ describe("assistant settings validation (CNV-3)", () => {
 		expect(
 			AssistantSettingsSchema.safeParse({
 				confidenceThreshold: 0.7,
+				scamPatternSimilarityThreshold: 0.9,
 				maxOutputTokens: 200,
 				blockedTopics: ["customs clearance"],
 			}).success
@@ -53,6 +54,7 @@ describe("assistant settings validation (CNV-3)", () => {
 		expect(
 			AssistantSettingsSchema.safeParse({
 				confidenceThreshold: 1.1,
+				scamPatternSimilarityThreshold: 0.9,
 				maxOutputTokens: 0,
 				blockedTopics: [""],
 			}).success

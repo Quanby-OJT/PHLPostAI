@@ -53,6 +53,9 @@ const MONITORING = "analytics.monitoring.view"
 
 /** Same decorators as RbacController's staff endpoints (rbac.controller.ts). */
 class StaffProbe {
+	@RequirePermissions("reports.reports.view")
+	viewReports() {}
+
 	@RequirePermissions(ACCOUNTS, ROLES)
 	createUser() {}
 
@@ -142,6 +145,21 @@ describe("ADM-1 staff endpoints: 403 and denial audit", () => {
 		)
 		expect(auditService.writeAudit).toHaveBeenCalledWith(
 			expect.objectContaining({ action: "rbac.denied" })
+		)
+	})
+
+	it("denies report access with 403 and audits the missing view permission", async () => {
+		await expect(guard.canActivate(contextFor("viewReports"))).rejects.toBeInstanceOf(
+			ForbiddenException
+		)
+		expect(auditService.writeAudit).toHaveBeenCalledWith(
+			expect.objectContaining({
+				action: "rbac.denied",
+				after: expect.objectContaining({
+					outcome: "denied",
+					requiredPermissions: ["reports.reports.view"],
+				}),
+			})
 		)
 	})
 

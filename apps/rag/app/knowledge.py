@@ -11,6 +11,8 @@ never writes chunks itself):
 - POST /internal/cache/invalidate        bump the corpus generation (CP-2): one
   INCR retires every cached answer
 - POST /internal/documents/{id}/deindex  delete a retired document's chunks
+- POST /internal/knowledge/gaps/embed    embed already-masked unanswered questions
+  so the backend can group them into knowledge gaps (KB-3); nothing is stored
 """
 
 import asyncio
@@ -21,9 +23,11 @@ from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
 from app.documents import DocumentsRepository
-from app.ingest import MAX_UPLOAD_BYTES, get_documents_repository
+from app.embeddings import EmbeddingsClient
+from app.ingest import MAX_UPLOAD_BYTES, get_documents_repository, get_embeddings_client
 from app.loaders import resolve_loader
 from app.security import ServicePrincipal, verify_service_jwt
+from app.security_screen import mask_pii, sanitize
 
 logger = logging.getLogger(__name__)
 
@@ -31,6 +35,10 @@ logger = logging.getLogger(__name__)
 KNOWLEDGE_DOC_TYPES = ("pdf", "html", "docx")
 
 AUDIT_ACTION_DEINDEX = "corpus.document.deindex"
+
+# KB-3: one request embeds at most this many questions; the backend batches.
+MAX_GAP_TEXTS = 200
+MAX_GAP_TEXT_LENGTH = 2000
 
 router = APIRouter(prefix="/internal", dependencies=[Depends(verify_service_jwt)])
 
@@ -116,3 +124,25 @@ async def deindex_document(
         after={"status": "registered", "chunksRemoved": removed, "generation": generation},
     )
     return {"id": document_id, "deindexed": True, "chunksRemoved": removed}
+
+
+class GapEmbeddingRequest(BaseModel):
+    texts: list[Annotated[str, Field(max_length=MAX_GAP_TEXT_LENGTH)]] = Field(
+        min_length=1, max_length=MAX_GAP_TEXTS
+    )
+
+
+@router.post("/knowledge/gaps/embed")
+async def embed_gap_questions(
+    payload: GapEmbeddingRequest,
+    client: Annotated[EmbeddingsClient, Depends(get_embeddings_client)],
+) -> dict[str, Any]:
+    """KB-3: the texts are masked messages; they are screened again before the
+    provider sees them, and the vectors are returned, never stored."""
+    texts = [mask_pii(sanitize(text))[0].strip() or "[EMPTY]" for text in payload.texts]
+    try:
+        vectors, _ = await client.embed_texts(texts)
+    except Exception:
+        # Provider errors may echo the question text.
+        raise HTTPException(status_code=503, detail="Question embedding unavailable") from None
+    return {"embeddingModel": client.model, "embeddings": vectors}

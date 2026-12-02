@@ -52,6 +52,13 @@ export const navItems: readonly DashboardNavItem[] = [
 		requiredPermission: ["knowledge.articles.manage", "knowledge.articles.approve"],
 	},
 	{
+		// KB-3: unanswered questions grouped into topics to write articles for.
+		label: "Knowledge gaps",
+		href: "/knowledge-gaps",
+		icon: FolderLibraryIcon,
+		requiredPermission: "knowledge.gaps.view",
+	},
+	{
 		// KB-2: rate maintenance for knowledge.rates.manage, batch review for
 		// knowledge.articles.approve. Each route is guarded server-side.
 		label: "Postal rates",
@@ -65,6 +72,13 @@ export const navItems: readonly DashboardNavItem[] = [
 		href: "/tracking-explanations",
 		icon: InformationCircleIcon,
 		requiredPermission: "tracking.explanations.manage",
+	},
+	{
+		// TRK-3: connector health, circuit breaker and active connector settings.
+		label: "Tracking connectors",
+		href: "/tracking-connectors",
+		icon: Settings02Icon,
+		requiredPermission: "tracking.connectors.manage",
 	},
 	{
 		// Grounded Q&A over the corpus (CH-1). Only users who can ask see it;
@@ -101,6 +115,13 @@ export const navItems: readonly DashboardNavItem[] = [
 		icon: CheckmarkBadge01Icon,
 		section: "Administration",
 		requiredPermission: "scam.reports.view",
+	},
+	{
+		label: "Scam Patterns",
+		href: "/scam-patterns",
+		icon: CheckmarkBadge01Icon,
+		section: "Administration",
+		requiredPermission: "scam.reports.validate",
 	},
 	{
 		label: "Deflection KPI",

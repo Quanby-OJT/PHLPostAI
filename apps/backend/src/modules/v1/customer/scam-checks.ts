@@ -78,6 +78,7 @@ export function inspectScamLinks(
 ): {
 	textWithoutLinks: string
 	extractedUrls: string[]
+	domains: string[]
 	unofficialDomain: boolean
 	lookalikeDomain: boolean
 	suspiciousLink: boolean
@@ -90,6 +91,7 @@ export function inspectScamLinks(
 		})
 	)
 	const extractedUrls: string[] = []
+	const domains = new Set<string>()
 	let unofficialDomain = false
 	let lookalikeDomain = false
 	let suspiciousLink = false
@@ -120,6 +122,7 @@ export function inspectScamLinks(
 		const isOfficial = allowlist.has(hostname)
 		if (!isOfficial) {
 			unofficialDomain = true
+			domains.add(hostname)
 			lookalikeDomain ||= Array.from(allowlist).some(official =>
 				resemblesOfficialHostname(hostname, official)
 			)
@@ -131,6 +134,7 @@ export function inspectScamLinks(
 	return {
 		textWithoutLinks,
 		extractedUrls,
+		domains: [...domains],
 		unofficialDomain,
 		lookalikeDomain,
 		suspiciousLink,
