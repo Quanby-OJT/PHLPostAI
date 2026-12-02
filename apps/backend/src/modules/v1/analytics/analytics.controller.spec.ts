@@ -9,6 +9,7 @@ jest.mock("@/config/api-versions.config", () => ({
 	v1: {
 		analytics: {
 			overview: {},
+			scamTrends: {},
 			deflectionReport: {},
 			deflectionDrilldown: {},
 			listKpiDefinitions: {},
@@ -18,8 +19,14 @@ jest.mock("@/config/api-versions.config", () => ({
 }))
 jest.mock("./analytics-overview.service", () => ({ AnalyticsOverviewService: class {} }))
 jest.mock("./deflection-kpi.service", () => ({ DeflectionKpiService: class {} }))
+jest.mock("./scam-trends.service", () => ({ ScamTrendsService: class {} }))
 
 describe("AnalyticsController", () => {
+	it("requires scam report view permission for scam trends", () => {
+		expect(
+			Reflect.getMetadata(REQUIRED_PERMISSIONS_KEY, AnalyticsController.prototype.scamTrends)
+		).toEqual(["scam.reports.view"])
+	})
 	it.each(["overview", "dashboard", "getLayout", "saveLayout"])(
 		"requires analytics.dashboard.view on %s",
 		method => {

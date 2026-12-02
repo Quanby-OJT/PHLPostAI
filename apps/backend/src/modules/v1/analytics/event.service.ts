@@ -5,6 +5,8 @@ import { interactionEvents } from "@repo/db/schema"
 
 import { db } from "@/common/database/database.client"
 
+import { scamEventPayloadSchemas, type ScamEventPayload } from "./scam-event-metadata"
+
 type EventWriter = Pick<typeof db, "insert">
 
 export interface RecordInteractionEventInput {
@@ -13,7 +15,7 @@ export interface RecordInteractionEventInput {
 	category: string
 	language: string
 	channelCode: string
-	payload?: InteractionEventPayload | null
+	payload?: InteractionEventPayload | ScamEventPayload | null
 }
 
 /** Non-text metadata allowed in analytics event payloads (ANL-3). */
@@ -34,12 +36,6 @@ export interface InteractionEventPayload {
 export class EventService {
 	async record(input: RecordInteractionEventInput, writer: EventWriter = db): Promise<void> {
 		if (
-			input.payload?.response_time_ms !== undefined &&
-			(!Number.isFinite(input.payload.response_time_ms) || input.payload.response_time_ms < 0)
-		) {
-			throw new Error("Interaction event response time must be a non-negative number")
-		}
-		if (
 			input.language !== "unsupported" &&
 			!/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(input.language)
 		) {
@@ -50,6 +46,29 @@ export class EventService {
 		}
 		if (input.category && !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(input.category)) {
 			throw new Error("Interaction event category must be a validated category code")
+		}
+		const { kind } = input
+		const payload =
+			kind === "scam_assessed" || kind === "scam_reported" || kind === "scam_report_reviewed"
+				? scamEventPayloadSchemas[kind].parse(input.payload)
+				: this.validatePayload(input.payload as InteractionEventPayload | null | undefined)
+		await writer.insert(interactionEvents).values({
+			conversationId: input.conversationId,
+			kind,
+			category: input.category,
+			language: input.language,
+			channelCode: input.channelCode,
+			payload: payload ? { ...payload } : null,
+		})
+	}
+
+	private validatePayload(payload: InteractionEventPayload | null | undefined) {
+		if (!payload) return null
+		if (
+			payload.response_time_ms !== undefined &&
+			(!Number.isFinite(payload.response_time_ms) || payload.response_time_ms < 0)
+		) {
+			throw new Error("Interaction event response time must be a non-negative number")
 		}
 		const allowedPayloadKeys = new Set([
 			"eligible",
@@ -62,48 +81,37 @@ export class EventService {
 			"testSession",
 			"response_time_ms",
 		])
-		if (input.payload && Object.keys(input.payload).some(key => !allowedPayloadKeys.has(key))) {
+		if (Object.keys(payload).some(key => !allowedPayloadKeys.has(key))) {
 			throw new Error("Interaction event payload contains unsupported metadata")
 		}
 		if (
-			input.payload?.answerKind &&
-			!["answer", "uncertain", "refusal", "tool"].includes(input.payload.answerKind)
+			payload.answerKind &&
+			!["answer", "uncertain", "refusal", "tool"].includes(payload.answerKind)
 		) {
 			throw new Error("Interaction event answer kind is invalid")
 		}
-		if (
-			input.payload?.outcome &&
-			!["resolved_by_ai", "unresolved"].includes(input.payload.outcome)
-		) {
+		if (payload.outcome && !["resolved_by_ai", "unresolved"].includes(payload.outcome)) {
 			throw new Error("Interaction event outcome is invalid")
 		}
 		if (
-			input.payload?.turnIndex !== undefined &&
-			(!Number.isInteger(input.payload.turnIndex) || input.payload.turnIndex < 0)
+			payload.turnIndex !== undefined &&
+			(!Number.isInteger(payload.turnIndex) || payload.turnIndex < 0)
 		) {
 			throw new Error("Interaction event turn index must be a non-negative integer")
 		}
 		if (
-			input.payload?.lastEligibleTurn !== undefined &&
-			input.payload.lastEligibleTurn !== null &&
-			(!Number.isInteger(input.payload.lastEligibleTurn) || input.payload.lastEligibleTurn < 0)
+			payload.lastEligibleTurn !== undefined &&
+			payload.lastEligibleTurn !== null &&
+			(!Number.isInteger(payload.lastEligibleTurn) || payload.lastEligibleTurn < 0)
 		) {
 			throw new Error("Interaction event eligible turn must be a non-negative integer")
 		}
 		if (
-			input.payload?.sessionFingerprint !== undefined &&
-			!/^[a-f0-9]{32}$/.test(input.payload.sessionFingerprint)
+			payload.sessionFingerprint !== undefined &&
+			!/^[a-f0-9]{32}$/.test(payload.sessionFingerprint)
 		) {
 			throw new Error("Interaction event session fingerprint must be a stable hex digest")
 		}
-
-		await writer.insert(interactionEvents).values({
-			conversationId: input.conversationId,
-			kind: input.kind,
-			category: input.category,
-			language: input.language,
-			channelCode: input.channelCode,
-			payload: input.payload ? { ...input.payload } : null,
-		})
+		return payload
 	}
 }

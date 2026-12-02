@@ -1,6 +1,7 @@
 import { ConversationService } from "./conversation.service"
 
 jest.mock("@repo/contracts", () => ({}))
+jest.mock("../analytics/event.service", () => ({ EventService: class {} }))
 jest.mock("@repo/db/schema", () => ({
 	conversations: {
 		name: "conversations",

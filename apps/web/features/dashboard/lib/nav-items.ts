@@ -124,6 +124,12 @@ export const navItems: readonly DashboardNavItem[] = [
 		requiredPermission: "analytics.dashboard.view",
 	},
 	{
+		label: "Scam Trends",
+		href: "/analytics/scam-trends",
+		icon: ChartLineData01Icon,
+		requiredPermission: "scam.reports.view",
+	},
+	{
 		label: "User Management",
 		href: "/user-management",
 		icon: UserMultipleIcon,

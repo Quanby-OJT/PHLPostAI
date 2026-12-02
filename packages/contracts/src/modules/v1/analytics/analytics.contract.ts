@@ -11,6 +11,8 @@ import {
 	KpiDefinitionListSchema,
 	KpiDefinitionSchema,
 	SaveKpiDefinitionRequestSchema,
+	ScamTrendsFiltersSchema,
+	ScamTrendsSchema,
 } from "./analytics.schema.js"
 
 export const analyticsContract = {
@@ -68,6 +70,15 @@ export const analyticsContract = {
 		})
 		.input(AnalyticsDashboardFiltersSchema)
 		.output(AnalyticsDashboardSchema),
+	scamTrends: oc
+		.route({
+			method: "GET",
+			path: "/analytics/scam-trends",
+			summary: "Scam reporting trends",
+			tags: ["Analytics"],
+		})
+		.input(ScamTrendsFiltersSchema)
+		.output(ScamTrendsSchema),
 	getLayout: oc
 		.route({
 			method: "GET",

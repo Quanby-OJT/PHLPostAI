@@ -2,7 +2,11 @@ import { EventService } from "./event.service"
 
 const mockInserted: Record<string, unknown>[] = []
 
-jest.mock("@repo/contracts", () => ({}))
+jest.mock("@repo/contracts", () => ({
+	...jest.requireActual("../../../../../../packages/contracts/src/modules/v1/analytics/analytics.schema"),
+	...jest.requireActual("../../../../../../packages/contracts/src/modules/v1/customer/customer.schema"),
+	...jest.requireActual("../../../../../../packages/contracts/src/modules/v1/scam-reports/scam-reports.schema"),
+}))
 jest.mock("@repo/db/schema", () => ({ interactionEvents: { name: "interaction_events" } }))
 jest.mock("@/common/database/database.client", () => ({
 	db: {
@@ -54,6 +58,41 @@ describe("EventService", () => {
 		})
 
 		expect(mockInserted[0]?.payload).toEqual({ response_time_ms: 1234 })
+	})
+
+	it("persists only validated scam codes, identifiers and deduplicated public domains", async () => {
+		const context = {
+			conversationId: "conversation-1",
+			kind: "scam_assessed" as const,
+			category: "scam",
+			language: "en",
+			channelCode: "web-widget",
+		}
+		const payload = {
+			submissionId: "eaf081f1-62b7-4ce5-8eca-4eeec87d1cb9",
+			riskLevel: "high" as const,
+			indicators: ["lookalike_domain", "lookalike_domain"],
+			lookalikeDomains: ["example.com", "example.com"],
+		}
+		for (const lookalikeDomains of [
+			["alice.example.com"],
+			["https://example.com/path?private=true"],
+			["09123456789.com"],
+			["192.0.2.1"],
+		]) {
+			await expect(
+				service.record({ ...context, payload: { ...payload, lookalikeDomains } })
+			).rejects.toThrow()
+		}
+		const extra = { ...payload, message: "message text" }
+		await expect(service.record({ ...context, payload: extra })).rejects.toThrow()
+		expect(mockInserted).toHaveLength(0)
+		await service.record({ ...context, payload })
+		expect(mockInserted[0]?.payload).toEqual({
+			...payload,
+			indicators: ["lookalike_domain"],
+			lookalikeDomains: ["example.com"],
+		})
 	})
 
 	it("rejects free-text categories", async () => {

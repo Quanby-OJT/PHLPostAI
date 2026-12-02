@@ -12,7 +12,10 @@ import {
 } from "@repo/db/schema"
 
 import { db, type DbTransaction } from "@/common/database/database.client"
-import { EventService } from "@/modules/v1/analytics/event.service"
+import {
+	EventService,
+	type RecordInteractionEventInput,
+} from "@/modules/v1/analytics/event.service"
 
 export type ConversationRow = typeof conversations.$inferSelect
 export type MessageRow = typeof messages.$inferSelect
@@ -40,6 +43,7 @@ export interface RecordTurnInput {
 	responseTimeMs?: number
 	requestStartedAt?: number
 	additionalEventKinds?: InteractionEventKind[]
+	additionalEvents?: Pick<RecordInteractionEventInput, "kind" | "payload">[]
 	/** Runs inside the turn's transaction, e.g. to store the tracking lookup for the reply. */
 	onRecorded?: (
 		tx: DbTransaction,
@@ -698,11 +702,14 @@ export class ConversationService {
 				},
 				tx
 			)
-			for (const kind of input.additionalEventKinds ?? []) {
+			for (const event of [
+				...(input.additionalEventKinds ?? []).map(kind => ({ kind })),
+				...(input.additionalEvents ?? []),
+			]) {
 				await this.eventService.record(
 					{
 						conversationId: input.conversationId,
-						kind,
+						...event,
 						category,
 						language,
 						channelCode,

@@ -5,6 +5,7 @@ import type { ScamFinding, ScamReportChange, ScamReportStatus } from "@repo/cont
 import { applyScamReportChange } from "./scam-reports.service"
 
 jest.mock("@/common/database/database.client", () => ({ db: {} }))
+jest.mock("../analytics/event.service", () => ({ EventService: class {} }))
 jest.mock("../escalations/escalation.service", () => ({ EscalationService: class {} }))
 
 const id = "eaf081f1-62b7-4ce5-8eca-4eeec87d1cb9"

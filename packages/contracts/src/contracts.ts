@@ -244,6 +244,12 @@ export {
 	AnalyticsDashboardFiltersSchema,
 	AnalyticsDashboardSchema,
 	DashboardLayoutSchema,
+	ScamReportingDomainSchema,
+	ScamTrendIndicatorCodeSchema,
+	ScamTrendsFiltersSchema,
+	ScamTrendsSchema,
+	SCAM_INDICATOR_CODE_PATTERN,
+	SCAM_REPORTING_DOMAIN_PATTERN,
 } from "./modules/v1/analytics/analytics.schema.js"
 export type {
 	InteractionEventKind,
@@ -261,6 +267,8 @@ export type {
 	AnalyticsDashboardFilters,
 	AnalyticsDashboard,
 	DashboardLayout,
+	ScamTrends,
+	ScamTrendsFilters,
 } from "./modules/v1/analytics/analytics.schema.js"
 export {
 	CUSTOMER_CHANNEL_CODES,
@@ -277,6 +285,7 @@ export {
 	CustomerSessionLanguageSchema,
 	CustomerAnswerSourceSchema,
 	CustomerAnswerSchema,
+	ScamRiskLevelSchema,
 	AgentModeResultSchema,
 	CustomerChatResultSchema,
 	CustomerChannelStatusSchema,
