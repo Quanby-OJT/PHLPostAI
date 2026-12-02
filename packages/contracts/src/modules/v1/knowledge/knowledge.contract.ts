@@ -4,6 +4,10 @@ import { z } from "zod"
 import {
 	CreateKnowledgeArticleRequestSchema,
 	DeactivateKnowledgeArticleResponseSchema,
+	KnowledgeGapDraftResponseSchema,
+	KnowledgeGapIdSchema,
+	KnowledgeGapRebuildResponseSchema,
+	KnowledgeGapSchema,
 	KnowledgeArticleDetailSchema,
 	KnowledgeArticleSummarySchema,
 	KnowledgeIdSchema,
@@ -73,8 +77,7 @@ export const knowledgeContract = {
 				method: "POST",
 				path: "/knowledge/articles/{id}/deactivate",
 				summary: "Retire an article",
-				description:
-					"Its chunks stop being retrievable at once and cached answers are cleared.",
+				description: "Its chunks stop being retrievable at once and cached answers are cleared.",
 				tags: ["Knowledge"],
 			})
 			.input(KnowledgeIdSchema)
@@ -120,5 +123,33 @@ export const knowledgeContract = {
 				tags: ["Knowledge"],
 			})
 			.output(z.array(KnowledgeReviewItemSchema)),
+	},
+	/** KB-3: every route needs `knowledge.gaps.view`; drafting also needs `knowledge.articles.manage`. */
+	gaps: {
+		list: oc
+			.route({
+				method: "GET",
+				path: "/knowledge/gaps",
+				summary: "Questions the assistant could not answer, grouped by similar wording",
+				tags: ["Knowledge"],
+			})
+			.output(z.array(KnowledgeGapSchema)),
+		rebuild: oc
+			.route({
+				method: "POST",
+				path: "/knowledge/gaps/rebuild",
+				summary: "Regroup recent unanswered questions now instead of waiting for the hourly job",
+				tags: ["Knowledge"],
+			})
+			.output(KnowledgeGapRebuildResponseSchema),
+		draft: oc
+			.route({
+				method: "POST",
+				path: "/knowledge/gaps/{id}/draft",
+				summary: "Start a draft article pre-filled with the group's example questions",
+				tags: ["Knowledge"],
+			})
+			.input(KnowledgeGapIdSchema)
+			.output(KnowledgeGapDraftResponseSchema),
 	},
 }

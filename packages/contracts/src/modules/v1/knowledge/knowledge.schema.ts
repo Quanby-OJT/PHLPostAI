@@ -168,3 +168,37 @@ export type DeactivateKnowledgeArticleResponse = z.infer<
 	typeof DeactivateKnowledgeArticleResponseSchema
 >
 export type KnowledgeExtractResponse = z.infer<typeof KnowledgeExtractResponseSchema>
+
+/** Knowledge gaps (KB-3, DOMAIN-MODEL `knowledge_gaps`). Examples are already masked. */
+export const KNOWLEDGE_GAP_STATUSES = ["open", "in_progress", "resolved"] as const
+export const KnowledgeGapStatusSchema = z.enum(KNOWLEDGE_GAP_STATUSES)
+
+export const KnowledgeGapSchema = z.object({
+	id: z.string().uuid(),
+	label: z.string(),
+	category: z.string(),
+	language: z.string(),
+	questionCount: z.number().int().nonnegative(),
+	examplesMasked: z.array(z.string()),
+	status: KnowledgeGapStatusSchema,
+	draftArticleId: z.string().uuid().nullable(),
+	updatedAt: DateSchema,
+})
+
+export const KnowledgeGapIdSchema = z.object({ id: z.string().uuid() })
+
+export const KnowledgeGapRebuildResponseSchema = z.object({
+	groups: z.number().int().nonnegative(),
+	questions: z.number().int().nonnegative(),
+	resolved: z.number().int().nonnegative(),
+})
+
+export const KnowledgeGapDraftResponseSchema = z.object({
+	gap: KnowledgeGapSchema,
+	articleId: z.string().uuid(),
+})
+
+export type KnowledgeGapStatus = z.infer<typeof KnowledgeGapStatusSchema>
+export type KnowledgeGap = z.infer<typeof KnowledgeGapSchema>
+export type KnowledgeGapRebuildResponse = z.infer<typeof KnowledgeGapRebuildResponseSchema>
+export type KnowledgeGapDraftResponse = z.infer<typeof KnowledgeGapDraftResponseSchema>
