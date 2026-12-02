@@ -8,6 +8,7 @@ import { AnalyticsOverviewService } from "./analytics-overview.service"
 import { AnalyticsController } from "./analytics.controller"
 import { DeflectionKpiService } from "./deflection-kpi.service"
 import { EventService } from "./event.service"
+import { ScamTrendsService } from "./scam-trends.service"
 
 @Module({
 	imports: [RbacModule, AssistantModule],
@@ -17,6 +18,7 @@ import { EventService } from "./event.service"
 		AnalyticsOverviewService,
 		DeflectionKpiService,
 		AnalyticsDashboardService,
+		ScamTrendsService,
 	],
 	exports: [EventService],
 })

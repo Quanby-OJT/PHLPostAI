@@ -9,6 +9,7 @@ jest.mock("@thallesp/nestjs-better-auth", () => ({
 jest.mock("@/modules/v1/assistant/assistant-settings.service", () => ({
 	AssistantSettingsService: class AssistantSettingsService {},
 }))
+jest.mock("../analytics/event.service", () => ({ EventService: class {} }))
 
 describe("EscalationsController permission metadata", () => {
 	it.each([

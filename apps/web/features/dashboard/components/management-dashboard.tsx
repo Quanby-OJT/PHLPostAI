@@ -53,12 +53,12 @@ function shiftDate(value: string, days: number): string {
 	return date.toISOString().slice(0, 10)
 }
 
-function initialFilters(): AnalyticsDashboardFilters {
+export function defaultDashboardDateRange() {
 	const endDate = manilaDate()
 	return { startDate: shiftDate(endDate, -29), endDate }
 }
 
-function MiniBarChart({
+export function MiniBarChart({
 	items,
 	label,
 	compact = false,
@@ -145,7 +145,7 @@ function ChartTile({ title, children }: { title: string; children: ReactNode }) 
 
 export function ManagementDashboard({ access }: { access: AccessProfile }) {
 	const canView = canAccess(access, { requiredPermission: "analytics.dashboard.view" })
-	const [filters, setFilters] = useState<AnalyticsDashboardFilters>(initialFilters)
+	const [filters, setFilters] = useState<AnalyticsDashboardFilters>(defaultDashboardDateRange)
 	const [editedTiles, setEditedTiles] = useState<DashboardTile[]>()
 	const dashboard = useAnalyticsDashboardQuery(filters, canView)
 	const savedLayout = useDashboardLayoutQuery(canView)

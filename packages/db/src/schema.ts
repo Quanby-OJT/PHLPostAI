@@ -647,6 +647,9 @@ export const interactionEvents = createTable(
 	t => [
 		index("interaction_events_occurred_at_idx").on(t.occurredAt),
 		index("interaction_events_kind_occurred_at_idx").on(t.kind, t.occurredAt),
+		index("interaction_events_scam_submission_idx")
+			.on(sql`(${t.payload}->>'submissionId')`, t.occurredAt, t.id)
+			.where(sql`${t.kind} = 'scam_assessed'`),
 	]
 )
 

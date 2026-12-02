@@ -12,7 +12,11 @@ jest.mock("@/modules/v1/corpus/rag-gateway.service", () => ({ RagGatewayService:
 jest.mock("@/modules/v1/scam-patterns/scam-patterns.service", () => ({
 	ScamPatternsService: class {},
 }))
-jest.mock("@repo/contracts", () => ({ CUSTOMER_LANGUAGES: ["en", "fil", "ceb", "ilo"] }))
+jest.mock("@repo/contracts", () => ({
+	...jest.requireActual("../../../../../../packages/contracts/src/modules/v1/analytics/analytics.schema"),
+	...jest.requireActual("../../../../../../packages/contracts/src/modules/v1/customer/customer.schema"),
+	...jest.requireActual("../../../../../../packages/contracts/src/modules/v1/scam-reports/scam-reports.schema"),
+}))
 jest.mock("./conversation.service", () => ({ ConversationService: class {} }))
 
 describe("shared scam evaluation", () => {
@@ -92,7 +96,17 @@ describe("shared scam evaluation", () => {
 			expect.objectContaining({
 				answerKind: "uncertain",
 				requestStartedAt: 42,
-				additionalEventKinds: ["scam_assessed"],
+				additionalEvents: [
+					{
+						kind: "scam_assessed",
+						payload: {
+							submissionId: answer.scamSubmissionId,
+							riskLevel: "uncertain",
+							indicators: [],
+							lookalikeDomains: [],
+						},
+					},
+				],
 			})
 		)
 	})

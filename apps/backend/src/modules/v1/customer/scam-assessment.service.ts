@@ -2,7 +2,11 @@ import { BadGatewayException, Injectable, InternalServerErrorException } from "@
 import { eq } from "drizzle-orm"
 import { z } from "zod"
 
-import { SCAM_SCREENSHOT_MAX_BYTES, type CustomerAnswer } from "@repo/contracts"
+import {
+	SCAM_SCREENSHOT_MAX_BYTES,
+	ScamTrendIndicatorCodeSchema,
+	type CustomerAnswer,
+} from "@repo/contracts"
 import {
 	officialContacts,
 	riskIndicators,
@@ -13,6 +17,7 @@ import {
 
 import { db, type DbTransaction } from "@/common/database/database.client"
 import { env } from "@/config/env.config"
+import { reportingDomains } from "@/modules/v1/analytics/scam-event-metadata"
 import { RagGatewayService } from "@/modules/v1/corpus/rag-gateway.service"
 import { scamPatternEvidence } from "@/modules/v1/scam-patterns/scam-pattern-signature"
 import { ScamPatternsService } from "@/modules/v1/scam-patterns/scam-patterns.service"
@@ -213,7 +218,20 @@ export class ScamAssessmentService {
 			confidence: assessment.confidence,
 			traceId: input.correlationId,
 			requestStartedAt: input.requestStartedAt,
-			additionalEventKinds: ["scam_assessed"],
+			additionalEvents: [
+				{
+					kind: "scam_assessed",
+					payload: {
+						submissionId: scamSubmissionId,
+						riskLevel: assessment.riskLevel,
+						indicators: assessment.indicators.filter(
+							code => ScamTrendIndicatorCodeSchema.safeParse(code).success
+						),
+						matchedPatternId,
+						lookalikeDomains: reportingDomains(links.lookalikeDomains),
+					},
+				},
+			],
 			onRecorded: async tx => {
 				let imageRef: string | null = null
 				if (input.image) {

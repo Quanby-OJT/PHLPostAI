@@ -1,4 +1,4 @@
-import { Controller, Req, UnauthorizedException } from "@nestjs/common"
+import { Controller, Header, Req, UnauthorizedException } from "@nestjs/common"
 import { Implement } from "@orpc/nest"
 import { implement } from "@orpc/server"
 import { Session, type UserSession } from "@thallesp/nestjs-better-auth"
@@ -10,6 +10,7 @@ import { RequirePermissions } from "@/shared/decorators/require-permissions.deco
 import { AnalyticsDashboardService } from "./analytics-dashboard.service"
 import { AnalyticsOverviewService } from "./analytics-overview.service"
 import { DeflectionKpiService } from "./deflection-kpi.service"
+import { ScamTrendsService } from "./scam-trends.service"
 
 type RequestWithSession = Request & { session?: { user?: { id?: string } } }
 
@@ -18,7 +19,8 @@ export class AnalyticsController {
 	constructor(
 		private readonly analyticsOverviewService: AnalyticsOverviewService,
 		private readonly deflectionKpiService: DeflectionKpiService,
-		private readonly analyticsDashboardService: AnalyticsDashboardService
+		private readonly analyticsDashboardService: AnalyticsDashboardService,
+		private readonly scamTrendsService: ScamTrendsService
 	) {}
 
 	@RequirePermissions("analytics.dashboard.view")
@@ -42,6 +44,15 @@ export class AnalyticsController {
 	async dashboard() {
 		return implement(v1.analytics.dashboard).handler(async ({ input }) =>
 			this.analyticsDashboardService.getDashboard(input)
+		)
+	}
+
+	@RequirePermissions("scam.reports.view")
+	@Header("Cache-Control", "private, no-store")
+	@Implement(v1.analytics.scamTrends)
+	async scamTrends() {
+		return implement(v1.analytics.scamTrends).handler(async ({ input }) =>
+			this.scamTrendsService.getTrends(input)
 		)
 	}
 

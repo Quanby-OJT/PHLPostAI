@@ -24,6 +24,8 @@ jest.mock("@thallesp/nestjs-better-auth", () => {
 // Every collaborator is injected as a double below, so the real database
 // client (which would connect at import time) is never needed.
 jest.mock("@/common/database/database.client", () => ({ db: {} }))
+jest.mock("../analytics/event.service", () => ({ EventService: class {} }))
+jest.mock("./scam-assessment.service", () => ({ ScamAssessmentService: class {} }))
 jest.mock("@repo/db/schema", () => ({ conversations: {}, messages: {}, customerSessions: {} }))
 jest.mock("@orpc/nest", () => ({ Implement: () => () => undefined }))
 jest.mock("@orpc/server", () => ({

@@ -176,6 +176,22 @@ suite("SCM-5 on an isolated local API and PostgreSQL", () => {
 			})
 			expect(JSON.stringify(answer)).not.toContain("parcel-delivery.example")
 		}
+		const { rows: events } = await db.query(
+			"select payload from interaction_events where conversation_id=$1 and kind='scam_assessed'",
+			[pasted.conversationId]
+		)
+		expect(events).toHaveLength(3)
+		expect(events.map(event => event.payload.submissionId).sort()).toEqual(
+			[pasted, ...stored].map(answer => answer.scamSubmissionId).sort()
+		)
+		for (const { payload } of events) {
+			expect(payload).toMatchObject({
+				riskLevel: "high",
+				indicators: expect.arrayContaining(["payment_request", "unofficial_domain"]),
+				lookalikeDomains: [],
+			})
+			expect(JSON.stringify(payload)).not.toContain("customer=private")
+		}
 		expect(assessmentQueries.every(query => !query.includes("parcel-delivery.example"))).toBe(true)
 	})
 

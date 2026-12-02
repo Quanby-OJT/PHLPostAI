@@ -223,6 +223,7 @@ describe("navItems", () => {
 			"Scam Reports",
 			"Scam Patterns",
 			"Deflection KPI",
+			"Scam Trends",
 			"AI Monitoring",
 			"User Management",
 			"Evaluation",
@@ -246,6 +247,15 @@ describe("navItems", () => {
 		expect(labels([])).not.toContain("Scam Reports")
 		expect(labels(["scam.reports.validate"])).toContain("Scam Patterns")
 		expect(labels(["scam.reports.view"])).not.toContain("Scam Patterns")
+	})
+
+	it("keeps Scam Trends and AI Monitoring behind their own grants", () => {
+		const analyticsLinks = (permission: string) =>
+			getAccessibleNavItems({ roles: [], permissions: [permission] })
+				.map(item => item.href)
+				.filter(href => href.startsWith("/analytics/"))
+		expect(analyticsLinks("scam.reports.view")).toEqual(["/analytics/scam-trends"])
+		expect(analyticsLinks("analytics.monitoring.view")).toEqual(["/analytics/monitoring"])
 	})
 
 	it("gates both SCM-2 destinations with the same permission", () => {
