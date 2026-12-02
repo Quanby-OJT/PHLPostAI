@@ -56,6 +56,7 @@ interface Turn {
 	answerKind?: CustomerAnswer["answerKind"]
 	streaming?: boolean
 	scamSubmissionId?: string
+	matchedScamPatternId?: string
 	scamConversationId?: string
 	scamReportReceipt?: ScamReportReceipt
 }
@@ -343,6 +344,7 @@ export function AssistantChat() {
 					answerKind: final.answerKind,
 					streaming: false,
 					scamSubmissionId: final.scamSubmissionId,
+					matchedScamPatternId: final.matchedScamPatternId,
 					scamConversationId: final.scamSubmissionId ? final.conversationId : undefined,
 				}
 				return next
@@ -715,6 +717,23 @@ export function AssistantChat() {
 												</ul>
 											</div>
 										) : null}
+										{turn.scamSubmissionId && turn.matchedScamPatternId && (
+											<div className="mt-2 text-sm">
+												<a
+													className="text-primary underline"
+													href={`#scam-pattern-${turn.scamSubmissionId}`}
+												>
+													{copy.viewScamPattern}
+												</a>
+												<p
+													id={`scam-pattern-${turn.scamSubmissionId}`}
+													tabIndex={-1}
+													className="mt-1 hidden break-all target:block"
+												>
+													{copy.scamPatternReference} <strong>{turn.matchedScamPatternId}</strong>
+												</p>
+											</div>
+										)}
 										{turn.scamSubmissionId && (
 											<ScamReportAction
 												key={turn.scamSubmissionId}

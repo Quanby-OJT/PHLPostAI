@@ -109,6 +109,7 @@ describe("SCM-2 configured contacts", () => {
 		expect(inspectScamContactFields(message, [])).toEqual({
 			unofficialSender: true,
 			unofficialPaymentChannel: true,
+			senderValue: "private@example.com",
 			textWithoutContactValues: "From: [CONTACT]\nPayment method: [CONTACT]\nPay a fee.",
 		})
 		const result = inspectScamContactFields(message, [

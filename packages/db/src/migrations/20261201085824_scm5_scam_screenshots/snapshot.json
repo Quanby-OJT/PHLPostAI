@@ -3,9 +3,7 @@
   "dialect": "postgres",
   "id": "7c058f4a-f23e-497a-bd2f-bb9e95fa3aa3",
   "prevIds": [
-    "83a30acf-c02c-4550-8964-b287f45f7bd2",
-    "b3c2945d-7404-491d-9a61-b5ea26796c40",
-    "fbfda30a-aa8e-4de3-9e72-913e6388dc29"
+    "ed3cc244-c239-4f1b-b3cb-1d8e937892c6"
   ],
   "ddl": [
     {
@@ -263,6 +261,12 @@
     {
       "isRlsEnabled": false,
       "name": "scam_assessments",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "isRlsEnabled": true,
+      "name": "scam_patterns",
       "entityType": "tables",
       "schema": "public"
     },
@@ -4776,6 +4780,19 @@
       "table": "scam_assessments"
     },
     {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "matched_pattern_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "scam_assessments"
+    },
+    {
       "type": "real",
       "typeSchema": null,
       "notNull": true,
@@ -4826,6 +4843,110 @@
       "entityType": "columns",
       "schema": "public",
       "table": "scam_assessments"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "scam_patterns"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "title",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "scam_patterns"
+    },
+    {
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "signature",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "scam_patterns"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "first_seen",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "scam_patterns"
+    },
+    {
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "name": "is_active",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "scam_patterns"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "source_report_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "scam_patterns"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "scam_patterns"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "updated_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "scam_patterns"
     },
     {
       "type": "uuid",
@@ -5057,6 +5178,19 @@
       "generated": null,
       "identity": null,
       "name": "image_ref",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "scam_submissions"
+    },
+    {
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "pattern_evidence",
       "entityType": "columns",
       "schema": "public",
       "table": "scam_submissions"
@@ -6345,6 +6479,27 @@
       "nameExplicit": true,
       "columns": [
         {
+          "value": "matched_pattern_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "scam_assessments_matched_pattern_idx",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "scam_assessments"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
           "value": "created_at",
           "isExpression": false,
           "asc": true,
@@ -7106,6 +7261,40 @@
     {
       "nameExplicit": false,
       "columns": [
+        "matched_pattern_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "scam_patterns",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "scam_assessments_matched_pattern_id_scam_patterns_id_fkey",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "scam_assessments"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
+        "source_report_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "scam_reports",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "name": "scam_patterns_source_report_id_scam_reports_id_fkey",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "scam_patterns"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
         "submission_id"
       ],
       "schemaTo": "public",
@@ -7712,6 +7901,16 @@
         "id"
       ],
       "nameExplicit": false,
+      "name": "scam_patterns_pkey",
+      "schema": "public",
+      "table": "scam_patterns",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
       "name": "scam_reports_pkey",
       "schema": "public",
       "table": "scam_reports",
@@ -7944,6 +8143,17 @@
       "name": "scam_assessments_submission_id_key",
       "schema": "public",
       "table": "scam_assessments",
+      "entityType": "uniques"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
+        "source_report_id"
+      ],
+      "nullsNotDistinct": false,
+      "name": "scam_patterns_source_report_id_key",
+      "schema": "public",
+      "table": "scam_patterns",
       "entityType": "uniques"
     },
     {

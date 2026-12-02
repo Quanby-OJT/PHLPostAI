@@ -202,9 +202,12 @@ describe("AssistantChat (CHN-1)", () => {
 		const query = "My email is first.last@example.com\nPay at https://parcel-payment.example"
 		const assessment: CustomerAnswer = {
 			...FINAL,
-			answer: "Assessed risk: High\nAvoid opening links.",
+			answer:
+				"Assessed risk: High\nThis message matches a scam PHLPost has confirmed.\nAvoid opening links.",
 			sources: [],
 			answerKind: "tool",
+			scamSubmissionId: "758b3b0a-2763-4725-9e6c-0a12e341c342",
+			matchedScamPatternId: "92edbc95-b8e7-48c6-b38c-84bb96005d55",
 			scamAssessment: {
 				riskLevel: "high",
 				indicators: ["payment_request", "unofficial_domain"],
@@ -223,6 +226,10 @@ describe("AssistantChat (CHN-1)", () => {
 		await user.paste(query)
 		await user.click(screen.getByRole("button", { name: "Check message" }))
 		await screen.findByText(/Assessed risk: High/)
+		const link = screen.getByRole("link", { name: "View matched scam pattern" })
+		const target = link.getAttribute("href")
+		expect(target).toBe(`#scam-pattern-${assessment.scamSubmissionId}`)
+		expect(document.querySelector(target!)).toHaveTextContent(assessment.matchedScamPatternId!)
 		expect(startSession).toHaveBeenCalledWith("en")
 		expect(streamQuestion).toHaveBeenCalledWith(
 			{ query, intent: "scam", conversationId: undefined },

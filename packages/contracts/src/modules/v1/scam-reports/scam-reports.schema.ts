@@ -55,6 +55,8 @@ export const ScamReportDetailSchema = ScamReportSummarySchema.merge(ScamReportRe
 	indicators: z.array(z.string()),
 	confidence: z.number().min(0).max(1),
 	guidanceKey: z.string(),
+	matchedPatternId: z.uuid().nullish(),
+	savedPatternId: z.uuid().nullish(),
 })
 
 export type CreateScamReport = z.infer<typeof CreateScamReportSchema>

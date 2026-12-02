@@ -50,6 +50,8 @@ export interface AssistantCopy {
 	scamEntry: string
 	scamPlaceholder: string
 	scamSubmitted: string
+	viewScamPattern: string
+	scamPatternReference: string
 	scamAsk: string
 	scamScreenshot: string
 	scamScreenshotSelected: string
@@ -106,6 +108,8 @@ export const ASSISTANT_COPY: Record<CustomerLanguage, AssistantCopy> = {
 		scamEntry: "Check a suspicious message",
 		scamPlaceholder: "Paste the message, email, or link",
 		scamSubmitted: "Suspicious message submitted",
+		viewScamPattern: "View matched scam pattern",
+		scamPatternReference: "Confirmed scam pattern reference",
 		scamAsk: "Check message",
 		scamScreenshot: "Or upload a screenshot (PNG or JPEG, up to 5 MiB)",
 		scamScreenshotSelected: "Screenshot selected",
@@ -163,6 +167,8 @@ export const ASSISTANT_COPY: Record<CustomerLanguage, AssistantCopy> = {
 		scamEntry: "Suriin ang kahina-hinalang mensahe",
 		scamPlaceholder: "I-paste ang mensahe, email, o link",
 		scamSubmitted: "Naipadala ang kahina-hinalang mensahe",
+		viewScamPattern: "Tingnan ang katugmang scam pattern",
+		scamPatternReference: "Sanggunian ng kumpirmadong scam pattern",
 		scamAsk: "Suriin",
 		scamScreenshot: "O mag-upload ng screenshot (PNG o JPEG, hanggang 5 MiB)",
 		scamScreenshotSelected: "Napili na ang screenshot",
@@ -218,6 +224,8 @@ export const ASSISTANT_COPY: Record<CustomerLanguage, AssistantCopy> = {
 		scamEntry: "Susihon ang kadudahang mensahe",
 		scamPlaceholder: "I-paste ang mensahe, email, o link",
 		scamSubmitted: "Gipadala ang kadudahang mensahe",
+		viewScamPattern: "Tan-awa ang susamang scam pattern",
+		scamPatternReference: "Reperensiya sa gikumpirmang scam pattern",
 		scamAsk: "Susihon",
 		scamScreenshot: "O pag-upload og screenshot (PNG o JPEG, hangtod 5 MiB)",
 		scamScreenshotSelected: "Napili na ang screenshot",
@@ -272,6 +280,8 @@ export const ASSISTANT_COPY: Record<CustomerLanguage, AssistantCopy> = {
 		scamEntry: "Sukimatem ti makapagduda a mensahe",
 		scamPlaceholder: "Ipasta ti mensahe, email, wenno link",
 		scamSubmitted: "Naipatulod ti makapagduda a mensahe",
+		viewScamPattern: "Kitaem ti kapada a scam pattern",
+		scamPatternReference: "Reperensia ti napasingkedan a scam pattern",
 		scamAsk: "Sukimaten",
 		scamScreenshot: "Wenno mang-upload iti screenshot (PNG wenno JPEG, agingga iti 5 MiB)",
 		scamScreenshotSelected: "Napili ti screenshot",

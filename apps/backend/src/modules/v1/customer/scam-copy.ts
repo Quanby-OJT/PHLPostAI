@@ -147,11 +147,19 @@ export const SCAM_COPY: Record<CustomerLanguage, ScamCopy> = {
 	},
 }
 
+const PATTERN_MATCH_COPY: Record<CustomerLanguage, string> = {
+	en: "This message matches a scam PHLPost has confirmed.",
+	fil: "Ang mensaheng ito ay katulad ng isang scam na kinumpirma ng PHLPost.",
+	ceb: "Kini nga mensahe susama sa usa ka scam nga gikumpirma sa PHLPost.",
+	ilo: "Daytoy a mensahe ket kapada ti scam a pinasingkedan ti PHLPost.",
+}
+
 export function formatScamAssessment(
 	risk: ScamAssessment["riskLevel"],
 	indicators: readonly string[],
 	language: CustomerLanguage,
-	names: ReadonlyMap<string, string> = new Map()
+	names: ReadonlyMap<string, string> = new Map(),
+	matchedPattern = false
 ): string {
 	const copy = SCAM_COPY[language]
 	const findings = indicators.length
@@ -162,11 +170,22 @@ export function formatScamAssessment(
 						`• ${Object.hasOwn(copy.signals, code) ? copy.signals[code as ScamIndicator] : (names.get(code) ?? code)}`
 				),
 			].join("\n")
-		: copy.noIndicators
+		: matchedPattern
+			? null
+			: copy.noIndicators
 	const guidance =
 		risk === "uncertain" || risk === "low"
 			? [copy.verify, copy.protect]
 			: [copy.protect, copy.verify]
 	const advisory = language === "en" ? copy.advisory : `${copy.advisory}\n${SCAM_COPY.en.advisory}`
-	return [copy.risk[risk], findings, ...guidance, copy.report, advisory].join("\n\n")
+	return [
+		copy.risk[risk],
+		matchedPattern ? PATTERN_MATCH_COPY[language] : null,
+		findings,
+		...guidance,
+		copy.report,
+		advisory,
+	]
+		.filter(Boolean)
+		.join("\n\n")
 }

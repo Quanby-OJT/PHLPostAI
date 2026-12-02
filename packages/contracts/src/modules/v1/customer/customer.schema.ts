@@ -102,6 +102,7 @@ export const CustomerAnswerSchema = z.object({
 		})
 		.optional(),
 	scamSubmissionId: z.uuid().optional(),
+	matchedScamPatternId: z.uuid().optional(),
 })
 
 export const AgentModeResultSchema = z.object({
