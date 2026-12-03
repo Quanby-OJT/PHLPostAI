@@ -476,9 +476,17 @@ export const conversations = createTable(
 			.notNull()
 			.default("ai_active")
 			.$type<(typeof CONVERSATION_STATUSES)[number]>(),
+		// ADM-5: a legal hold excludes the Conversation (and its scam submissions and
+		// escalation contacts) from every retention run; held items are listed.
+		legalHold: t.boolean("legal_hold").notNull().default(false),
+		// ADM-5: set when the retention job removes this Conversation's free text.
+		anonymizedAt: t.timestamp("anonymized_at", { withTimezone: true }),
 		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 	}),
-	t => [index("conversations_customer_session_id_idx").on(t.customerSessionId)]
+	t => [
+		index("conversations_customer_session_id_idx").on(t.customerSessionId),
+		index("conversations_created_at_idx").on(t.createdAt),
+	]
 )
 
 /** Customer rating for a completed Conversation (CHN-3). One row per chat. */
@@ -1270,6 +1278,8 @@ export const scamSubmissions = createTable(
 			.unique()
 			.references(() => scamSubmissionImages.id),
 		patternEvidence: t.jsonb("pattern_evidence").$type<ScamPatternEvidence>(),
+		// ADM-5: set when the retention job removes this submission's text and URLs.
+		anonymizedAt: t.timestamp("anonymized_at", { withTimezone: true }),
 		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 	}),
