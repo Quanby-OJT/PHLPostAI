@@ -7,6 +7,8 @@ import type {
 	AnalyticsDashboardFilters,
 	AnalyticsOverview,
 	DashboardLayout,
+	ManagementSummary,
+	ManagementSummaryExport,
 	ScamTrends,
 	ScamTrendsFilters,
 } from "@repo/contracts"
@@ -90,8 +92,78 @@ export function useScamTrendsQuery(filters: ScamTrendsFilters) {
 	return useQuery({
 		queryKey: ["scam", "trends", filters] as const,
 		queryFn: () =>
-			request<ScamTrends>(`/analytics/scam-trends?${new URLSearchParams(filters).toString()}`, {
-				cache: "no-store",
+			request<ScamTrends>(
+				`/analytics/scam-trends?${new URLSearchParams(filters).toString()}`,
+				{
+					cache: "no-store",
+				}
+			),
+	})
+}
+
+export function useManagementSummariesQuery(enabled: boolean) {
+	return useQuery({
+		queryKey: ["analytics", "summaries"],
+		enabled,
+		queryFn: () => request<ManagementSummary[]>("/analytics/summaries"),
+	})
+}
+
+export function useGenerateManagementSummaryMutation() {
+	const client = useQueryClient()
+	return useMutation({
+		mutationFn: (period: { startDate: string; endDate: string }) =>
+			request<ManagementSummary>("/analytics/summaries", {
+				method: "POST",
+				body: JSON.stringify({ period }),
+			}),
+		onSuccess: summary => {
+			client.setQueryData<ManagementSummary[]>(["analytics", "summaries"], current => [
+				summary,
+				...(current ?? []).filter(item => item.id !== summary.id),
+			])
+		},
+	})
+}
+
+export function useApproveManagementSummaryMutation() {
+	const client = useQueryClient()
+	return useMutation({
+		mutationFn: (input: { id: string; draft: string }) =>
+			request<ManagementSummary>("/analytics/summaries/approve", {
+				method: "POST",
+				body: JSON.stringify(input),
+			}),
+		onSuccess: summary => {
+			client.setQueryData<ManagementSummary[]>(["analytics", "summaries"], current =>
+				(current ?? []).map(item => (item.id === summary.id ? summary : item))
+			)
+		},
+	})
+}
+
+export function useDiscardManagementSummaryMutation() {
+	const client = useQueryClient()
+	return useMutation({
+		mutationFn: (id: string) =>
+			request<ManagementSummary>("/analytics/summaries/discard", {
+				method: "POST",
+				body: JSON.stringify({ id }),
+			}),
+		onSuccess: summary => {
+			client.setQueryData<ManagementSummary[]>(["analytics", "summaries"], current =>
+				(current ?? []).map(item => (item.id === summary.id ? summary : item))
+			)
+		},
+	})
+}
+
+export function useExportManagementSummaryMutation() {
+	return useMutation({
+		mutationFn: (id: string) =>
+			request<ManagementSummaryExport>("/analytics/summaries/export", {
+				method: "POST",
+				body: JSON.stringify({ id }),
 			}),
 	})
 }

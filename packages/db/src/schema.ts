@@ -182,7 +182,10 @@ export const userRoles = createTable(
 			.notNull()
 			.references(() => roles.id, { onDelete: "cascade" }),
 	}),
-	t => [primaryKey({ columns: [t.userId, t.roleId] }), index("user_roles_user_id_idx").on(t.userId)]
+	t => [
+		primaryKey({ columns: [t.userId, t.roleId] }),
+		index("user_roles_user_id_idx").on(t.userId),
+	]
 )
 
 export const rolePermissions = createTable(
@@ -391,7 +394,11 @@ export const jobDocuments = createTable(
 			.uuid("document_id")
 			.notNull()
 			.references(() => documents.id, { onDelete: "cascade" }),
-		status: t.text("status").notNull().default("pending").$type<"pending" | "indexed" | "failed">(),
+		status: t
+			.text("status")
+			.notNull()
+			.default("pending")
+			.$type<"pending" | "indexed" | "failed">(),
 		chunkCount: t.integer("chunk_count"),
 		error: t.text("error"),
 		updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -636,7 +643,9 @@ export const escalationTransfers = createTable(
 		note: t.text("note").notNull(),
 		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 	}),
-	t => [index("escalation_transfers_escalation_id_created_at_idx").on(t.escalationId, t.createdAt)]
+	t => [
+		index("escalation_transfers_escalation_id_created_at_idx").on(t.escalationId, t.createdAt),
+	]
 )
 
 /**
@@ -699,6 +708,27 @@ export const dashboardLayouts = createTable(
 		tiles: t.jsonb("tiles").$type<string[]>().notNull(),
 	}),
 	t => [uniqueIndex("dashboard_layouts_user_id_uq").on(t.userId)]
+)
+
+/** ANL-6: generated management summary with its exact source aggregates. */
+export const managementSummaries = createTable(
+	"management_summaries",
+	t => ({
+		id: t.uuid("id").primaryKey().defaultRandom(),
+		period: t.jsonb("period").$type<{ startDate: string; endDate: string }>().notNull(),
+		draft: t.text("draft").notNull(),
+		figures: t.jsonb("figures").$type<Record<string, unknown>>().notNull(),
+		status: t.text("status").notNull().default("draft"),
+		approvedBy: t.text("approved_by").references(() => users.id),
+		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+	}),
+	t => [
+		check(
+			"management_summaries_status_check",
+			sql`${t.status} in ('draft', 'approved', 'discarded')`
+		),
+		index("management_summaries_created_at_idx").on(t.createdAt),
+	]
 )
 
 /**
@@ -1277,7 +1307,10 @@ export const scamSubmissions = createTable(
 		index("scam_submissions_conversation_idx").on(t.conversationId),
 		check("scam_submissions_kind_check", sql`${t.kind} in ('text', 'link', 'email', 'image')`),
 		check("scam_submissions_urls_check", sql`jsonb_typeof(${t.extractedUrls}) = 'array'`),
-		check("scam_submissions_image_kind_check", sql`${t.imageRef} is null or ${t.kind} = 'image'`),
+		check(
+			"scam_submissions_image_kind_check",
+			sql`${t.imageRef} is null or ${t.kind} = 'image'`
+		),
 	]
 )
 
@@ -1389,7 +1422,10 @@ export const knowledgeGaps = createTable(
 	t => [
 		index("knowledge_gaps_status_question_count_idx").on(t.status, t.questionCount),
 		index("knowledge_gaps_category_language_idx").on(t.category, t.language),
-		check("knowledge_gaps_status_check", sql`${t.status} in ('open', 'in_progress', 'resolved')`),
+		check(
+			"knowledge_gaps_status_check",
+			sql`${t.status} in ('open', 'in_progress', 'resolved')`
+		),
 		check("knowledge_gaps_question_count_check", sql`${t.questionCount} >= 0`),
 		check(
 			"knowledge_gaps_examples_masked_array_check",
@@ -1451,6 +1487,7 @@ export const schema = Object.assign(
 		escalationTransfers,
 		interactionEvents,
 		dashboardLayouts,
+		managementSummaries,
 		goldenItems,
 		evalRuns,
 		evalBaselines,

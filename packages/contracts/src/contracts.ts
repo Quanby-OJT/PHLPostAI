@@ -256,6 +256,15 @@ export {
 	MonitoringSettingsSchema,
 	InaccurateAnswerRequestSchema,
 	MonitoringReportSchema,
+	ManagementSummaryPeriodSchema,
+	ManagementSummaryFiguresSchema,
+	ManagementSummaryGenerateRequestSchema,
+	ManagementSummaryApproveRequestSchema,
+	ManagementSummaryIdSchema,
+	ManagementSummaryNumberReferenceSchema,
+	ManagementSummarySchema,
+	ManagementSummaryExportSchema,
+	findSummaryNumberReferences,
 } from "./modules/v1/analytics/analytics.schema.js"
 export type {
 	InteractionEventKind,
@@ -280,6 +289,12 @@ export type {
 	MonitoringReport,
 	MonitoringLimit,
 	MonitoringAllowance,
+	ManagementSummaryPeriod,
+	ManagementSummaryFigures,
+	ManagementSummaryGenerateRequest,
+	ManagementSummaryApproveRequest,
+	ManagementSummary,
+	ManagementSummaryExport,
 } from "./modules/v1/analytics/analytics.schema.js"
 export {
 	CUSTOMER_CHANNEL_CODES,

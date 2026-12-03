@@ -170,7 +170,10 @@ export function DashboardOverview({ user, access }: DashboardOverviewProps) {
 				</Card>
 			</div>
 
-			{canViewAnalytics ? <ManagementDashboard access={access} /> : null}
+			{canViewAnalytics ||
+			canAccess(access, { requiredPermission: ["analytics.summaries.generate", "analytics.summaries.approve"] }) ? (
+				<ManagementDashboard access={access} />
+			) : null}
 		</div>
 	)
 }

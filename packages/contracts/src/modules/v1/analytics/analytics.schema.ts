@@ -60,6 +60,201 @@ export const ScamTrendsSchema = z.object({
 export type ScamTrendsFilters = z.infer<typeof ScamTrendsFiltersSchema>
 export type ScamTrends = z.infer<typeof ScamTrendsSchema>
 
+export const ManagementSummaryPeriodSchema = z
+	.object({ startDate: z.iso.date(), endDate: z.iso.date() })
+	.refine(value => value.startDate <= value.endDate, {
+		message: "startDate must be on or before endDate",
+		path: ["endDate"],
+	})
+
+export const ManagementSummaryFiguresSchema = z.object({
+	inquiries: z.number().int().nonnegative(),
+	previousInquiries: z.number().int().nonnegative(),
+	escalations: z.number().int().nonnegative(),
+	previousEscalations: z.number().int().nonnegative(),
+	escalationRate: z.number().min(0).max(1).nullable(),
+	previousEscalationRate: z.number().min(0).max(1).nullable(),
+	medianResponseTimeMs: z.number().nonnegative().nullable(),
+	previousMedianResponseTimeMs: z.number().nonnegative().nullable(),
+	p95ResponseTimeMs: z.number().nonnegative().nullable(),
+	previousP95ResponseTimeMs: z.number().nonnegative().nullable(),
+	byCategory: z.array(z.object({ code: z.string(), count: z.number().int().nonnegative() })),
+	previousByCategory: z.array(
+		z.object({ code: z.string(), count: z.number().int().nonnegative() })
+	),
+	sentiment: z.array(
+		z.object({
+			label: z.enum(["positive", "neutral", "negative"]),
+			count: z.number().int().nonnegative(),
+			share: z.number().min(0).max(1),
+		})
+	),
+	previousSentiment: z.array(
+		z.object({
+			label: z.enum(["positive", "neutral", "negative"]),
+			count: z.number().int().nonnegative(),
+			share: z.number().min(0).max(1),
+		})
+	),
+	deflection: z.object({
+		version: z.number().int().positive(),
+		numerator: z.number().int().nonnegative(),
+		denominator: z.number().int().nonnegative(),
+		rate: z.number().min(0).max(1).nullable(),
+	}),
+	previousDeflection: z.object({
+		version: z.number().int().positive(),
+		numerator: z.number().int().nonnegative(),
+		denominator: z.number().int().nonnegative(),
+		rate: z.number().min(0).max(1).nullable(),
+	}),
+})
+
+export const ManagementSummaryGenerateRequestSchema = z.object({
+	period: ManagementSummaryPeriodSchema,
+})
+export const ManagementSummaryApproveRequestSchema = z.object({
+	id: z.uuid(),
+	draft: z.string().trim().min(1).max(12000),
+})
+export const ManagementSummaryIdSchema = z.object({ id: z.uuid() })
+export const ManagementSummaryNumberReferenceSchema = z.object({
+	start: z.number().int().nonnegative(),
+	end: z.number().int().positive(),
+	text: z.string(),
+	value: z.number(),
+	matchedFigurePaths: z.array(z.string()),
+	matchedFigures: z.array(z.object({ path: z.string(), value: z.number() })),
+})
+export const ManagementSummarySchema = z.object({
+	id: z.uuid(),
+	period: ManagementSummaryPeriodSchema,
+	draft: z.string(),
+	figures: ManagementSummaryFiguresSchema,
+	status: z.enum(["draft", "approved", "discarded"]),
+	approvedBy: z.string().nullable(),
+	approvedByName: z.string().nullable(),
+	createdAt: z.iso.datetime(),
+	numberReferences: z.array(ManagementSummaryNumberReferenceSchema),
+})
+export const ManagementSummaryExportSchema = z.object({
+	filename: z.string(),
+	contentType: z.string(),
+	contentBase64: z.string(),
+})
+export type ManagementSummaryPeriod = z.infer<typeof ManagementSummaryPeriodSchema>
+export type ManagementSummaryFigures = z.infer<typeof ManagementSummaryFiguresSchema>
+export type ManagementSummaryGenerateRequest = z.infer<
+	typeof ManagementSummaryGenerateRequestSchema
+>
+export type ManagementSummaryApproveRequest = z.infer<typeof ManagementSummaryApproveRequestSchema>
+export type ManagementSummary = z.infer<typeof ManagementSummarySchema>
+export type ManagementSummaryExport = z.infer<typeof ManagementSummaryExportSchema>
+
+/** Deterministic client/server number-to-figure check; each number needs a nearby metric label. */
+export function findSummaryNumberReferences(draft: string, figures: ManagementSummaryFigures) {
+	const values: Array<{ path: string; value: number }> = []
+	const visit = (value: unknown, path: string) => {
+		if (typeof value === "number" && Number.isFinite(value)) values.push({ path, value })
+		else if (Array.isArray(value)) value.forEach((item, index) => visit(item, `${path}[${index}]`))
+		else if (value && typeof value === "object")
+			Object.entries(value).forEach(([key, child]) => visit(child, path ? `${path}.${key}` : key))
+	}
+	visit(figures, "")
+	const labelsForPath = (path: string): string[] => {
+		const withoutPrevious = path.replace(/^previous/, "")
+		const normalizedPath = withoutPrevious
+			? withoutPrevious[0]!.toLowerCase() + withoutPrevious.slice(1)
+			: withoutPrevious
+		const simpleLabels: Record<string, string[]> = {
+			"inquiries": ["inquiries", "inquiry", "conversations", "conversation volume"],
+			"escalations": ["escalations", "escalation", "escalation count"],
+			"escalationRate": ["escalation rate", "escalations", "escalated"],
+			"medianResponseTimeMs": ["median response time", "median time", "response time"],
+			"p95ResponseTimeMs": ["p95 response time", "95th percentile response time", "response time"],
+			"deflection.version": ["definition version", "kpi version", "version"],
+			"deflection.numerator": [
+				"deflection numerator",
+				"resolved by ai",
+				"ai-resolved inquiries",
+				"ai resolved",
+				"resolved",
+			],
+			"deflection.denominator": [
+				"deflection denominator",
+				"eligible inquiries",
+				"eligible conversations",
+				"eligible",
+			],
+			"deflection.rate": ["deflection rate", "deflection", "ai-resolved rate"],
+		}
+		if (simpleLabels[normalizedPath]) return simpleLabels[normalizedPath]!
+
+		const categoryCount = /^(previous)?byCategory\[(\d+)\]\.count$/i.exec(path)
+		if (categoryCount) {
+			const collection = categoryCount[1] ? figures.previousByCategory : figures.byCategory
+			const code = collection[Number(categoryCount[2])]?.code
+			return code ? [code, `${code} inquiries`] : []
+		}
+
+		const sentimentValue = /^(previous)?sentiment\[(\d+)\]\.(count|share)$/i.exec(path)
+		if (sentimentValue) {
+			const collection = sentimentValue[1] ? figures.previousSentiment : figures.sentiment
+			const label = collection[Number(sentimentValue[2])]?.label
+			if (!label) return []
+			return sentimentValue[3] === "share"
+				? [`${label} sentiment share`, `${label} share`, `${label} sentiment`, label]
+				: [`${label} sentiment`, `${label} responses`, label]
+		}
+		return []
+	}
+	const hasNearbyLabel = (path: string, start: number, end: number) => {
+		const preceding = draft.slice(0, start)
+		const sentenceStart = Math.max(
+			preceding.lastIndexOf("."),
+			preceding.lastIndexOf("!"),
+			preceding.lastIndexOf("?"),
+			preceding.lastIndexOf(";"),
+			preceding.lastIndexOf("\n")
+		)
+		const following = draft.slice(end)
+		const sentenceEnd = [".", "!", "?", ";", "\n"]
+			.map(separator => {
+				const index = following.indexOf(separator)
+				return index < 0 ? following.length : index
+			})
+			.reduce((nearest, index) => Math.min(nearest, index), following.length)
+		const context = draft.slice(
+			Math.max(sentenceStart + 1, start - 48),
+			Math.min(draft.length, end + sentenceEnd, end + 24)
+		)
+		return labelsForPath(path).some(label => context.toLowerCase().includes(label.toLowerCase()))
+	}
+	const isRatePath = (path: string) =>
+		path.endsWith("Rate") || path.endsWith(".rate") || path.endsWith(".share")
+	const isCloseEnough = (left: number, right: number) =>
+		Math.abs(left - right) <= 1e-9 * Math.max(1, Math.abs(left), Math.abs(right))
+	return [
+		...draft.matchAll(
+			/(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:%|\s+percent(?:age)?\b|\s+per\s+cent\b)?/gi
+		),
+	].map(match => {
+		const text = match[0]!
+		const percent = /(?:%|\s+percent(?:age)?|\s+per\s+cent)$/i.test(text)
+		const numberText = text.replace(/(?:%|\s+percent(?:age)?|\s+per\s+cent)$/i, "")
+		const value = Number(numberText.replaceAll(",", ""))
+		const start = match.index!
+		const end = start + text.length
+		const matchedFigures = values.filter(item => {
+			if (!hasNearbyLabel(item.path, start, end)) return false
+			if (percent) return isRatePath(item.path) && isCloseEnough(item.value * 100, value)
+			return item.value === value
+		})
+		const matchedFigurePaths = matchedFigures.map(item => item.path)
+		return { start, end: start + text.length, text, value, matchedFigurePaths, matchedFigures }
+	})
+}
+
 /** Daily counts derived only from the append-only interaction_events table. */
 export const AnalyticsOverviewSchema = z.object({
 	date: z.string().date(),
