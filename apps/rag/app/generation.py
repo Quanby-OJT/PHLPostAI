@@ -1831,11 +1831,13 @@ async def _refuse_blocked(
     injection: str | None,
     principal: ServicePrincipal,
     repository: ConversationsRepository,
+    *,
+    reason: str | None = None,
 ) -> NoReturn:
     """Audit a screening block and answer 400, as the chat routes do."""
     from fastapi import HTTPException
 
-    assert injection is not None
+    assert injection is not None or reason is not None
     await repository.write_audit(
         actor_id=principal.sub,
         actor_type=principal.actor_type,
@@ -1843,8 +1845,13 @@ async def _refuse_blocked(
         resource_type="query",
         resource_id=principal.trace_id or str(uuid.uuid4()),
         before=None,
-        after={"injection": injection, "action": "block"},
+        after={"reason": reason, "action": "block"}
+        if reason is not None
+        else {"injection": injection, "action": "block"},
     )
+    if reason is not None:
+        raise HTTPException(status_code=400, detail=reason)
+    assert injection is not None
     raise HTTPException(status_code=400, detail=str(QueryBlockedError(injection)))
 
 
@@ -2007,6 +2014,8 @@ async def classify_inquiry(
     classification = await classify_text(
         client, model_query, categories or list(DEFAULT_CATEGORIES)
     )
+    if classification.refusal_reason is not None:
+        await _refuse_blocked(None, principal, repository, reason=classification.refusal_reason)
     return {
         "screenedQuery": result.query,
         "piiTypes": result.pii_types,

@@ -15,6 +15,7 @@ import { RagGatewayService, toORPCError } from "../corpus/rag-gateway.service"
 import { AnswerQualityService } from "./answer-quality.service"
 import { EvalGoldenService } from "./eval-golden.service"
 import { EvalRunsService } from "./eval-runs.service"
+import { SafetyEvaluationService } from "./safety-evaluation.service"
 
 /**
  * Golden evaluation set console (EV-1). Every route requires
@@ -29,7 +30,8 @@ export class EvalController {
 		private readonly evalRunsService: EvalRunsService,
 		private readonly ragGatewayService: RagGatewayService,
 		private readonly rbacService: RbacService,
-		private readonly answerQuality: AnswerQualityService
+		private readonly answerQuality: AnswerQualityService,
+		private readonly safetyEvaluation: SafetyEvaluationService
 	) {}
 
 	@RequirePermissions("eval.golden.manage")
@@ -124,6 +126,7 @@ export class EvalController {
 		@Req() request: Request & { id?: string | number }
 	) {
 		return implement(v1.eval.runs.execute).handler(async ({ input }) => {
+			if (input.profile === "evl2") return this.safetyEvaluation.execute(session.user.id)
 			if (input.profile) return this.answerQuality.execute(input.profile, session.user.id)
 			const access = await this.rbacService.getUserAccess(session.user.id)
 			const correlationId = String(request.id ?? crypto.randomUUID())
@@ -192,7 +195,9 @@ export class EvalController {
 	@Implement(v1.eval.runs.approvalOptions)
 	async approvalOptions() {
 		return implement(v1.eval.runs.approvalOptions).handler(async () => {
-			return (await this.evalRunsService.list()).filter(run => run.config.profile)
+			return (await this.evalRunsService.list()).filter(
+				run => run.config.profile === "evl1" || run.config.profile === "evl1-local"
+			)
 		})
 	}
 }

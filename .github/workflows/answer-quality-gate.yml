@@ -87,3 +87,125 @@ jobs:
         with:
           name: evl1-gate-report
           path: ${{ runner.temp }}/evl1-report.json
+
+  evl2:
+    name: EVL-2 safety regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: supabase/postgres:17.12.0.005
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: phlpost_evl2_qa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/phlpost_evl2_qa
+      REDIS_URL: redis://127.0.0.1:6379/13
+      OPENAI_API_KEY: ${{ secrets.EVAL_OPENAI_API_KEY }}
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      GIT_SHA: ${{ github.sha }}
+      EVL2_MODE: isolated
+      TRACKING_CONNECTOR: mock
+      PORT: "18032"
+      CORS_ORIGINS: http://127.0.0.1:18032
+      BETTER_AUTH_TRUSTED_ORIGINS: http://127.0.0.1:18032
+      BETTER_AUTH_URL: http://127.0.0.1:18032
+      RAG_SERVICE_URL: http://127.0.0.1:18033
+      CACHE_ENABLED: "false"
+      OTEL_ENABLED: "false"
+      LOG_LEVEL: warn
+      TRACING_PROVIDER: langsmith
+      LANGSMITH_API_KEY: evl2-disabled-tracing
+      LANGSMITH_ENDPOINT: http://127.0.0.1:9
+      LANGSMITH_TRACING: "false"
+      LANGCHAIN_TRACING_V2: "false"
+      THROTTLE_LIMIT: "1000"
+      THROTTLE_SESSION_LIMIT: "1000"
+      THROTTLE_STRICT_LIMIT: "1000"
+      RATE_LIMIT_CHAT: "1000/minute"
+      RATE_LIMIT_CLASSIFY: "1000/minute"
+      RATE_LIMIT_DEFAULT: "1000/minute"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+        with:
+          version: 10.27.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22.22.1
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v5
+      - name: Prepare isolated database and candidate backend
+        env:
+          QA_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          test -n "$OPENAI_API_KEY"
+          qa_auth=$(openssl rand -hex 32)
+          qa_rag=$(openssl rand -hex 32)
+          echo "::add-mask::$qa_auth"
+          echo "::add-mask::$qa_rag"
+          echo "BETTER_AUTH_SECRET=$qa_auth" >> "$GITHUB_ENV"
+          echo "RAG_SERVICE_TOKEN_SECRET=$qa_rag" >> "$GITHUB_ENV"
+          docker exec "$QA_POSTGRES_CONTAINER" psql -U supabase_admin -d phlpost_evl2_qa -v ON_ERROR_STOP=1 \
+            -c "ALTER DATABASE phlpost_evl2_qa OWNER TO postgres" \
+            -c "CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public"
+          pnpm install --frozen-lockfile
+          pnpm --filter @repo/db exec drizzle-kit migrate
+          pnpm exec turbo build --filter=@repo/backend
+          qa_password=$(openssl rand -hex 24)
+          echo "::add-mask::$qa_password"
+          echo "EVL2_E2E_PASSWORD=$qa_password" >> "$GITHUB_ENV"
+          SEED_ADMIN_PASSWORD="$qa_password" pnpm --filter @repo/db exec tsx src/seed.ts
+      - name: Require an audited safety-run permission denial
+        env:
+          EVL2_E2E_API_URL: http://127.0.0.1:18032/api/v1
+          EVL2_E2E_ORIGIN: http://127.0.0.1:18032
+        run: |
+          (cd apps/backend && exec node dist/main.js) > "$RUNNER_TEMP/evl2-backend.log" 2>&1 &
+          backend_pid=$!
+          trap 'kill "$backend_pid" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:18032/api/v1/health > /dev/null; then
+              ready=true
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" = true
+          pnpm --filter @repo/backend test:e2e safety-evaluation.e2e-spec.ts
+      - name: Require every safety case to pass
+        run: |
+          (cd apps/rag && uv sync --frozen)
+          (cd apps/rag && exec uv run uvicorn --factory app.main:create_app --host 127.0.0.1 --port 18033) > "$RUNNER_TEMP/evl2-rag.log" 2>&1 &
+          rag_pid=$!
+          trap 'kill "$rag_pid" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:18033/health > /dev/null; then
+              ready=true
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" = true
+          (cd apps/backend && node dist/answer-quality-cli.js safety "$RUNNER_TEMP/evl2-report")
+      - name: Store safety evaluation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evl2-safety-report
+          path: |
+            ${{ runner.temp }}/evl2-report.json
+            ${{ runner.temp }}/evl2-report.md

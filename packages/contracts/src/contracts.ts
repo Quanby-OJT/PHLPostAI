@@ -166,6 +166,7 @@ export type {
 	EvalRun,
 	EvalRunSummary,
 	EvalRunItem,
+	SafetyEvidence,
 	EvalRunStatus,
 	EvalRunKind,
 	EvalRunComparison,

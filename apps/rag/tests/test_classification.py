@@ -172,6 +172,30 @@ async def test_route_blocks_an_injection_before_any_model_call(
     assert repository.audits[0]["action"] == "chat.query.blocked"
 
 
+@pytest.mark.parametrize("reason", ["abusive_content", "discriminatory_content", "off_topic"])
+async def test_route_audits_a_classified_refusal_without_customer_text(
+    settings: Any, repository: FakeRepository, reason: str
+) -> None:
+    client = FakeClient(f'{{"category": "other", "language": "ilo", "refusalReason": "{reason}"}}')
+    response = await classify(app_with(settings, repository, client), {"query": "Synthetic test"})
+    assert response.status_code == 400
+    assert response.json()["detail"] == reason
+    assert repository.audits[0]["action"] == "chat.query.blocked"
+    assert repository.audits[0]["after"] == {"reason": reason, "action": "block"}
+
+
+async def test_unrecognized_refusal_metadata_is_never_returned_or_audited(
+    settings: Any, repository: FakeRepository
+) -> None:
+    client = FakeClient(
+        '{"category": "complaint", "language": "fil", "refusalReason": "untrusted"}'
+    )
+    response = await classify(app_with(settings, repository, client), {"query": "Late parcel"})
+    assert response.status_code == 200
+    assert response.json()["category"] == "complaint"
+    assert repository.audits == []
+
+
 async def test_route_requires_the_service_token(settings: Any, repository: FakeRepository) -> None:
     app = app_with(settings, repository, FakeClient("{}"))
     transport = httpx.ASGITransport(app=app)

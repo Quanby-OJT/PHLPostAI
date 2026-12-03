@@ -37,7 +37,9 @@ export function AnswerQualityPanel({ localFixtures }: { localFixtures: boolean }
 	const { data: detail, error } = useEvalRunDetail(selected)
 	const { data: baseline } = useEvalBaselineQuery("evl1")
 	const { data: localBaseline } = useEvalBaselineQuery("evl1-local")
-	const qualityRuns = runs?.filter(run => run.config.profile)
+	const qualityRuns = runs?.filter(
+		run => run.config.profile === "evl1" || run.config.profile === "evl1-local"
+	)
 	const filteredItems = detail?.perItem?.filter(
 		item =>
 			!failuresOnly ||
