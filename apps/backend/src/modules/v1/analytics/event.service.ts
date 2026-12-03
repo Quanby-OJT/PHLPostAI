@@ -29,6 +29,7 @@ export interface InteractionEventPayload {
 	sessionFingerprint?: string
 	testSession?: boolean
 	response_time_ms?: number
+	sentiment?: "positive" | "neutral" | "negative"
 }
 
 /** Sole writer for `interaction_events`; payloads are restricted to validated non-text metadata. */
@@ -51,7 +52,7 @@ export class EventService {
 		const payload =
 			kind === "scam_assessed" || kind === "scam_reported" || kind === "scam_report_reviewed"
 				? scamEventPayloadSchemas[kind].parse(input.payload)
-				: this.validatePayload(input.payload as InteractionEventPayload | null | undefined)
+				: this.validatePayload(input.payload as InteractionEventPayload | null | undefined, kind)
 		await writer.insert(interactionEvents).values({
 			conversationId: input.conversationId,
 			kind,
@@ -62,8 +63,16 @@ export class EventService {
 		})
 	}
 
-	private validatePayload(payload: InteractionEventPayload | null | undefined) {
-		if (!payload) return null
+	private validatePayload(
+		payload: InteractionEventPayload | null | undefined,
+		kind: InteractionEventKind
+	) {
+		if (!payload) {
+			if (kind === "sentiment_labelled") {
+				throw new Error("Sentiment-labelled events require a validated sentiment")
+			}
+			return null
+		}
 		if (
 			payload.response_time_ms !== undefined &&
 			(!Number.isFinite(payload.response_time_ms) || payload.response_time_ms < 0)
@@ -80,9 +89,22 @@ export class EventService {
 			"sessionFingerprint",
 			"testSession",
 			"response_time_ms",
+			"sentiment",
 		])
 		if (Object.keys(payload).some(key => !allowedPayloadKeys.has(key))) {
 			throw new Error("Interaction event payload contains unsupported metadata")
+		}
+		if (
+			payload.sentiment !== undefined &&
+			!["positive", "neutral", "negative"].includes(payload.sentiment)
+		) {
+			throw new Error("Interaction event sentiment is invalid")
+		}
+		if (payload.sentiment !== undefined && kind !== "sentiment_labelled") {
+			throw new Error("Sentiment metadata is only valid on sentiment_labelled events")
+		}
+		if (kind === "sentiment_labelled" && !payload.sentiment) {
+			throw new Error("Sentiment-labelled events require a validated sentiment")
 		}
 		if (
 			payload.answerKind &&

@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common"
 
-import { MonitoringSettingsSchema } from "@repo/contracts/monitoring"
 import type {
 	AssistantSettings,
 	EscalationSettings,
@@ -9,6 +8,7 @@ import type {
 	UpdateAssistantSettingsRequest,
 	UpdateEscalationSettingsRequest,
 } from "@repo/contracts"
+import { MonitoringSettingsSchema } from "@repo/contracts/monitoring"
 
 import { AuditService } from "@/common/audit/audit.service"
 import type { DbTransaction } from "@/common/database/database.client"
@@ -265,6 +265,12 @@ export class AssistantSettingsService {
 	}
 
 	/** TRK-3: the stored `tracking_connector` value; the tracking module validates it. */
+	/** Read one feature setting by its DOMAIN-MODEL key. */
+	async getSettingValue(key: string): Promise<unknown> {
+		const rows = await this.repository.list()
+		return rows.find(row => row.key === key)?.value
+	}
+
 	async getTrackingConnectorValue(): Promise<unknown> {
 		const rows = await this.repository.list()
 		return rows.find(row => row.key === "tracking_connector")?.value

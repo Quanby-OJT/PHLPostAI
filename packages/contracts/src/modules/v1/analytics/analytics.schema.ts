@@ -19,6 +19,7 @@ export const InteractionEventKindSchema = z.enum([
 	"escalation_missed",
 	"conversation_closed",
 	"feedback_given",
+	"sentiment_labelled",
 ])
 
 export const SCAM_INDICATOR_CODE_PATTERN = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/
@@ -164,6 +165,9 @@ export const DashboardTileSchema = z.enum([
 	"by-channel",
 	"escalations",
 	"response-time",
+	"sentiment",
+	"customer-concerns",
+	"category-trends",
 ])
 
 export const AnalyticsDashboardFiltersSchema = z
@@ -203,10 +207,40 @@ export const AnalyticsDashboardSchema = z.object({
 	escalationRate: z.number().min(0).max(1).nullable(),
 	medianResponseTimeMs: z.number().nonnegative().nullable(),
 	p95ResponseTimeMs: z.number().nonnegative().nullable(),
+	customerInsights: z.object({
+		sentiment: z.array(
+			z.object({
+				label: z.enum(["positive", "neutral", "negative"]),
+				count: z.number().int().nonnegative(),
+				share: z.number().min(0).max(1),
+			})
+		),
+		helpfulRatingShare: z.number().min(0).max(1).nullable(),
+		concernsAvailable: z.boolean(),
+		concernsSampled: z.boolean(),
+		topConcerns: z.array(
+			z.object({
+				topic: z.string(),
+				category: z.string(),
+				language: z.string(),
+				count: z.number().int().nonnegative(),
+				change: z.number().int(),
+			})
+		),
+		risingCategories: z.array(
+			z.object({
+				category: z.string(),
+				count: z.number().int().nonnegative(),
+				previousCount: z.number().int().nonnegative(),
+				changePercent: z.number().nonnegative(),
+				startDate: z.string().date(),
+			})
+		),
+	}),
 })
 
 export const DashboardLayoutSchema = z
-	.object({ tiles: z.array(DashboardTileSchema).max(6) })
+	.object({ tiles: z.array(DashboardTileSchema).max(9) })
 	.refine(layout => new Set(layout.tiles).size === layout.tiles.length, {
 		message: "Dashboard tiles must be unique",
 		path: ["tiles"],

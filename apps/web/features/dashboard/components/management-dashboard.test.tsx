@@ -32,6 +32,30 @@ describe("ManagementDashboard tile customization", () => {
 				escalationRate: null,
 				medianResponseTimeMs: null,
 				p95ResponseTimeMs: null,
+				customerInsights: {
+					sentiment: [],
+					helpfulRatingShare: null,
+					concernsAvailable: true,
+					concernsSampled: true,
+					topConcerns: [
+						{
+							topic: "tracking concern 1 (en)",
+							category: "tracking",
+							language: "en",
+							count: 4,
+							change: 1,
+						},
+					],
+					risingCategories: [
+						{
+							category: "rates",
+							count: 8,
+							previousCount: 4,
+							changePercent: 100,
+							startDate: "2026-11-30",
+						},
+					],
+				},
 			},
 			isLoading: false,
 			isFetching: false,
@@ -46,6 +70,9 @@ describe("ManagementDashboard tile customization", () => {
 					"by-channel",
 					"escalations",
 					"response-time",
+					"sentiment",
+					"customer-concerns",
+					"category-trends",
 				],
 			},
 			isError: false,
@@ -76,5 +103,54 @@ describe("ManagementDashboard tile customization", () => {
 				labels.indexOf("Inquiry volume over time")
 			)
 		})
+	})
+
+	it("renders the three ANL-4 insights as separate dashboard tiles", () => {
+		render(
+			<ManagementDashboard access={{ roles: [], permissions: ["analytics.dashboard.view"] }} />
+		)
+
+		expect(screen.getAllByText("Sentiment and helpful ratings")).toHaveLength(2)
+		expect(screen.getAllByText("Recurring customer concerns")).toHaveLength(2)
+		expect(screen.getAllByText("Rising inquiry categories")).toHaveLength(2)
+		expect(screen.getAllByText("tracking concern 1 (en)").length).toBeGreaterThan(0)
+		expect(screen.getAllByText("rates since 2026-11-30").length).toBeGreaterThan(0)
+		expect(
+			screen.getAllByText("Concern counts use up to 200 recent questions per period.").length
+		).toBeGreaterThan(0)
+	})
+
+	it("shows an unavailable message when concern embedding fails", () => {
+		mocks.useAnalyticsDashboardQuery.mockReturnValue({
+			data: {
+				availableFilters: { categories: [], languages: [], channels: [] },
+				daily: [],
+				byCategory: [],
+				byLanguage: [],
+				byChannel: [],
+				inquiries: 0,
+				escalations: 0,
+				escalationRate: null,
+				medianResponseTimeMs: null,
+				p95ResponseTimeMs: null,
+				customerInsights: {
+					sentiment: [],
+					helpfulRatingShare: null,
+					concernsAvailable: false,
+					concernsSampled: false,
+					topConcerns: [],
+					risingCategories: [],
+				},
+			},
+			isLoading: false,
+			isFetching: false,
+			isError: false,
+		})
+		render(
+			<ManagementDashboard access={{ roles: [], permissions: ["analytics.dashboard.view"] }} />
+		)
+		expect(
+			screen.getAllByText("Customer concerns are temporarily unavailable.").length
+		).toBeGreaterThan(0)
 	})
 })

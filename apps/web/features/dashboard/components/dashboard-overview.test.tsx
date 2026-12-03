@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { DashboardOverview } from "./dashboard-overview"
 
-
 const mocks = vi.hoisted(() => ({
 	useAnalyticsOverviewQuery: vi.fn(),
 	useAnalyticsDashboardQuery: vi.fn(),
@@ -51,6 +50,14 @@ describe("DashboardOverview analytics counters (ANL-1)", () => {
 				escalationRate: 2 / 14,
 				medianResponseTimeMs: 840,
 				p95ResponseTimeMs: 1900,
+				customerInsights: {
+					sentiment: [],
+					helpfulRatingShare: null,
+					concernsAvailable: true,
+					concernsSampled: false,
+					topConcerns: [],
+					risingCategories: [],
+				},
 			},
 			isLoading: false,
 			isFetching: false,
@@ -65,6 +72,9 @@ describe("DashboardOverview analytics counters (ANL-1)", () => {
 					"by-channel",
 					"escalations",
 					"response-time",
+					"sentiment",
+					"customer-concerns",
+					"category-trends",
 				],
 			},
 			isLoading: false,

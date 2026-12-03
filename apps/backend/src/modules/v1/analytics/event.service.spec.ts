@@ -3,9 +3,15 @@ import { EventService } from "./event.service"
 const mockInserted: Record<string, unknown>[] = []
 
 jest.mock("@repo/contracts", () => ({
-	...jest.requireActual("../../../../../../packages/contracts/src/modules/v1/analytics/analytics.schema"),
-	...jest.requireActual("../../../../../../packages/contracts/src/modules/v1/customer/customer.schema"),
-	...jest.requireActual("../../../../../../packages/contracts/src/modules/v1/scam-reports/scam-reports.schema"),
+	...jest.requireActual(
+		"../../../../../../packages/contracts/src/modules/v1/analytics/analytics.schema"
+	),
+	...jest.requireActual(
+		"../../../../../../packages/contracts/src/modules/v1/customer/customer.schema"
+	),
+	...jest.requireActual(
+		"../../../../../../packages/contracts/src/modules/v1/scam-reports/scam-reports.schema"
+	),
 }))
 jest.mock("@repo/db/schema", () => ({ interactionEvents: { name: "interaction_events" } }))
 jest.mock("@/common/database/database.client", () => ({
@@ -58,6 +64,30 @@ describe("EventService", () => {
 		})
 
 		expect(mockInserted[0]?.payload).toEqual({ response_time_ms: 1234 })
+	})
+
+	it("records only a validated coarse sentiment label on sentiment events", async () => {
+		const input = {
+			conversationId: "conversation-1",
+			kind: "sentiment_labelled" as const,
+			category: "tracking",
+			language: "en",
+			channelCode: "web-widget",
+		}
+		await service.record({ ...input, payload: { sentiment: "positive" } })
+		expect(mockInserted[0]?.payload).toEqual({ sentiment: "positive" })
+		await expect(
+			service.record({ ...input, payload: { sentiment: "angry" as never } })
+		).rejects.toThrow()
+		await expect(service.record({ ...input, payload: { sentiment: "negative" } })).resolves.toBeUndefined()
+		await expect(service.record(input)).rejects.toThrow("require a validated sentiment")
+		await expect(
+			service.record({
+				...input,
+				kind: "answer_sent",
+				payload: { sentiment: "neutral" },
+			})
+		).rejects.toThrow()
 	})
 
 	it("persists only validated scam codes, identifiers and deduplicated public domains", async () => {

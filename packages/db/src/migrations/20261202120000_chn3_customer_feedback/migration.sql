@@ -15,7 +15,7 @@ ALTER TABLE "interaction_events"
 	CHECK ("kind" IN (
 		'conversation_started', 'conversation_context', 'message_received',
 		'answer_sent', 'answer_classified', 'answer_blocked', 'injection_refused',
-		'throttled', 'tracking_lookup', 'scam_assessed', 'scam_reported',
+		'throttled', 'tracking_lookup', 'scam_assessed', 'scam_reported', 'scam_report_reviewed',
 		'escalated', 'escalation_claimed', 'escalation_transferred',
 		'escalation_missed', 'escalation_resolved', 'feedback_given',
 		'sentiment_labelled', 'conversation_closed'
