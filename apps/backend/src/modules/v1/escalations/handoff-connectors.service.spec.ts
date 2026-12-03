@@ -1,13 +1,17 @@
 import { HandoffConnectorsService } from "./handoff-connectors.service"
 
 const mockDbSelect = jest.fn()
+const mockDbTransaction = jest.fn()
 const mockAudit = { writeAudit: jest.fn().mockResolvedValue(undefined) }
 const mockIntegrationLog = { record: jest.fn().mockResolvedValue(undefined) }
 const mockSendMail = jest.fn()
 const mockCreateTransport = jest.fn()
 
 jest.mock("@/common/database/database.client", () => ({
-	db: { select: (...args: unknown[]) => mockDbSelect(...args) },
+	db: {
+		select: (...args: unknown[]) => mockDbSelect(...args),
+		transaction: (callback: (tx: unknown) => Promise<unknown>) => mockDbTransaction(callback),
+	},
 }))
 jest.mock("@repo/contracts", () => ({
 	HandoffConnectorTestResponseSchema: { parse: (value: unknown) => value },
@@ -104,6 +108,35 @@ describe("HandoffConnectorsService test delivery", () => {
 		expect(result).toEqual({ ok: false, statusCode: 503, message: "Connector returned HTTP 503" })
 		expect(JSON.stringify(mockIntegrationLog.record.mock.calls)).not.toMatch(
 			/private@example|639171234567/
+		)
+	})
+	it("marks an after-hours escalation pushed when a connector succeeds even if another delivery fails", async () => {
+		const select = jest.fn()
+		const update = jest.fn().mockReturnValue({ set: () => ({ where: async () => [] }) })
+		const tx = { select, update }
+		mockDbTransaction.mockImplementation((callback: (tx: unknown) => Promise<unknown>) =>
+			callback(tx)
+		)
+		select
+			.mockReturnValueOnce({
+				from: () => ({ where: async () => [{ status: "delivered" }, { status: "failed" }] }),
+			})
+			.mockReturnValueOnce({
+				from: () => ({ where: () => ({ for: async () => [{ status: "contact_captured" }] }) }),
+			})
+
+		await (
+			service as unknown as { markPushedExternal: (id: string) => Promise<void> }
+		).markPushedExternal("esc-1")
+
+		expect(update).toHaveBeenCalled()
+		expect(mockAudit.writeAudit).toHaveBeenCalledWith(
+			expect.objectContaining({
+				action: "escalations.pushed_external",
+				before: { status: "contact_captured" },
+				after: { status: "pushed_external" },
+			}),
+			tx
 		)
 	})
 })

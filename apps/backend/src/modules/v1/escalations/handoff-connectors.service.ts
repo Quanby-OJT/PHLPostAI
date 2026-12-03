@@ -426,7 +426,7 @@ export class HandoffConnectorsService {
 				.select({ status: handoffDeliveries.status })
 				.from(handoffDeliveries)
 				.where(eq(handoffDeliveries.escalationId, escalationId))
-			if (!rows.length || rows.some(row => row.status !== "delivered")) return
+			if (!rows.some(row => row.status === "delivered")) return
 			const [current] = await tx
 				.select({ status: escalations.status })
 				.from(escalations)
