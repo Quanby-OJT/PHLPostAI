@@ -17,6 +17,7 @@ import { CustomerController } from "./customer.controller"
 // point of the metadata tests below — a controller that reached for a
 // hand-rolled "allow anonymous" decorator instead (setting any other key) would
 // not be mocked here, and the assertions would fail.
+jest.mock("@repo/auth", () => ({ authEnv: { APP_WEB_URL: "http://localhost:3001" } }))
 jest.mock("@thallesp/nestjs-better-auth", () => {
 	const { SetMetadata } = jest.requireActual("@nestjs/common")
 	return { AllowAnonymous: () => SetMetadata("PUBLIC", true) }

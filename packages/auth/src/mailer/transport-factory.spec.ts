@@ -16,7 +16,7 @@ describe("createTransport", () => {
 				html: "<p>Hi</p>",
 				text: "Hi",
 			})
-		).resolves.toBeUndefined()
+		).resolves.toEqual({ responseCode: null })
 	})
 })
 
