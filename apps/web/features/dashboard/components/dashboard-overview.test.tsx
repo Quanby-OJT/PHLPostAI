@@ -53,6 +53,8 @@ describe("DashboardOverview analytics counters (ANL-1)", () => {
 				customerInsights: {
 					sentiment: [],
 					helpfulRatingShare: null,
+					concernsAvailable: true,
+					concernsSampled: false,
 					topConcerns: [],
 					risingCategories: [],
 				},

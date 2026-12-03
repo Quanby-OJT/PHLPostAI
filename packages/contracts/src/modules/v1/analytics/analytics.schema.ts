@@ -216,6 +216,8 @@ export const AnalyticsDashboardSchema = z.object({
 			})
 		),
 		helpfulRatingShare: z.number().min(0).max(1).nullable(),
+		concernsAvailable: z.boolean(),
+		concernsSampled: z.boolean(),
 		topConcerns: z.array(
 			z.object({
 				topic: z.string(),

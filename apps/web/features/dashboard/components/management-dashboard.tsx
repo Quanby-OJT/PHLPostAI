@@ -434,7 +434,8 @@ export function ManagementDashboard({ access }: { access: AccessProfile }) {
 								</div>
 								<h3 className="mt-4 text-sm font-medium">Helpful ratings</h3>
 								<p className="mt-2 text-2xl font-semibold tabular-nums">
-									{data?.customerInsights.helpfulRatingShare == null
+									{data?.customerInsights.helpfulRatingShare === null ||
+									data?.customerInsights.helpfulRatingShare === undefined
 										? "—"
 										: `${(data.customerInsights.helpfulRatingShare * 100).toFixed(1)}%`}
 								</p>
@@ -444,20 +445,31 @@ export function ManagementDashboard({ access }: { access: AccessProfile }) {
 						return (
 							<ChartTile key={tile} title={TILE_LABELS[tile]}>
 								<ul className="space-y-1 text-sm">
-									{(data?.customerInsights.topConcerns ?? []).map((item, index) => (
-										<li
-											key={item.category + item.language + index}
-											className="flex justify-between gap-2"
-										>
-											<span className="truncate" title={item.topic}>
-												{item.topic}
-											</span>
-											<span className="shrink-0">
-												{item.count} ({item.change >= 0 ? "+" : ""}
-												{item.change})
-											</span>
-										</li>
-									))}
+									{data?.customerInsights.concernsAvailable === false ? (
+										<li role="status">Customer concerns are temporarily unavailable.</li>
+									) : (
+										<>
+											{data?.customerInsights.concernsSampled && (
+												<li role="status">
+													Concern counts use up to 200 recent questions per period.
+												</li>
+											)}
+											{(data?.customerInsights.topConcerns ?? []).map((item, index) => (
+												<li
+													key={item.category + item.language + index}
+													className="flex justify-between gap-2"
+												>
+													<span className="truncate" title={item.topic}>
+														{item.topic}
+													</span>
+													<span className="shrink-0">
+														{item.count} ({item.change >= 0 ? "+" : ""}
+														{item.change})
+													</span>
+												</li>
+											))}
+										</>
+									)}
 								</ul>
 							</ChartTile>
 						)

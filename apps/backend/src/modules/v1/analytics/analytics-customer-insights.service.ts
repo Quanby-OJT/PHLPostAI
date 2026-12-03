@@ -1,7 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common"
 import { Cron } from "@nestjs/schedule"
 import { randomUUID } from "node:crypto"
-import { and, asc, eq, gte, inArray, lt, sql } from "drizzle-orm"
+import { and, desc, eq, gte, inArray, lt, sql } from "drizzle-orm"
 import { alias } from "drizzle-orm/pg-core"
 
 import type { AnalyticsDashboardFilters } from "@repo/contracts"
@@ -21,9 +21,12 @@ import { EventService } from "./event.service"
 const JOB_PRINCIPAL = "analytics-sentiment-job"
 const RISE_SETTING = "analytics.trend_rise_percent"
 const DEFAULT_RISE_PERCENT = 20
+const MIN_RISING_CATEGORY_COUNT = 5
 const ALLOWED_SENTIMENTS = ["positive", "neutral", "negative"] as const
 const MAX_EMBED_TEXT_LENGTH = 2000
 const EMBED_BATCH_SIZE = 200
+const MAX_CONCERN_SAMPLES_PER_PERIOD = 200
+const MAX_CONCERN_TEXTS_PER_REQUEST = MAX_CONCERN_SAMPLES_PER_PERIOD * 2
 
 type ClosedConversation = {
 	conversationId: string
@@ -43,7 +46,7 @@ export function risingCategoryRows(
 	return current
 		.flatMap(row => {
 			const previousCount = prior.get(row.category) ?? 0
-			if (row.count <= previousCount) return []
+			if (row.count < MIN_RISING_CATEGORY_COUNT || row.count <= previousCount) return []
 			const changePercent =
 				previousCount === 0 ? 100 : ((row.count - previousCount) / previousCount) * 100
 			return changePercent > thresholdPercent
@@ -129,18 +132,23 @@ export function topConcernRows(
 		)
 		if (cluster) counts.get(cluster)!.previous += 1
 	}
+	const topicIndexes = new Map<string, number>()
 	return clusters
 		.map(cluster => {
 			const count = counts.get(cluster)!
+			const topicKey = `${cluster.category}:${cluster.language}`
+			const topicIndex = (topicIndexes.get(topicKey) ?? 0) + 1
+			topicIndexes.set(topicKey, topicIndex)
 			return {
-				topic: cluster.label,
+				// Never return a representative customer question to dashboard viewers.
+				topic: `${cluster.category} concern ${topicIndex} (${cluster.language})`,
 				category: cluster.category,
 				language: cluster.language,
 				count: count.current,
 				change: count.current - count.previous,
 			}
 		})
-		.filter(row => row.count > 0 || row.change < 0)
+		.filter(row => row.count > 0)
 		.sort((a, b) => b.count - a.count || a.topic.localeCompare(b.topic))
 		.slice(0, 5)
 }
@@ -164,6 +172,28 @@ function parseEmbeddings(value: unknown, expected: number): number[][] {
 		throw new Error("The embedding service returned an unexpected response")
 	}
 	return embeddings as number[][]
+}
+
+export async function embedConcernTexts(
+	texts: readonly string[],
+	embed: (batch: string[]) => Promise<unknown>,
+	onUnavailable: (error: unknown) => void
+): Promise<{ available: boolean; vectors: Map<string, number[]> }> {
+	const vectors = new Map<string, number[]>()
+	const boundedTexts = [...new Set(texts)].slice(0, MAX_CONCERN_TEXTS_PER_REQUEST)
+	try {
+		for (let startIndex = 0; startIndex < boundedTexts.length; startIndex += EMBED_BATCH_SIZE) {
+			const batch = boundedTexts.slice(startIndex, startIndex + EMBED_BATCH_SIZE)
+			const response = await embed(batch.map(text => text.slice(0, MAX_EMBED_TEXT_LENGTH)))
+			parseEmbeddings(response, batch.length).forEach((vector, index) => {
+				vectors.set(batch[index]!, vector)
+			})
+		}
+		return { available: true, vectors }
+	} catch (error) {
+		onUnavailable(error)
+		return { available: false, vectors: new Map() }
+	}
 }
 
 @Injectable()
@@ -204,7 +234,7 @@ export class AnalyticsCustomerInsightsService {
 			FROM conversations c
 			JOIN customer_sessions cs ON cs.id = c.customer_session_id
 			JOIN messages m ON m.conversation_id = c.id
-			WHERE c.status IN ('resolved_by_ai', 'resolved_by_agent', 'abandoned')
+			WHERE c.status IN ('resolved_by_ai', 'resolved_by_agent', 'abandoned', 'contact_captured')
 			  AND NOT EXISTS (
 			    SELECT 1 FROM interaction_events e
 			    WHERE e.conversation_id = c.id AND e.kind = 'sentiment_labelled'
@@ -264,61 +294,68 @@ export class AnalyticsCustomerInsightsService {
 			)
 			.groupBy(sql`${interactionEvents.payload}->>'sentiment'`)
 		const sentiment = sentimentShares(sentimentRows)
-		const [ratingRows, questionRows] = await Promise.all([
+		const queryConcernSamples = (from: Date, to: Date) => {
+			const reply = alias(messages, "concern_reply")
+			const question = alias(messages, "concern_question")
+			return db
+				.select({
+					text: question.content,
+					category: question.inquiryCategory,
+					language: question.language,
+					askedAt: reply.createdAt,
+				})
+				.from(reply)
+				.innerJoin(
+					question,
+					and(
+						eq(question.conversationId, reply.conversationId),
+						eq(question.turnIndex, sql`${reply.turnIndex} - 1`),
+						eq(question.sender, "customer")
+					)
+				)
+				.where(
+					and(
+						eq(reply.sender, "assistant"),
+						inArray(reply.answerKind, ["uncertain", "refusal"]),
+						gte(reply.createdAt, from),
+						lt(reply.createdAt, to),
+						sql`length(trim(${question.content})) > 0`
+					)
+				)
+				.orderBy(desc(reply.createdAt))
+				.limit(MAX_CONCERN_SAMPLES_PER_PERIOD + 1)
+		}
+		const [ratingRows, currentSampleRows, previousSampleRows] = await Promise.all([
 			db
 				.select({ rating: feedback.rating, count: sql<number>`count(*)::int` })
 				.from(feedback)
 				.innerJoin(conversations, eq(feedback.conversationId, conversations.id))
 				.where(and(gte(conversations.createdAt, start), lt(conversations.createdAt, end)))
 				.groupBy(feedback.rating),
-			(() => {
-				const reply = alias(messages, "concern_reply")
-				const question = alias(messages, "concern_question")
-				return db
-					.select({
-						text: question.content,
-						category: question.inquiryCategory,
-						language: question.language,
-						askedAt: reply.createdAt,
-					})
-					.from(reply)
-					.innerJoin(
-						question,
-						and(
-							eq(question.conversationId, reply.conversationId),
-							eq(question.turnIndex, sql`${reply.turnIndex} - 1`),
-							eq(question.sender, "customer")
-						)
-					)
-					.where(
-						and(
-							eq(reply.sender, "assistant"),
-							inArray(reply.answerKind, ["uncertain", "refusal"]),
-							gte(reply.createdAt, concernBounds.previousStart),
-							lt(reply.createdAt, concernBounds.currentEnd),
-							sql`length(trim(${question.content})) > 0`
-						)
-					)
-					.orderBy(asc(reply.createdAt))
-			})(),
+			queryConcernSamples(concernBounds.currentStart, concernBounds.currentEnd),
+			queryConcernSamples(concernBounds.previousStart, concernBounds.previousEnd),
 		])
 		const helpfulShare = helpfulRatingShare(ratingRows)
-		const currentSamples = questionRows.filter(row => row.askedAt >= concernBounds.currentStart)
-		const previousSamples = questionRows.filter(row => row.askedAt < concernBounds.currentStart)
-		const uniqueTexts = [...new Set(questionRows.map(row => row.text))]
-		const vectors = new Map<string, number[]>()
-		for (let startIndex = 0; startIndex < uniqueTexts.length; startIndex += EMBED_BATCH_SIZE) {
-			const batch = uniqueTexts.slice(startIndex, startIndex + EMBED_BATCH_SIZE)
-			const response = await this.rag.embedGapQuestions({
-				texts: batch.map(text => text.slice(0, MAX_EMBED_TEXT_LENGTH)),
-				principal: "analytics-customer-insights",
-				permissions: ["analytics.dashboard.view"],
-				correlationId: randomUUID(),
-			})
-			parseEmbeddings(response, batch.length).forEach((vector, index) => {
-				vectors.set(batch[index]!, vector)
-			})
-		}
+		const concernsSampled =
+			currentSampleRows.length > MAX_CONCERN_SAMPLES_PER_PERIOD ||
+			previousSampleRows.length > MAX_CONCERN_SAMPLES_PER_PERIOD
+		const currentSamples = currentSampleRows.slice(0, MAX_CONCERN_SAMPLES_PER_PERIOD)
+		const previousSamples = previousSampleRows.slice(0, MAX_CONCERN_SAMPLES_PER_PERIOD)
+		const allSamples = [...currentSamples, ...previousSamples]
+		const { available: concernsAvailable, vectors } = await embedConcernTexts(
+			allSamples.map(row => row.text),
+			texts =>
+				this.rag.embedGapQuestions({
+					texts,
+					principal: "analytics-customer-insights",
+					permissions: ["analytics.dashboard.view"],
+					correlationId: randomUUID(),
+				}),
+			error => {
+				const cause = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
+				this.logger.error(`Customer concern embeddings unavailable: ${cause}`)
+			}
+		)
 		const embedded = currentSamples.map(row => ({
 			text: row.text,
 			category: row.category ?? "other",
@@ -331,7 +368,7 @@ export class AnalyticsCustomerInsightsService {
 			language: row.language ?? "en",
 			vector: vectors.get(row.text) ?? [],
 		}))
-		const topConcerns = topConcernRows(embedded, previousEmbedded)
+		const topConcerns = concernsAvailable ? topConcernRows(embedded, previousEmbedded) : []
 		const { startDate, currentStart, currentEnd, previousStart, previousEnd } = weekRange()
 		const [currentRows, previousRows] = await Promise.all([
 			db
@@ -375,6 +412,8 @@ export class AnalyticsCustomerInsightsService {
 		return {
 			sentiment,
 			helpfulRatingShare: helpfulShare,
+			concernsAvailable,
+			concernsSampled,
 			topConcerns,
 			risingCategories,
 		}
