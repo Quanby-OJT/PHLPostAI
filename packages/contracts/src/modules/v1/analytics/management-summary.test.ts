@@ -68,4 +68,33 @@ describe("findSummaryNumberReferences", () => {
 		])
 		expect(result[4]?.matchedFigurePaths).toEqual([])
 	})
+
+	it("matches figures from ordinary metric wording, including spelled-out percent", () => {
+		const testFigures = {
+			...figures,
+			previousEscalationRate: 0.08,
+			deflection: { ...figures.deflection, rate: 0.07 },
+			previousDeflection: { ...figures.previousDeflection, rate: 0.4 },
+		}
+		const result = findSummaryNumberReferences(
+			"Deflection was 7% this period, compared with 40% before. " +
+				"The deflection rate was 7 percent. The assistant resolved 9 inquiries; 12 were eligible. " +
+				"Escalations were 10 percent. Median response time was 2,500 ms. " +
+				"Positive sentiment was 80 percent. Tracking inquiries totaled 60, up from 50.",
+			testFigures
+		)
+
+		expect(result.map(item => item.matchedFigurePaths)).toEqual([
+			["deflection.rate"],
+			["previousDeflection.rate"],
+			["deflection.rate"],
+			["deflection.numerator"],
+			["deflection.denominator"],
+			["escalationRate"],
+			["medianResponseTimeMs"],
+			["sentiment[0].share"],
+			["byCategory[0].count"],
+			["previousByCategory[0].count"],
+		])
+	})
 })

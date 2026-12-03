@@ -168,36 +168,43 @@ export function findSummaryNumberReferences(draft: string, figures: ManagementSu
 			: withoutPrevious
 		const simpleLabels: Record<string, string[]> = {
 			"inquiries": ["inquiries", "inquiry", "conversations", "conversation volume"],
-			"escalations": ["escalations", "escalation count"],
-			"escalationRate": ["escalation rate"],
-			"medianResponseTimeMs": ["median response time", "median time"],
-			"p95ResponseTimeMs": ["p95 response time", "95th percentile response time"],
+			"escalations": ["escalations", "escalation", "escalation count"],
+			"escalationRate": ["escalation rate", "escalations", "escalated"],
+			"medianResponseTimeMs": ["median response time", "median time", "response time"],
+			"p95ResponseTimeMs": ["p95 response time", "95th percentile response time", "response time"],
 			"deflection.version": ["definition version", "kpi version", "version"],
-			"deflection.numerator": ["deflection numerator", "resolved by ai", "ai-resolved inquiries"],
+			"deflection.numerator": [
+				"deflection numerator",
+				"resolved by ai",
+				"ai-resolved inquiries",
+				"ai resolved",
+				"resolved",
+			],
 			"deflection.denominator": [
 				"deflection denominator",
 				"eligible inquiries",
 				"eligible conversations",
+				"eligible",
 			],
-			"deflection.rate": ["deflection rate"],
+			"deflection.rate": ["deflection rate", "deflection", "ai-resolved rate"],
 		}
 		if (simpleLabels[normalizedPath]) return simpleLabels[normalizedPath]!
 
-		const categoryCount = /^(previous)?ByCategory\[(\d+)\]\.count$/.exec(path)
+		const categoryCount = /^(previous)?byCategory\[(\d+)\]\.count$/i.exec(path)
 		if (categoryCount) {
 			const collection = categoryCount[1] ? figures.previousByCategory : figures.byCategory
 			const code = collection[Number(categoryCount[2])]?.code
 			return code ? [code, `${code} inquiries`] : []
 		}
 
-		const sentimentValue = /^(previous)?Sentiment\[(\d+)\]\.(count|share)$/.exec(path)
+		const sentimentValue = /^(previous)?sentiment\[(\d+)\]\.(count|share)$/i.exec(path)
 		if (sentimentValue) {
 			const collection = sentimentValue[1] ? figures.previousSentiment : figures.sentiment
 			const label = collection[Number(sentimentValue[2])]?.label
 			if (!label) return []
 			return sentimentValue[3] === "share"
-				? [`${label} sentiment share`, `${label} share`]
-				: [`${label} sentiment`, `${label} responses`]
+				? [`${label} sentiment share`, `${label} share`, `${label} sentiment`, label]
+				: [`${label} sentiment`, `${label} responses`, label]
 		}
 		return []
 	}
@@ -227,10 +234,15 @@ export function findSummaryNumberReferences(draft: string, figures: ManagementSu
 		path.endsWith("Rate") || path.endsWith(".rate") || path.endsWith(".share")
 	const isCloseEnough = (left: number, right: number) =>
 		Math.abs(left - right) <= 1e-9 * Math.max(1, Math.abs(left), Math.abs(right))
-	return [...draft.matchAll(/(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%?/g)].map(match => {
+	return [
+		...draft.matchAll(
+			/(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:%|\s+percent(?:age)?\b|\s+per\s+cent\b)?/gi
+		),
+	].map(match => {
 		const text = match[0]!
-		const percent = text.endsWith("%")
-		const value = Number(text.replaceAll(",", "").replace(/%$/, ""))
+		const percent = /(?:%|\s+percent(?:age)?|\s+per\s+cent)$/i.test(text)
+		const numberText = text.replace(/(?:%|\s+percent(?:age)?|\s+per\s+cent)$/i, "")
+		const value = Number(numberText.replaceAll(",", ""))
 		const start = match.index!
 		const end = start + text.length
 		const matchedFigures = values.filter(item => {
