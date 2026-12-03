@@ -320,8 +320,9 @@ queued ──► claimed ──► resolved
    │          │
    │          ├──► claimed    (transferred to another agent)
    │          └──► queued     (returned or assigned agent timed out)
-   ├──► pushed_external      (delivered through a Handoff Connector)
+   ├──► pushed_external      (all enabled Handoff Connector deliveries succeeded)
    └──► contact_captured     (offline; customer left a contact or declined)
+contact_captured ──► pushed_external (all enabled deliveries later succeeded)
 ```
 
 ### 5.4 Scam Report

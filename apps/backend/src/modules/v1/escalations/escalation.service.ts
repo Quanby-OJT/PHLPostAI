@@ -1,6 +1,6 @@
 import { ConflictException, Injectable, Logger, NotFoundException } from "@nestjs/common"
 import { Cron } from "@nestjs/schedule"
-import { and, asc, desc, eq, gt, isNull, lt, or, sql } from "drizzle-orm"
+import { and, asc, desc, eq, gt, isNotNull, isNull, lt, or, sql } from "drizzle-orm"
 
 import {
 	agentPresence,
@@ -656,7 +656,14 @@ export class EscalationService {
 			const waiting = await db
 				.select({ id: escalations.id, conversationId: escalations.conversationId })
 				.from(escalations)
-				.where(and(eq(escalations.status, "queued"), lt(escalations.updatedAt, cutoff)))
+				.leftJoin(handoffDeliveries, eq(handoffDeliveries.escalationId, escalations.id))
+				.where(
+					and(
+						eq(escalations.status, "queued"),
+						lt(escalations.updatedAt, cutoff),
+						isNull(handoffDeliveries.id)
+					)
+				)
 				.limit(200)
 			let missed = 0
 			for (const item of waiting) {
@@ -890,7 +897,7 @@ export class EscalationService {
 		const [externalDelivery] = await db
 			.select({ externalRef: handoffDeliveries.externalRef })
 			.from(handoffDeliveries)
-			.where(eq(handoffDeliveries.escalationId, id))
+			.where(and(eq(handoffDeliveries.escalationId, id), isNotNull(handoffDeliveries.externalRef)))
 			.orderBy(desc(handoffDeliveries.updatedAt))
 			.limit(1)
 

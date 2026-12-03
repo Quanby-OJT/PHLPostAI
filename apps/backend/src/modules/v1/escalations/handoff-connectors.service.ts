@@ -432,7 +432,7 @@ export class HandoffConnectorsService {
 				.from(escalations)
 				.where(eq(escalations.id, escalationId))
 				.for("update")
-			if (!current || current.status !== "queued") return
+			if (!current || !["queued", "contact_captured"].includes(current.status)) return
 			await tx
 				.update(escalations)
 				.set({ status: "pushed_external", updatedAt: new Date() })
@@ -444,7 +444,7 @@ export class HandoffConnectorsService {
 					action: "escalations.pushed_external",
 					resourceType: "escalation",
 					resourceId: escalationId,
-					before: { status: "queued" },
+					before: { status: current.status },
 					after: { status: "pushed_external" },
 				},
 				tx
