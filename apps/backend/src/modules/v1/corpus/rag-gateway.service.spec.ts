@@ -1,7 +1,7 @@
 import { BadGatewayException, GatewayTimeoutException, HttpException } from "@nestjs/common"
 import { createHmac } from "node:crypto"
 
-import { RagGatewayService } from "./rag-gateway.service"
+import { RagGatewayService, toORPCError } from "./rag-gateway.service"
 
 jest.mock("@orpc/server", () => ({
 	ORPCError: class ORPCError extends Error {
@@ -116,6 +116,31 @@ describe("RagGatewayService", () => {
 			expect(timeout).toHaveBeenCalledWith(50_000)
 			timeout.mockRestore()
 		})
+
+		it("maps an empty model draft to a gateway failure", async () => {
+			fetchMock.mockResolvedValue({
+				ok: true,
+				status: 200,
+				json: jest.fn().mockResolvedValue({ draft: " " }),
+			} as unknown as Response)
+			await expect(
+				service.draftManagementSummary({
+					period: { startDate: "2026-11-01", endDate: "2026-11-30" },
+					figures: { inquiries: 10 } as never,
+					userId: "user-1",
+					requestId: "req-1",
+				})
+			).rejects.toBeInstanceOf(BadGatewayException)
+		})
+	})
+
+	it("maps upstream HTTP 502 errors to the matching oRPC error code", () => {
+		try {
+			toORPCError(new BadGatewayException("RAG is unavailable"))
+			fail("expected the gateway exception to be mapped")
+		} catch (error) {
+			expect(error).toMatchObject({ code: "BAD_GATEWAY" })
+		}
 	})
 
 	describe("ingestDocument", () => {

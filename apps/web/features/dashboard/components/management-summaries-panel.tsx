@@ -4,6 +4,7 @@ import { useMemo, useState } from "react"
 
 import { findSummaryNumberReferences, type ManagementSummary } from "@repo/contracts"
 
+import { ApiError } from "@/core/lib/api-error"
 import {
 	useApproveManagementSummaryMutation,
 	useDiscardManagementSummaryMutation,
@@ -72,11 +73,7 @@ export function ManagementSummariesPanel({
 					</mark>
 					{reference.matchedFigures.length > 0 && (
 						<small className="text-muted-foreground ml-1">
-							(
-							{reference.matchedFigures
-								.map(item => `${item.path} = ${item.value}`)
-								.join("; ")}
-							)
+							({reference.matchedFigures.map(item => `${item.path} = ${item.value}`).join("; ")})
 						</small>
 					)}
 				</span>
@@ -99,8 +96,7 @@ export function ManagementSummariesPanel({
 					Management summary
 				</h3>
 				<p className="text-muted-foreground text-sm">
-					Drafts use period aggregates only. Review every highlighted figure before
-					approval.
+					Drafts use period aggregates only. Review every highlighted figure before approval.
 				</p>
 			</div>
 			{canGenerate && (
@@ -119,6 +115,13 @@ export function ManagementSummariesPanel({
 				>
 					{generate.isPending ? "Generating…" : "Generate draft"}
 				</button>
+			)}
+			{generate.isError && (
+				<p role="alert" className="text-destructive text-sm">
+					{generate.error instanceof ApiError && generate.error.status === 404
+						? generate.error.message
+						: "Could not generate the management summary. Please try again."}
+				</p>
 			)}
 			{(query.data?.length ?? 0) > 0 && (
 				<label className="grid max-w-xl gap-1 text-sm">
@@ -154,26 +157,22 @@ export function ManagementSummariesPanel({
 								onChange={event => setEdited(event.target.value)}
 							/>
 							<p
-								className="bg-muted whitespace-pre-wrap rounded p-3 text-sm"
+								className="bg-muted rounded p-3 text-sm whitespace-pre-wrap"
 								aria-label="Number checked preview"
 							>
 								{renderCheckedDraft()}
 							</p>
 						</>
 					) : (
-						<p className="bg-muted whitespace-pre-wrap rounded p-3 text-sm">
+						<p className="bg-muted rounded p-3 text-sm whitespace-pre-wrap">
 							{renderCheckedDraft()}
 						</p>
 					)}
 					<div aria-live="polite" className="text-xs">
 						{references.filter(item => !item.matchedFigurePaths.length).length ? (
-							<span className="text-red-700">
-								Some numbers do not match the supplied figures.
-							</span>
+							<span className="text-red-700">Some numbers do not match the supplied figures.</span>
 						) : (
-							<span className="text-emerald-700">
-								All numbers match supplied figures.
-							</span>
+							<span className="text-emerald-700">All numbers match supplied figures.</span>
 						)}
 					</div>
 					{selected.status === "approved" && (

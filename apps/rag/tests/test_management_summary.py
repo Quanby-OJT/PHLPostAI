@@ -51,6 +51,7 @@ async def test_management_summary_model_receives_aggregate_figures_only():
     assert result == {"draft": "Inquiries were 10, compared with 8 previously."}
     assert "transcript" not in client.messages[1]["content"].lower()
     assert '"inquiries": 10' in client.messages[1]["content"]
+    assert "metric label and unit beside every number" in client.messages[0]["content"]
 
 
 def test_management_summary_rejects_transcript_fields():

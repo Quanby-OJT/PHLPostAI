@@ -151,28 +151,94 @@ export type ManagementSummaryApproveRequest = z.infer<typeof ManagementSummaryAp
 export type ManagementSummary = z.infer<typeof ManagementSummarySchema>
 export type ManagementSummaryExport = z.infer<typeof ManagementSummaryExportSchema>
 
-/** Deterministic client/server number-to-figure check; only numeric aggregate leaves are eligible. */
+/** Deterministic client/server number-to-figure check; each number needs a nearby metric label. */
 export function findSummaryNumberReferences(draft: string, figures: ManagementSummaryFigures) {
 	const values: Array<{ path: string; value: number }> = []
 	const visit = (value: unknown, path: string) => {
 		if (typeof value === "number" && Number.isFinite(value)) values.push({ path, value })
-		else if (Array.isArray(value))
-			value.forEach((item, index) => visit(item, `${path}[${index}]`))
+		else if (Array.isArray(value)) value.forEach((item, index) => visit(item, `${path}[${index}]`))
 		else if (value && typeof value === "object")
-			Object.entries(value).forEach(([key, child]) =>
-				visit(child, path ? `${path}.${key}` : key)
-			)
+			Object.entries(value).forEach(([key, child]) => visit(child, path ? `${path}.${key}` : key))
 	}
 	visit(figures, "")
+	const labelsForPath = (path: string): string[] => {
+		const withoutPrevious = path.replace(/^previous/, "")
+		const normalizedPath = withoutPrevious
+			? withoutPrevious[0]!.toLowerCase() + withoutPrevious.slice(1)
+			: withoutPrevious
+		const simpleLabels: Record<string, string[]> = {
+			"inquiries": ["inquiries", "inquiry", "conversations", "conversation volume"],
+			"escalations": ["escalations", "escalation count"],
+			"escalationRate": ["escalation rate"],
+			"medianResponseTimeMs": ["median response time", "median time"],
+			"p95ResponseTimeMs": ["p95 response time", "95th percentile response time"],
+			"deflection.version": ["definition version", "kpi version", "version"],
+			"deflection.numerator": ["deflection numerator", "resolved by ai", "ai-resolved inquiries"],
+			"deflection.denominator": [
+				"deflection denominator",
+				"eligible inquiries",
+				"eligible conversations",
+			],
+			"deflection.rate": ["deflection rate"],
+		}
+		if (simpleLabels[normalizedPath]) return simpleLabels[normalizedPath]!
+
+		const categoryCount = /^(previous)?ByCategory\[(\d+)\]\.count$/.exec(path)
+		if (categoryCount) {
+			const collection = categoryCount[1] ? figures.previousByCategory : figures.byCategory
+			const code = collection[Number(categoryCount[2])]?.code
+			return code ? [code, `${code} inquiries`] : []
+		}
+
+		const sentimentValue = /^(previous)?Sentiment\[(\d+)\]\.(count|share)$/.exec(path)
+		if (sentimentValue) {
+			const collection = sentimentValue[1] ? figures.previousSentiment : figures.sentiment
+			const label = collection[Number(sentimentValue[2])]?.label
+			if (!label) return []
+			return sentimentValue[3] === "share"
+				? [`${label} sentiment share`, `${label} share`]
+				: [`${label} sentiment`, `${label} responses`]
+		}
+		return []
+	}
+	const hasNearbyLabel = (path: string, start: number, end: number) => {
+		const preceding = draft.slice(0, start)
+		const sentenceStart = Math.max(
+			preceding.lastIndexOf("."),
+			preceding.lastIndexOf("!"),
+			preceding.lastIndexOf("?"),
+			preceding.lastIndexOf(";"),
+			preceding.lastIndexOf("\n")
+		)
+		const following = draft.slice(end)
+		const sentenceEnd = [".", "!", "?", ";", "\n"]
+			.map(separator => {
+				const index = following.indexOf(separator)
+				return index < 0 ? following.length : index
+			})
+			.reduce((nearest, index) => Math.min(nearest, index), following.length)
+		const context = draft.slice(
+			Math.max(sentenceStart + 1, start - 48),
+			Math.min(draft.length, end + sentenceEnd, end + 24)
+		)
+		return labelsForPath(path).some(label => context.toLowerCase().includes(label.toLowerCase()))
+	}
+	const isRatePath = (path: string) =>
+		path.endsWith("Rate") || path.endsWith(".rate") || path.endsWith(".share")
+	const isCloseEnough = (left: number, right: number) =>
+		Math.abs(left - right) <= 1e-9 * Math.max(1, Math.abs(left), Math.abs(right))
 	return [...draft.matchAll(/(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%?/g)].map(match => {
 		const text = match[0]!
 		const percent = text.endsWith("%")
 		const value = Number(text.replaceAll(",", "").replace(/%$/, ""))
-		const matchedFigures = values.filter(
-			item => item.value === value || (percent && item.value * 100 === value)
-		)
-		const matchedFigurePaths = matchedFigures.map(item => item.path)
 		const start = match.index!
+		const end = start + text.length
+		const matchedFigures = values.filter(item => {
+			if (!hasNearbyLabel(item.path, start, end)) return false
+			if (percent) return isRatePath(item.path) && isCloseEnough(item.value * 100, value)
+			return item.value === value
+		})
+		const matchedFigurePaths = matchedFigures.map(item => item.path)
 		return { start, end: start + text.length, text, value, matchedFigurePaths, matchedFigures }
 	})
 }

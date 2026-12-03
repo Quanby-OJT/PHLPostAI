@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { ApiError } from "@/core/lib/api-error"
+
 import { ManagementSummariesPanel } from "./management-summaries-panel"
 
 const mocks = vi.hoisted(() => ({
@@ -59,6 +61,7 @@ describe("ManagementSummariesPanel", () => {
 		mocks.useGenerateManagementSummaryMutation.mockReturnValue({
 			mutate: mocks.generateMutate,
 			isPending: false,
+			isError: false,
 		})
 		mocks.useApproveManagementSummaryMutation.mockReturnValue({
 			mutate: mocks.approveMutate,
@@ -99,6 +102,27 @@ describe("ManagementSummariesPanel", () => {
 		expect(mocks.approveMutate).toHaveBeenCalledWith(
 			{ id: summary.id, draft: "Reviewed figure 120." },
 			expect.any(Object)
+		)
+	})
+
+	it("explains that an approved deflection KPI is needed before generating", () => {
+		mocks.useGenerateManagementSummaryMutation.mockReturnValue({
+			mutate: mocks.generateMutate,
+			isPending: false,
+			isError: true,
+			error: new ApiError(
+				404,
+				"An approved deflection KPI definition is required. Ask an analytics KPI manager to approve one, then retry."
+			),
+		})
+		render(
+			<ManagementSummariesPanel
+				access={{ roles: [], permissions: ["analytics.summaries.generate"] }}
+				period={summary.period}
+			/>
+		)
+		expect(screen.getByRole("alert")).toHaveTextContent(
+			"Ask an analytics KPI manager to approve one"
 		)
 	})
 })

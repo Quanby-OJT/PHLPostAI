@@ -44,7 +44,8 @@ export class DeflectionKpiService {
 		const definition = await this.findDefinition(input.version)
 		if (!definition) {
 			throw new ORPCError("NOT_FOUND", {
-				message: "No approved deflection KPI definition exists yet",
+				message:
+					"An approved deflection KPI definition is required. Ask an analytics KPI manager to approve one, then retry.",
 			})
 		}
 		const result = await db.execute(sql`
@@ -89,7 +90,8 @@ export class DeflectionKpiService {
 		const definition = await this.findDefinition(input.version)
 		if (!definition) {
 			throw new ORPCError("NOT_FOUND", {
-				message: "No approved deflection KPI definition exists yet",
+				message:
+					"An approved deflection KPI definition is required. Ask an analytics KPI manager to approve one, then retry.",
 			})
 		}
 		const result = await db.execute(sql`

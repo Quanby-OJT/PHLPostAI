@@ -24,7 +24,7 @@ const figures = {
 describe("findSummaryNumberReferences", () => {
 	it("matches whole values and percentages to supplied aggregate paths deterministically", () => {
 		const result = findSummaryNumberReferences(
-			"Inquiries rose from 100 to 120. Deflection was 75%.",
+			"Inquiries rose from 100 to 120. Deflection rate was 75%.",
 			figures
 		)
 		expect(result.map(item => item.matchedFigurePaths)).toEqual([
@@ -46,5 +46,26 @@ describe("findSummaryNumberReferences", () => {
 		)
 		expect(result[0]?.matchedFigurePaths).toContain("medianResponseTimeMs")
 		expect(result[1]?.matchedFigurePaths).toEqual([])
+	})
+
+	it("matches percentages only to nearby labeled rate figures with floating-point tolerance", () => {
+		const testFigures = {
+			...figures,
+			escalations: 5,
+			deflection: { ...figures.deflection, version: 1, rate: 0.07 },
+			previousDeflection: { ...figures.previousDeflection, version: 1, rate: 0.4 },
+		}
+		const result = findSummaryNumberReferences(
+			"Deflection rate: 7%. Escalations: 5. Escalations: 5%. Definition version: 1. Bare 1.",
+			testFigures
+		)
+		expect(result[0]?.matchedFigurePaths).toEqual(["deflection.rate"])
+		expect(result[1]?.matchedFigurePaths).toContain("escalations")
+		expect(result[2]?.matchedFigurePaths).toEqual([])
+		expect(result[3]?.matchedFigurePaths).toEqual([
+			"deflection.version",
+			"previousDeflection.version",
+		])
+		expect(result[4]?.matchedFigurePaths).toEqual([])
 	})
 })

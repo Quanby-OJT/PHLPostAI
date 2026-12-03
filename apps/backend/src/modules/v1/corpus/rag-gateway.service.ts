@@ -19,6 +19,7 @@ import { env } from "@/config/env.config"
 export function toORPCError(error: unknown): never {
 	if (error instanceof HttpException) {
 		const status = error.getStatus()
+		if (status === 502) throw new ORPCError("BAD_GATEWAY", { message: error.message })
 		if (status === 503) throw new ORPCError("SERVICE_UNAVAILABLE", { message: error.message })
 		const code =
 			status === 401
@@ -758,7 +759,7 @@ export class RagGatewayService {
 		})
 		const body = (await this.forward("/internal/analytics/sentiment", {
 			headers: {
-				"authorization": "Bearer " + token,
+				"authorization": `Bearer ${token}`,
 				"content-type": "application/json",
 				"x-request-id": input.correlationId,
 			},

@@ -6,6 +6,7 @@ import { Session, type UserSession } from "@thallesp/nestjs-better-auth"
 import type { Request } from "express"
 
 import { v1 } from "@/config/api-versions.config"
+import { toORPCError } from "@/modules/v1/corpus/rag-gateway.service"
 import {
 	RequireAnyPermission,
 	RequirePermissions,
@@ -15,8 +16,8 @@ import { AnalyticsCustomerInsightsService } from "./analytics-customer-insights.
 import { AnalyticsDashboardService } from "./analytics-dashboard.service"
 import { AnalyticsOverviewService } from "./analytics-overview.service"
 import { DeflectionKpiService } from "./deflection-kpi.service"
-import { ScamTrendsService } from "./scam-trends.service"
 import { ManagementSummariesService } from "./management-summaries.service"
+import { ScamTrendsService } from "./scam-trends.service"
 
 type RequestWithSession = Request & { session?: { user?: { id?: string } } }
 
@@ -112,11 +113,13 @@ export class AnalyticsController {
 	@Implement(v1.analytics.generateSummary)
 	async generateSummary(@Req() request: RequestWithSession) {
 		return implement(v1.analytics.generateSummary).handler(async ({ input }) =>
-			this.managementSummariesService.generate(
-				input.period,
-				this.requireUserId(request),
-				request.get("x-request-id") ?? randomUUID()
-			)
+			this.managementSummariesService
+				.generate(
+					input.period,
+					this.requireUserId(request),
+					request.get("x-request-id") ?? randomUUID()
+				)
+				.catch(toORPCError)
 		)
 	}
 
@@ -140,11 +143,7 @@ export class AnalyticsController {
 	@Implement(v1.analytics.approveSummary)
 	async approveSummary(@Req() request: RequestWithSession) {
 		return implement(v1.analytics.approveSummary).handler(async ({ input }) =>
-			this.managementSummariesService.approve(
-				input.id,
-				input.draft,
-				this.requireUserId(request)
-			)
+			this.managementSummariesService.approve(input.id, input.draft, this.requireUserId(request))
 		)
 	}
 
