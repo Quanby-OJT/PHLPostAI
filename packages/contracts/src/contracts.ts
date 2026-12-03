@@ -10,6 +10,9 @@ export { scamReportsContract } from "./modules/v1/scam-reports/scam-reports.cont
 export * from "./modules/v1/scam-reports/scam-reports.schema.js"
 export * from "./modules/v1/scam-patterns/scam-patterns.schema.js"
 
+// Retention and anonymization (ADM-5) schemas
+export * from "./modules/v1/retention/retention.schema.js"
+
 // RBAC catalog (shared constants, enums, types)
 export * from "./modules/v1/rbac/rbac.catalog.js"
 

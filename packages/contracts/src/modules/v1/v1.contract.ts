@@ -1,9 +1,9 @@
 import { oc } from "@orpc/contract"
 
 import { analyticsContract } from "./analytics/analytics.contract.js"
-import { auditContract } from "./audit/audit.contract.js"
 import { apiKeysContract } from "./apikeys/apikeys.contract.js"
 import { assistantContract } from "./assistant/assistant.contract.js"
+import { auditContract } from "./audit/audit.contract.js"
 import { channelsContract } from "./channels/channels.contract.js"
 import { chatContract } from "./chat/chat.contract.js"
 import { conversationsContract } from "./conversations/conversations.contract.js"
@@ -17,6 +17,7 @@ import { opsContract } from "./ops/ops.contract.js"
 import { ratesContract } from "./rates/rates.contract.js"
 import { rbacContract } from "./rbac/rbac.contract.js"
 import { reportsContract } from "./reports/reports.contract.js"
+import { retentionContract } from "./retention/retention.contract.js"
 import { scamPatternsContract } from "./scam-patterns/scam-patterns.contract.js"
 import { scamReportsContract } from "./scam-reports/scam-reports.contract.js"
 import { scamContract } from "./scam/scam.contract.js"
@@ -38,6 +39,7 @@ export const v1Contract = oc.prefix("/v1").router(
 		eval: evalContract,
 		ops: opsContract,
 		reports: reportsContract,
+		retention: retentionContract,
 		analytics: analyticsContract,
 		knowledge: knowledgeContract,
 		customer: customerContract,
