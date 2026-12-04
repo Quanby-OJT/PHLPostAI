@@ -38,7 +38,7 @@ export const RetentionSettingsSchema = z.object({
 	}),
 	escalation_contacts: z.object({
 		days: PeriodDaysSchema,
-		action: z.literal("anonymize"),
+		action: z.enum(["anonymize", "delete"]),
 	}),
 })
 

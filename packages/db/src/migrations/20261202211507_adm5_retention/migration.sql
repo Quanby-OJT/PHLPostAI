@@ -1,12 +1,11 @@
--- ADM-5: retention and anonymization (Flow G). Adds the legal-hold flag and the
--- anonymization markers, and the least-privilege role the daily retention job runs under.
+-- ADM-5: retention and anonymization (Flow G). Adds the legal-hold flag, the anonymization
+-- markers and the least-privilege role the daily retention job runs under.
 -- The role is NOLOGIN: DevOps grants it to the login used by RETENTION_DATABASE_URL.
--- The job blanks conversation text, anonymizes or deletes scam submissions, and clears
--- escalation contacts. Clearing a submission's image_ref or deleting it fires SCM-5's
--- scam_submission_image_cleanup trigger, which runs as this role. The screenshot table has
--- row-level security with no other policies, so the policies below let the trigger see and
--- delete the screenshot row by id. The role gets SELECT on the id column only: it cannot
--- read the image bytes.
+-- Messages and tracking lookups are insert-only and are never written here.
+-- Anonymizing a Conversation unlinks it from its Customer Session and deletes the session when
+-- nothing else links to it. Clearing a submission's image_ref, or deleting it, fires SCM-5's
+-- scam_submission_image_cleanup trigger, which runs as this role; the policies below let it see
+-- and delete the screenshot row by id. The role cannot read the image bytes.
 ALTER TABLE "conversations" ADD COLUMN "legal_hold" boolean DEFAULT false NOT NULL;--> statement-breakpoint
 ALTER TABLE "conversations" ADD COLUMN "anonymized_at" timestamp with time zone;--> statement-breakpoint
 ALTER TABLE "scam_submissions" ADD COLUMN "anonymized_at" timestamp with time zone;--> statement-breakpoint
@@ -22,11 +21,9 @@ END
 $$;--> statement-breakpoint
 GRANT USAGE ON SCHEMA public TO "phlpost_retention";--> statement-breakpoint
 GRANT SELECT, UPDATE ON "conversations" TO "phlpost_retention";--> statement-breakpoint
-GRANT SELECT, UPDATE ON "messages" TO "phlpost_retention";--> statement-breakpoint
-GRANT SELECT, UPDATE ON "tracking_lookups" TO "phlpost_retention";--> statement-breakpoint
 GRANT SELECT, UPDATE, DELETE ON "scam_submissions" TO "phlpost_retention";--> statement-breakpoint
-GRANT SELECT, UPDATE ON "escalations" TO "phlpost_retention";--> statement-breakpoint
-GRANT SELECT ON "assistant_settings" TO "phlpost_retention";--> statement-breakpoint
+GRANT SELECT, UPDATE, DELETE ON "escalations" TO "phlpost_retention";--> statement-breakpoint
+GRANT SELECT, DELETE ON "customer_sessions" TO "phlpost_retention";--> statement-breakpoint
 GRANT INSERT ON "audit_log" TO "phlpost_retention";--> statement-breakpoint
 GRANT USAGE, SELECT ON SEQUENCE "audit_log_id_seq" TO "phlpost_retention";--> statement-breakpoint
 GRANT DELETE ON "scam_submission_images" TO "phlpost_retention";--> statement-breakpoint

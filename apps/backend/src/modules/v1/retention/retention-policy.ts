@@ -1,7 +1,19 @@
 import { RetentionSettingsSchema, type RetentionSettings } from "@repo/contracts"
 
-/** `assistant_settings` key holding the per-class periods (DOMAIN-MODEL, ADM-5). */
-export const RETENTION_SETTINGS_KEY = "retention_periods"
+/**
+ * Assistant Setting keys for retention (DOMAIN-MODEL, "Assistant Setting keys").
+ * One period key per data class; the action keys exist for the two classes that can be deleted.
+ * Conversations are anonymized only, so they have no action key.
+ */
+export const RETENTION_KEYS = {
+	conversationsDays: "retention.conversations_days",
+	scamSubmissionsDays: "retention.scam_submissions_days",
+	scamSubmissionsAction: "retention.scam_submissions_action",
+	escalationContactsDays: "retention.escalation_contacts_days",
+	escalationContactsAction: "retention.escalation_contacts_action",
+} as const
+
+export const RETENTION_KEY_LIST: readonly string[] = Object.values(RETENTION_KEYS)
 
 /**
  * Conversation states that count as closed (DOMAIN-MODEL 5.1). Open chats are never
@@ -33,12 +45,38 @@ export const RETENTION_HELD_LIST_LIMIT = 500
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
- * Reads the stored value. Anything that does not match the schema is treated as an
- * unset period, so a corrupt row can only make the job do less, never more.
+ * Builds the settings from the stored keys. Anything that does not match the schema is
+ * treated as unset, so a corrupt key can only make the job do less, never more.
  */
-export function parseRetentionSettings(value: unknown): RetentionSettings {
-	const parsed = RetentionSettingsSchema.safeParse(value)
+export function settingsFromKeyValues(values: Record<string, unknown>): RetentionSettings {
+	const parsed = RetentionSettingsSchema.safeParse({
+		conversations: {
+			days: values[RETENTION_KEYS.conversationsDays] ?? null,
+			action: "anonymize",
+		},
+		scam_submissions: {
+			days: values[RETENTION_KEYS.scamSubmissionsDays] ?? null,
+			action: values[RETENTION_KEYS.scamSubmissionsAction] ?? "anonymize",
+		},
+		escalation_contacts: {
+			days: values[RETENTION_KEYS.escalationContactsDays] ?? null,
+			action: values[RETENTION_KEYS.escalationContactsAction] ?? "anonymize",
+		},
+	})
 	return parsed.success ? parsed.data : DEFAULT_RETENTION_SETTINGS
+}
+
+/** The key/value pairs to store for a settings object. */
+export function keyValuesFromSettings(
+	settings: RetentionSettings
+): Array<{ key: string; value: unknown }> {
+	return [
+		{ key: RETENTION_KEYS.conversationsDays, value: settings.conversations.days },
+		{ key: RETENTION_KEYS.scamSubmissionsDays, value: settings.scam_submissions.days },
+		{ key: RETENTION_KEYS.scamSubmissionsAction, value: settings.scam_submissions.action },
+		{ key: RETENTION_KEYS.escalationContactsDays, value: settings.escalation_contacts.days },
+		{ key: RETENTION_KEYS.escalationContactsAction, value: settings.escalation_contacts.action },
+	]
 }
 
 /** Items created before this instant are past their period. */

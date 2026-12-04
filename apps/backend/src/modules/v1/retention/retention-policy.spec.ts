@@ -1,11 +1,11 @@
 import {
 	DEFAULT_RETENTION_SETTINGS,
-	parseRetentionSettings,
+	keyValuesFromSettings,
+	RETENTION_KEYS,
 	retentionCutoff,
+	settingsFromKeyValues,
 } from "./retention-policy"
 
-// The package root also loads the ESM-only oRPC contracts, which Jest cannot require.
-// The retention schema file is pure Zod, so load it directly.
 jest.mock("@repo/contracts", () =>
 	jest.requireActual(
 		"../../../../../../packages/contracts/src/modules/v1/retention/retention.schema.ts"
@@ -19,36 +19,61 @@ describe("retention policy", () => {
 			scam_submissions: { days: null, action: "anonymize" },
 			escalation_contacts: { days: null, action: "anonymize" },
 		})
-		expect(parseRetentionSettings(undefined)).toEqual(DEFAULT_RETENTION_SETTINGS)
+		expect(settingsFromKeyValues({})).toEqual(DEFAULT_RETENTION_SETTINGS)
 	})
 
-	it("falls back to unset periods for a stored value that does not match the schema", () => {
+	it("reads one Linear key per data class", () => {
+		expect(RETENTION_KEYS).toEqual({
+			conversationsDays: "retention.conversations_days",
+			scamSubmissionsDays: "retention.scam_submissions_days",
+			scamSubmissionsAction: "retention.scam_submissions_action",
+			escalationContactsDays: "retention.escalation_contacts_days",
+			escalationContactsAction: "retention.escalation_contacts_action",
+		})
+	})
+
+	it("treats an invalid stored value as unset, so corrupt data can only remove less", () => {
 		expect(
-			parseRetentionSettings({
-				conversations: { days: 0, action: "anonymize" },
-				scam_submissions: { days: 30, action: "anonymize" },
-				escalation_contacts: { days: 30, action: "anonymize" },
+			settingsFromKeyValues({
+				[RETENTION_KEYS.conversationsDays]: 0,
+				[RETENTION_KEYS.scamSubmissionsDays]: 30,
+				[RETENTION_KEYS.scamSubmissionsAction]: "shred",
 			})
 		).toEqual(DEFAULT_RETENTION_SETTINGS)
 	})
 
-	it("refuses to delete Conversations: their Interaction Events must survive for analytics", () => {
-		expect(
-			parseRetentionSettings({
-				conversations: { days: 30, action: "delete" },
-				scam_submissions: { days: null, action: "anonymize" },
-				escalation_contacts: { days: null, action: "anonymize" },
-			})
-		).toEqual(DEFAULT_RETENTION_SETTINGS)
-	})
-
-	it("accepts a valid configuration as stored", () => {
-		const stored = {
+	it("accepts delete for scam submissions and escalation contacts only through their own keys", () => {
+		const settings = settingsFromKeyValues({
+			[RETENTION_KEYS.conversationsDays]: 90,
+			[RETENTION_KEYS.scamSubmissionsDays]: 365,
+			[RETENTION_KEYS.scamSubmissionsAction]: "delete",
+			[RETENTION_KEYS.escalationContactsDays]: 30,
+			[RETENTION_KEYS.escalationContactsAction]: "delete",
+		})
+		expect(settings).toEqual({
 			conversations: { days: 90, action: "anonymize" },
 			scam_submissions: { days: 365, action: "delete" },
-			escalation_contacts: { days: 30, action: "anonymize" },
+			escalation_contacts: { days: 30, action: "delete" },
+		})
+	})
+
+	it("round-trips settings to keys and back", () => {
+		const settings = {
+			conversations: { days: 60, action: "anonymize" as const },
+			scam_submissions: { days: null, action: "anonymize" as const },
+			escalation_contacts: { days: 14, action: "delete" as const },
 		}
-		expect(parseRetentionSettings(stored)).toEqual(stored)
+		const entries = keyValuesFromSettings(settings)
+		expect(entries.map(entry => entry.key)).toEqual([
+			"retention.conversations_days",
+			"retention.scam_submissions_days",
+			"retention.scam_submissions_action",
+			"retention.escalation_contacts_days",
+			"retention.escalation_contacts_action",
+		])
+		expect(settingsFromKeyValues(Object.fromEntries(entries.map(e => [e.key, e.value])))).toEqual(
+			settings
+		)
 	})
 
 	it("computes the cutoff as the period before now", () => {

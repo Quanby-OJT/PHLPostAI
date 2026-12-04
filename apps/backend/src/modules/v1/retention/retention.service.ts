@@ -11,19 +11,20 @@ import {
 
 import { AuditService } from "@/common/audit/audit.service"
 import { retentionDb } from "@/common/database/retention-database.client"
+import { AssistantSettingsService } from "@/modules/v1/assistant/assistant-settings.service"
 
 import {
-	parseRetentionSettings,
+	keyValuesFromSettings,
 	RETENTION_BATCH_SIZE,
 	RETENTION_HELD_LIST_LIMIT,
+	RETENTION_KEY_LIST,
 	RETENTION_MAX_BATCHES_PER_RUN,
-	RETENTION_SETTINGS_KEY,
 	retentionCutoff,
+	settingsFromKeyValues,
 } from "./retention-policy"
 import { RetentionRepository, type ClassStats } from "./retention.repository"
 
 /** Audit actions (DOMAIN-MODEL, ADM-5). */
-export const RETENTION_SETTINGS_UPDATED_ACTION = "retention.settings.update"
 export const RETENTION_RUN_COMPLETED_ACTION = "retention.run.completed"
 export const LEGAL_HOLD_UPDATED_ACTION = "conversations.legal_hold.updated"
 
@@ -62,9 +63,9 @@ function latest(current: Date | null, candidate: Date): Date {
 
 /**
  * Retention settings, the dry-run preview, the daily run and the legal hold (ADM-5,
- * Flow G). The run is per class and per batch, and each class's Audit Entry is
- * written after its batches. A class that fails is audited as `failed`, and the
- * other classes still run.
+ * Flow G). Settings are read and written through AssistantSettingsService, so every
+ * change is audited there. The run works per class and per batch, and each class gets one
+ * audit entry after its batches. A failing class is audited as `failed`; the others still run.
  */
 @Injectable()
 export class RetentionService {
@@ -72,44 +73,31 @@ export class RetentionService {
 
 	constructor(
 		private readonly repository: RetentionRepository,
-		private readonly auditService: AuditService
+		private readonly auditService: AuditService,
+		private readonly settings: AssistantSettingsService
 	) {}
 
-	/** The stored periods, or the defaults (every class unset) when none are saved. */
+	/** The stored periods and actions; an unset key means the class is not removed. */
 	async getSettings(): Promise<RetentionSettings> {
-		return parseRetentionSettings(await this.repository.readSettingsValue())
+		return settingsFromKeyValues(await this.settings.getRetentionValues(RETENTION_KEY_LIST))
 	}
 
-	/** Replaces all three periods and writes the old and new values to the audit log, in one transaction. */
+	/** Replaces the retention keys. The settings service writes them and audits old and new values. */
 	async updateSettings(
 		input: RetentionSettings,
 		actor: { userId: string }
 	): Promise<RetentionSettings> {
-		return this.repository.transaction(async tx => {
-			const before = parseRetentionSettings(await this.repository.readSettingsValue(tx))
-			await this.repository.writeSettings(input, actor.userId, tx)
-			await this.auditService.writeAudit(
-				{
-					actorId: actor.userId,
-					actorType: "user",
-					action: RETENTION_SETTINGS_UPDATED_ACTION,
-					resourceType: "assistant_settings",
-					resourceId: RETENTION_SETTINGS_KEY,
-					before,
-					after: input,
-				},
-				tx
-			)
-			return input
-		})
+		const before = await this.getSettings()
+		await this.settings.updateRetentionSettings(keyValuesFromSettings(input), before, input, actor)
+		return input
 	}
 
 	/**
-	 * What the next run would remove. Reads only: no write and no audit entry. Counts
-	 * use the same predicates as the run, so the figures match what it would do.
+	 * What the next run would change. Reads only: no write and no audit entry. Counts use
+	 * the same predicates as the run.
 	 */
 	async preview(now: Date = new Date()): Promise<RetentionPreview> {
-		const settings = await this.loadSettingsForJob()
+		const settings = await this.getSettings()
 		const classes: RetentionPreview["classes"] = []
 		let heldConversationIds: string[] = []
 		let heldConversationIdsTruncated = false
@@ -153,21 +141,16 @@ export class RetentionService {
 			})
 		}
 
-		return {
-			generatedAt: now,
-			classes,
-			heldConversationIds,
-			heldConversationIdsTruncated,
-		}
+		return { generatedAt: now, classes, heldConversationIds, heldConversationIdsTruncated }
 	}
 
 	/**
-	 * One daily run: every class, in order. Each class gets an Audit Entry with its
-	 * outcome, date range and counts. An unset class is audited as `skipped` and
-	 * touched not at all.
+	 * One daily run: every class, in order. Each class gets an audit entry with its
+	 * outcome, date range, removed count, images removed and held count. An unset class is
+	 * audited as `skipped` and not touched.
 	 */
 	async runOnce(now: Date = new Date()): Promise<RetentionRunResult> {
-		const settings = await this.loadSettingsForJob()
+		const settings = await this.getSettings()
 		const classes: RetentionClassResult[] = []
 
 		for (const cls of RETENTION_CLASSES) {
@@ -203,8 +186,8 @@ export class RetentionService {
 	}
 
 	/**
-	 * Sets or clears the legal hold on one Conversation and audits it, in one
-	 * transaction. A held Conversation is skipped by every run.
+	 * Sets or clears the legal hold on one Conversation and audits it, in one transaction.
+	 * A held Conversation is skipped by every run.
 	 */
 	async setLegalHold(
 		conversationId: string,
@@ -229,10 +212,6 @@ export class RetentionService {
 			)
 			return { id: conversationId, legalHold: held }
 		})
-	}
-
-	private async loadSettingsForJob(): Promise<RetentionSettings> {
-		return parseRetentionSettings(await this.repository.readSettingsForJob())
 	}
 
 	/**

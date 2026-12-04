@@ -1,20 +1,21 @@
 import { Injectable } from "@nestjs/common"
 import { and, asc, eq, inArray, isNotNull, isNull, lt, sql, type SQL } from "drizzle-orm"
 
-import type { RetentionAction, RetentionClass, RetentionSettings } from "@repo/contracts"
-import {
-	assistantSettings,
-	conversations,
-	escalations,
-	messages,
-	scamSubmissions,
-	trackingLookups,
-} from "@repo/db/schema"
+import type { RetentionAction, RetentionClass } from "@repo/contracts"
+import { conversations, escalations, scamSubmissions } from "@repo/db/schema"
 
 import { db, type DbTransaction } from "@/common/database/database.client"
 import { retentionDb } from "@/common/database/retention-database.client"
 
-import { CLOSED_CONVERSATION_STATUSES, RETENTION_SETTINGS_KEY } from "./retention-policy"
+import {
+	anonymizeScamSubmissionRows,
+	clearEscalationContactRows,
+	deleteEscalationRows,
+	deleteScamSubmissionRows,
+	deleteSessionsWithoutConversations,
+	unlinkConversationRows,
+} from "./anonymization"
+import { CLOSED_CONVERSATION_STATUSES } from "./retention-policy"
 
 export interface ClassStats {
 	count: number
@@ -60,8 +61,8 @@ function ownerConversationMatches(held: boolean, conversationIdColumn: SQL): SQL
 }
 
 /**
- * Eligibility predicates. The counts (preview), the batch selection, and the guarded
- * updates all use these, so what the preview shows is what the run removes.
+ * Eligibility predicates. The counts (preview), the batch selection and the guarded
+ * writes all use these, so the preview shows exactly what the run will change.
  */
 function conversationEligible(cutoff: Date, held: boolean): SQL | undefined {
 	return and(
@@ -85,47 +86,32 @@ function scamSubmissionEligible(
 	)
 }
 
-function escalationContactEligible(cutoff: Date, held: boolean): SQL | undefined {
+/**
+ * Escalation contacts. Anonymize clears the stored contact and keeps the escalation;
+ * delete removes the escalation row, and its transfers cascade with it.
+ */
+function escalationEligible(cutoff: Date, held: boolean, action: RetentionAction): SQL | undefined {
 	return and(
 		lt(escalations.createdAt, cutoff),
-		isNotNull(escalations.contact),
+		action === "anonymize" ? isNotNull(escalations.contact) : undefined,
 		ownerConversationMatches(held, sql`${escalations.conversationId}`)
 	)
 }
 
 /**
- * Data access for the retention job (ADM-5). Reads and the anonymizing writes go
- * through `retentionDb`, the least-privilege handle. Settings writes and the
- * legal-hold flag go through the application handle, inside the same transaction
- * as their Audit Entry.
+ * Data access for the retention job (ADM-5). Reads and the guarded writes go through
+ * `retentionDb`, the least-privilege handle. Legal-hold writes go through the application
+ * handle, in the same transaction as their Audit Entry.
+ *
+ * Messages and tracking lookups are never written here: messages are insert-only and
+ * personal data is masked before storage. Anonymizing a Conversation unlinks it from its
+ * Customer Session instead.
  */
 @Injectable()
 export class RetentionRepository {
-	/** Runs `fn` in one transaction on the application handle (settings and legal hold). */
+	/** Runs `fn` in one transaction on the application handle (legal hold). */
 	transaction<T>(fn: (tx: DbTransaction) => Promise<T>): Promise<T> {
 		return db.transaction(fn)
-	}
-
-	async readSettingsValue(handle: DbTransaction | typeof db = db): Promise<unknown> {
-		const [row] = await handle
-			.select({ value: assistantSettings.value })
-			.from(assistantSettings)
-			.where(eq(assistantSettings.key, RETENTION_SETTINGS_KEY))
-		return row?.value
-	}
-
-	async writeSettings(
-		settings: RetentionSettings,
-		updatedBy: string,
-		tx: DbTransaction
-	): Promise<void> {
-		await tx
-			.insert(assistantSettings)
-			.values({ key: RETENTION_SETTINGS_KEY, value: settings, updatedBy })
-			.onConflictDoUpdate({
-				target: assistantSettings.key,
-				set: { value: settings, updatedBy },
-			})
 	}
 
 	async findLegalHold(
@@ -144,11 +130,6 @@ export class RetentionRepository {
 			.update(conversations)
 			.set({ legalHold: held })
 			.where(eq(conversations.id, conversationId))
-	}
-
-	/** Preview and job read the settings through the retention handle. */
-	readSettingsForJob(): Promise<unknown> {
-		return this.readSettingsValue(retentionDb)
 	}
 
 	/** Count and date range of items past their period, with or without a hold. */
@@ -188,11 +169,11 @@ export class RetentionRepository {
 				to: sql<Date | null>`max(${escalations.createdAt})`,
 			})
 			.from(escalations)
-			.where(escalationContactEligible(cutoff, held))
+			.where(escalationEligible(cutoff, held, action))
 		return toStats(row)
 	}
 
-	/** Oldest first, so a partial run always removes the items closest to their limit. */
+	/** Oldest first, so a partial run removes the items closest to their limit. */
 	async listEligible(
 		cls: RetentionClass,
 		action: RetentionAction,
@@ -218,7 +199,7 @@ export class RetentionRepository {
 		return retentionDb
 			.select({ id: escalations.id, createdAt: escalations.createdAt })
 			.from(escalations)
-			.where(escalationContactEligible(cutoff, false))
+			.where(escalationEligible(cutoff, false, action))
 			.orderBy(asc(escalations.createdAt))
 			.limit(limit)
 	}
@@ -235,9 +216,8 @@ export class RetentionRepository {
 	}
 
 	/**
-	 * Applies one batch in one transaction and returns the creation dates of the rows
-	 * actually changed. Each UPDATE or DELETE repeats the eligibility predicate, so a
-	 * conversation placed on hold after selection is skipped, not anonymized.
+	 * Applies one batch in one transaction. Every write repeats the eligibility predicate,
+	 * so a Conversation placed on hold after selection is skipped, not changed.
 	 */
 	async applyBatch(
 		cls: RetentionClass,
@@ -248,41 +228,15 @@ export class RetentionRepository {
 	): Promise<ApplyResult> {
 		if (ids.length === 0) return { createdAt: [], images: 0 }
 
+		// Every change goes through the shared routines in ./anonymization, which ADM-7 also uses.
 		if (cls === "conversations") {
 			return retentionDb.transaction(async tx => {
-				const changed = await tx
-					.update(conversations)
-					.set({ anonymizedAt: now })
-					.where(and(inArray(conversations.id, ids), conversationEligible(cutoff, false)))
-					.returning({ id: conversations.id, createdAt: conversations.createdAt })
-				const changedIds = changed.map(row => row.id)
-				if (changedIds.length > 0) {
-					// Free text and provenance go. The metadata the KPI view reads stays
-					// (message role, turn index, category, eligibility, answer kind, session link).
-					await tx
-						.update(messages)
-						.set({
-							content: "",
-							citations: null,
-							groundednessResult: null,
-							retrievedChunks: null,
-							usedChunks: null,
-							traceId: null,
-						})
-						.where(inArray(messages.conversationId, changedIds))
-					await tx
-						.update(trackingLookups)
-						.set({ trackingNumberHash: "" })
-						.where(
-							inArray(
-								trackingLookups.messageId,
-								tx
-									.select({ id: messages.id })
-									.from(messages)
-									.where(inArray(messages.conversationId, changedIds))
-							)
-						)
-				}
+				const { changed, sessionIds } = await unlinkConversationRows(
+					tx,
+					and(inArray(conversations.id, ids), conversationEligible(cutoff, false)),
+					now
+				)
+				await deleteSessionsWithoutConversations(tx, sessionIds)
 				return { createdAt: changed.map(row => row.createdAt), images: 0 }
 			})
 		}
@@ -292,47 +246,23 @@ export class RetentionRepository {
 				inArray(scamSubmissions.id, ids),
 				scamSubmissionEligible(cutoff, false, action)
 			)
-			// Counted in the same transaction, before the change, so the audit reports the
-			// screenshots this batch removed. The trigger does the removal itself.
 			return retentionDb.transaction(async tx => {
-				const withImage = await tx
-					.select({ id: scamSubmissions.id })
-					.from(scamSubmissions)
-					.where(and(eligible, isNotNull(scamSubmissions.imageRef)))
-				if (action === "delete") {
-					const removed = await tx
-						.delete(scamSubmissions)
-						.where(eligible)
-						.returning({ createdAt: scamSubmissions.createdAt })
-					return { createdAt: removed.map(row => row.createdAt), images: withImage.length }
-				}
-				// Same change as SCM-5's ScamAssessmentService.anonymizeSubmission. Clearing
-				// image_ref makes scam_submission_image_cleanup delete the stored JPEG in this
-				// transaction. anonymized_at is the retention marker that stops re-selection.
-				const changed = await tx
-					.update(scamSubmissions)
-					.set({
-						contentMasked: "[SUBMISSION ANONYMIZED]",
-						extractedUrls: [],
-						patternEvidence: null,
-						imageRef: null,
-						anonymizedAt: now,
-						updatedAt: now,
-					})
-					.where(eligible)
-					.returning({ createdAt: scamSubmissions.createdAt })
-				return { createdAt: changed.map(row => row.createdAt), images: withImage.length }
+				const result =
+					action === "delete"
+						? await deleteScamSubmissionRows(tx, eligible)
+						: await anonymizeScamSubmissionRows(tx, eligible, now)
+				return { createdAt: result.changed.map(row => row.createdAt), images: result.images }
 			})
 		}
 
-		// Escalation contacts: the stored contact is the personal data. The escalation,
-		// its status and its outcome note are kept.
-		const changed = await retentionDb
-			.update(escalations)
-			.set({ contact: null, updatedAt: now })
-			.where(and(inArray(escalations.id, ids), escalationContactEligible(cutoff, false)))
-			.returning({ createdAt: escalations.createdAt })
-		return { createdAt: changed.map(row => row.createdAt), images: 0 }
+		const eligible = and(inArray(escalations.id, ids), escalationEligible(cutoff, false, action))
+		return retentionDb.transaction(async tx => {
+			const result =
+				action === "delete"
+					? await deleteEscalationRows(tx, eligible)
+					: await clearEscalationContactRows(tx, eligible, now)
+			return { createdAt: result.createdAt, images: 0 }
+		})
 	}
 }
 
