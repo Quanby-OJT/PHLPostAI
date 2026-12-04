@@ -2,7 +2,8 @@ import { z } from "zod"
 
 /**
  * Retention and anonymization (ADM-5, Flow G). Names follow DOMAIN-MODEL.md:
- * the periods live in `assistant_settings` under key `retention_periods`, and
+ * each period is an Assistant Setting key `retention.<data_class>_days` (and the
+ * `_action` keys for scam submissions and escalation contacts), and
  * the legal-hold flag is `conversations.legal_hold`.
  *
  * A period of `null` means the class is not configured: a run leaves it alone.
