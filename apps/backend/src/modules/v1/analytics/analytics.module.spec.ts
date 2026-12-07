@@ -25,6 +25,7 @@ jest.mock("./analytics-dashboard.service", () => ({
 	AnalyticsDashboardService: class AnalyticsDashboardService {},
 }))
 jest.mock("./analytics-overview.service", () => ({ AnalyticsOverviewService: class {} }))
+jest.mock("./management-summaries.service", () => ({ ManagementSummariesService: class {} }))
 jest.mock("./analytics.controller", () => ({ AnalyticsController: class AnalyticsController {} }))
 jest.mock("./deflection-kpi.service", () => ({
 	DeflectionKpiService: class DeflectionKpiService {},

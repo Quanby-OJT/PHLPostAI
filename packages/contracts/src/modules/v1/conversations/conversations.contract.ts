@@ -1,6 +1,7 @@
 import { oc } from "@orpc/contract"
 import { z } from "zod"
 
+import { LegalHoldRequestSchema, LegalHoldResponseSchema } from "../retention/retention.schema.js"
 import {
 	TranscriptDetailSchema,
 	TranscriptPageSchema,
@@ -36,5 +37,19 @@ export const conversationsContract = {
 			})
 			.input(z.object({ id: z.string().uuid() }))
 			.output(TranscriptDetailSchema),
+	},
+	/** Legal hold (ADM-5). Requires settings.retention.manage; the change is audited. */
+	legalHold: {
+		update: oc
+			.route({
+				method: "PUT",
+				path: "/conversations/{id}/legal-hold",
+				summary: "Set or clear the legal hold on a Conversation",
+				description:
+					"A held Conversation is skipped by every retention run and listed in the preview. Requires settings.retention.manage.",
+				tags: ["Conversations"],
+			})
+			.input(LegalHoldRequestSchema)
+			.output(LegalHoldResponseSchema),
 	},
 }

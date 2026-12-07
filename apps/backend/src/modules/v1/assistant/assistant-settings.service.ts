@@ -276,6 +276,31 @@ export class AssistantSettingsService {
 		return rows.find(row => row.key === "tracking_connector")?.value
 	}
 
+	/** ADM-5: the retention keys, read as one map so callers never touch assistant_settings rows. */
+	async getRetentionValues(keys: readonly string[]): Promise<Record<string, unknown>> {
+		const rows = await this.repository.list()
+		return Object.fromEntries(keys.map(key => [key, rows.find(row => row.key === key)?.value]))
+	}
+
+	/** ADM-5: writes the retention keys and audits the old and new values. */
+	async updateRetentionSettings(
+		entries: ReadonlyArray<{ key: string; value: unknown }>,
+		before: unknown,
+		after: unknown,
+		actor: { userId: string }
+	): Promise<void> {
+		await this.repository.setMany(entries, actor.userId)
+		await this.auditService.writeAudit({
+			actorId: actor.userId,
+			actorType: "user",
+			action: "retention.settings.update",
+			resourceType: "assistant_settings",
+			resourceId: "retention",
+			before,
+			after,
+		})
+	}
+
 	async updateTrackingConnectorSettings(
 		before: TrackingConnectorSettings,
 		after: TrackingConnectorSettings,

@@ -102,6 +102,10 @@ export const env = createEnv({
 
 		// Database
 		DATABASE_URL: z.string(),
+		// ADM-5: connection for the daily retention job, which runs under the
+		// least-privilege `phlpost_retention` role (see its migration). Unset, the job
+		// runs on DATABASE_URL and logs a warning at start-up.
+		RETENTION_DATABASE_URL: z.string().optional(),
 
 		// Redis. Shared state for the throttler and the RBAC permission
 		// cache. Optional so a single-instance local run still boots, but see
