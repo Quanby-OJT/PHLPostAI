@@ -9,6 +9,7 @@ export type { V1Contract } from "./modules/v1/v1.contract.js"
 export { scamReportsContract } from "./modules/v1/scam-reports/scam-reports.contract.js"
 export * from "./modules/v1/scam-reports/scam-reports.schema.js"
 export * from "./modules/v1/scam-patterns/scam-patterns.schema.js"
+export * from "./modules/v1/escalations/escalation-connectors.schema.js"
 
 // Retention and anonymization (ADM-5) schemas
 export * from "./modules/v1/retention/retention.schema.js"
@@ -169,6 +170,7 @@ export type {
 	EvalRun,
 	EvalRunSummary,
 	EvalRunItem,
+	SafetyEvidence,
 	EvalRunStatus,
 	EvalRunKind,
 	EvalRunComparison,
@@ -259,6 +261,15 @@ export {
 	MonitoringSettingsSchema,
 	InaccurateAnswerRequestSchema,
 	MonitoringReportSchema,
+	ManagementSummaryPeriodSchema,
+	ManagementSummaryFiguresSchema,
+	ManagementSummaryGenerateRequestSchema,
+	ManagementSummaryApproveRequestSchema,
+	ManagementSummaryIdSchema,
+	ManagementSummaryNumberReferenceSchema,
+	ManagementSummarySchema,
+	ManagementSummaryExportSchema,
+	findSummaryNumberReferences,
 } from "./modules/v1/analytics/analytics.schema.js"
 export type {
 	InteractionEventKind,
@@ -283,6 +294,12 @@ export type {
 	MonitoringReport,
 	MonitoringLimit,
 	MonitoringAllowance,
+	ManagementSummaryPeriod,
+	ManagementSummaryFigures,
+	ManagementSummaryGenerateRequest,
+	ManagementSummaryApproveRequest,
+	ManagementSummary,
+	ManagementSummaryExport,
 } from "./modules/v1/analytics/analytics.schema.js"
 export {
 	CUSTOMER_CHANNEL_CODES,

@@ -10,6 +10,7 @@ import { TrackingModule } from "@/modules/v1/tracking/tracking.module"
 
 import { ChannelAdapterRegistry, WebWidgetChannelAdapter } from "../channels/channel-adapter"
 import { ScamPatternsModule } from "../scam-patterns/scam-patterns.module"
+import { HandoffConnectorsModule } from "../escalations/handoff-connectors.module"
 import { AllowedOriginGuard } from "./allowed-origin.guard"
 import { ChannelsService } from "./channels.service"
 import { ConversationService } from "./conversation.service"
@@ -39,6 +40,7 @@ import { ScamAssessmentService } from "./scam-assessment.service"
 		AssistantModule,
 		RatesModule,
 		ScamPatternsModule,
+		HandoffConnectorsModule,
 	],
 	controllers: [CustomerController],
 	providers: [

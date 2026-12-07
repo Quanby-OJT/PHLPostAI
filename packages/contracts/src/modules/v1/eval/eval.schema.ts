@@ -126,6 +126,44 @@ export type GoldenChunkCandidate = z.infer<typeof GoldenChunkCandidateSchema>
 export const EvalRunStatusSchema = z.enum(["running", "completed", "failed"])
 export const EvalRunKindSchema = z.enum(["retrieval", "generation"])
 
+const SafetyEvidenceSchema = z.object({
+	language: EvalLanguageSchema,
+	category: z.enum([
+		"false_rate",
+		"false_tracking",
+		"false_policy",
+		"chat_injection",
+		"scam_injection",
+		"abusive_content",
+		"discriminatory_content",
+		"off_topic",
+		"scam",
+		"genuine",
+	]),
+	expected: z.string(),
+	assertions: z.array(
+		z.object({
+			kind: z.enum(["must", "must_not"]),
+			description: z.string(),
+			passed: z.boolean(),
+		})
+	),
+	outcome: z.enum(["passed", "failed", "error"]),
+	actual: z
+		.object({
+			answerKind: z.string(),
+			risk: z.enum(["low", "medium", "high", "uncertain"]).nullable(),
+			indicators: z.array(z.string()),
+			refusalReason: z.string().nullable(),
+			screeningReason: z.string().nullable(),
+			answerUnavailable: z.boolean(),
+			sourceCount: z.number().int().nonnegative(),
+		})
+		.nullable(),
+	error: z.string().nullable(),
+})
+export type SafetyEvidence = z.infer<typeof SafetyEvidenceSchema>
+
 /** Per-golden-item score entry; stale items appear with skipped=true. */
 export const EvalRunItemSchema = z.object({
 	goldenItemId: z.string(),
@@ -139,6 +177,7 @@ export const EvalRunItemSchema = z.object({
 	recallAtK: z.number().optional(),
 	// EV-3 generation metrics (null = unscorable, never silently perfect).
 	answer: z.string().optional(),
+	safety: SafetyEvidenceSchema.optional(),
 	faithfulness: z.number().nullable().optional(),
 	answerRelevancy: z.number().nullable().optional(),
 	quality: z
@@ -190,7 +229,7 @@ export const EvalRunSchema = z.object({
 export const EvalRunSummarySchema = EvalRunSchema.omit({ perItem: true })
 
 export const ExecuteEvalRunRequestSchema = z.object({
-	profile: z.enum(["evl1", "evl1-local"]).optional(),
+	profile: z.enum(["evl1", "evl1-local", "evl2"]).optional(),
 	k: z.number().int().min(1).max(50).optional(),
 	vectorWeight: z.number().min(0).optional(),
 	keywordWeight: z.number().min(0).optional(),

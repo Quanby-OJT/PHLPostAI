@@ -230,6 +230,7 @@ describe("navItems", () => {
 			"Reports",
 			"Assistant Settings",
 			"Escalation Rules",
+			"Helpdesk Connectors",
 			"Inquiry Categories",
 			"Risk Indicators",
 			"Official Contacts",

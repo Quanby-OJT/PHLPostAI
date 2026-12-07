@@ -10,6 +10,7 @@ import { AnalyticsOverviewService } from "./analytics-overview.service"
 import { AnalyticsController } from "./analytics.controller"
 import { DeflectionKpiService } from "./deflection-kpi.service"
 import { EventService } from "./event.service"
+import { ManagementSummariesService } from "./management-summaries.service"
 import { ScamTrendsService } from "./scam-trends.service"
 
 @Module({
@@ -23,6 +24,8 @@ import { ScamTrendsService } from "./scam-trends.service"
 		AnalyticsCustomerInsightsService,
 		RagGatewayService,
 		ScamTrendsService,
+		ManagementSummariesService,
+		RagGatewayService,
 	],
 	exports: [EventService],
 })

@@ -182,7 +182,10 @@ export const userRoles = createTable(
 			.notNull()
 			.references(() => roles.id, { onDelete: "cascade" }),
 	}),
-	t => [primaryKey({ columns: [t.userId, t.roleId] }), index("user_roles_user_id_idx").on(t.userId)]
+	t => [
+		primaryKey({ columns: [t.userId, t.roleId] }),
+		index("user_roles_user_id_idx").on(t.userId),
+	]
 )
 
 export const rolePermissions = createTable(
@@ -391,7 +394,11 @@ export const jobDocuments = createTable(
 			.uuid("document_id")
 			.notNull()
 			.references(() => documents.id, { onDelete: "cascade" }),
-		status: t.text("status").notNull().default("pending").$type<"pending" | "indexed" | "failed">(),
+		status: t
+			.text("status")
+			.notNull()
+			.default("pending")
+			.$type<"pending" | "indexed" | "failed">(),
 		chunkCount: t.integer("chunk_count"),
 		error: t.text("error"),
 		updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -644,7 +651,64 @@ export const escalationTransfers = createTable(
 		note: t.text("note").notNull(),
 		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 	}),
-	t => [index("escalation_transfers_escalation_id_created_at_idx").on(t.escalationId, t.createdAt)]
+	t => [
+		index("escalation_transfers_escalation_id_created_at_idx").on(t.escalationId, t.createdAt),
+	]
+)
+
+/** ESC-4 destinations for signed webhooks and configured email handoffs. */
+export const handoffConnectors = createTable(
+	"handoff_connectors",
+	t => ({
+		code: t.text("code").primaryKey(),
+		kind: t.text("kind").notNull().$type<"webhook" | "email">(),
+		config: t.jsonb("config").notNull().$type<Record<string, string>>(),
+		isEnabled: t.boolean("is_enabled").notNull().default(false),
+		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+		updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+	}),
+	t => [
+		check("handoff_connectors_kind_check", sql`${t.kind} in ('webhook', 'email')`),
+		check("handoff_connectors_config_object_check", sql`jsonb_typeof(${t.config}) = 'object'`),
+	]
+)
+
+/** ESC-4 durable retry queue; payloads are assembled at delivery time, never stored here. */
+export const handoffDeliveries = createTable(
+	"handoff_deliveries",
+	t => ({
+		id: t.uuid("id").primaryKey().defaultRandom(),
+		escalationId: t
+			.uuid("escalation_id")
+			.notNull()
+			.references(() => escalations.id, { onDelete: "cascade" }),
+		connectorCode: t
+			.text("connector_code")
+			.notNull()
+			.references(() => handoffConnectors.code, { onDelete: "restrict" }),
+		status: t
+			.text("status")
+			.notNull()
+			.default("queued")
+			.$type<"queued" | "delivering" | "delivered" | "failed">(),
+		attempts: t.integer("attempts").notNull().default(0),
+		externalRef: t.text("external_ref"),
+		nextAttemptAt: t.timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
+		lockedUntil: t.timestamp("locked_until", { withTimezone: true }),
+		lastError: t.text("last_error"),
+		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+		updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+	}),
+	t => [
+		unique("handoff_deliveries_escalation_connector_uq").on(t.escalationId, t.connectorCode),
+		index("handoff_deliveries_due_idx").on(t.status, t.nextAttemptAt),
+		index("handoff_deliveries_escalation_idx").on(t.escalationId, t.createdAt),
+		check(
+			"handoff_deliveries_status_check",
+			sql`${t.status} in ('queued', 'delivering', 'delivered', 'failed')`
+		),
+		check("handoff_deliveries_attempts_check", sql`${t.attempts} >= 0`),
+	]
 )
 
 /**
@@ -707,6 +771,27 @@ export const dashboardLayouts = createTable(
 		tiles: t.jsonb("tiles").$type<string[]>().notNull(),
 	}),
 	t => [uniqueIndex("dashboard_layouts_user_id_uq").on(t.userId)]
+)
+
+/** ANL-6: generated management summary with its exact source aggregates. */
+export const managementSummaries = createTable(
+	"management_summaries",
+	t => ({
+		id: t.uuid("id").primaryKey().defaultRandom(),
+		period: t.jsonb("period").$type<{ startDate: string; endDate: string }>().notNull(),
+		draft: t.text("draft").notNull(),
+		figures: t.jsonb("figures").$type<Record<string, unknown>>().notNull(),
+		status: t.text("status").notNull().default("draft"),
+		approvedBy: t.text("approved_by").references(() => users.id),
+		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+	}),
+	t => [
+		check(
+			"management_summaries_status_check",
+			sql`${t.status} in ('draft', 'approved', 'discarded')`
+		),
+		index("management_summaries_created_at_idx").on(t.createdAt),
+	]
 )
 
 /**
@@ -1287,7 +1372,10 @@ export const scamSubmissions = createTable(
 		index("scam_submissions_conversation_idx").on(t.conversationId),
 		check("scam_submissions_kind_check", sql`${t.kind} in ('text', 'link', 'email', 'image')`),
 		check("scam_submissions_urls_check", sql`jsonb_typeof(${t.extractedUrls}) = 'array'`),
-		check("scam_submissions_image_kind_check", sql`${t.imageRef} is null or ${t.kind} = 'image'`),
+		check(
+			"scam_submissions_image_kind_check",
+			sql`${t.imageRef} is null or ${t.kind} = 'image'`
+		),
 	]
 )
 
@@ -1399,7 +1487,10 @@ export const knowledgeGaps = createTable(
 	t => [
 		index("knowledge_gaps_status_question_count_idx").on(t.status, t.questionCount),
 		index("knowledge_gaps_category_language_idx").on(t.category, t.language),
-		check("knowledge_gaps_status_check", sql`${t.status} in ('open', 'in_progress', 'resolved')`),
+		check(
+			"knowledge_gaps_status_check",
+			sql`${t.status} in ('open', 'in_progress', 'resolved')`
+		),
 		check("knowledge_gaps_question_count_check", sql`${t.questionCount} >= 0`),
 		check(
 			"knowledge_gaps_examples_masked_array_check",
@@ -1459,8 +1550,11 @@ export const schema = Object.assign(
 		escalations,
 		agentPresence,
 		escalationTransfers,
+		handoffConnectors,
+		handoffDeliveries,
 		interactionEvents,
 		dashboardLayouts,
+		managementSummaries,
 		goldenItems,
 		evalRuns,
 		evalBaselines,

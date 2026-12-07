@@ -1,16 +1,22 @@
 import { Controller, Header, Req, UnauthorizedException } from "@nestjs/common"
+import { randomUUID } from "node:crypto"
 import { Implement } from "@orpc/nest"
 import { implement } from "@orpc/server"
 import { Session, type UserSession } from "@thallesp/nestjs-better-auth"
 import type { Request } from "express"
 
 import { v1 } from "@/config/api-versions.config"
-import { RequirePermissions } from "@/shared/decorators/require-permissions.decorator"
+import { toORPCError } from "@/modules/v1/corpus/rag-gateway.service"
+import {
+	RequireAnyPermission,
+	RequirePermissions,
+} from "@/shared/decorators/require-permissions.decorator"
 
 import { AnalyticsCustomerInsightsService } from "./analytics-customer-insights.service"
 import { AnalyticsDashboardService } from "./analytics-dashboard.service"
 import { AnalyticsOverviewService } from "./analytics-overview.service"
 import { DeflectionKpiService } from "./deflection-kpi.service"
+import { ManagementSummariesService } from "./management-summaries.service"
 import { ScamTrendsService } from "./scam-trends.service"
 
 type RequestWithSession = Request & { session?: { user?: { id?: string } } }
@@ -22,7 +28,8 @@ export class AnalyticsController {
 		private readonly deflectionKpiService: DeflectionKpiService,
 		private readonly analyticsDashboardService: AnalyticsDashboardService,
 		private readonly scamTrendsService: ScamTrendsService,
-		private readonly customerInsightsService: AnalyticsCustomerInsightsService
+		private readonly customerInsightsService: AnalyticsCustomerInsightsService,
+		private readonly managementSummariesService: ManagementSummariesService
 	) {}
 
 	@RequirePermissions("analytics.dashboard.view")
@@ -99,6 +106,60 @@ export class AnalyticsController {
 	async saveLayout(@Req() request: RequestWithSession) {
 		return implement(v1.analytics.saveLayout).handler(async ({ input }) =>
 			this.analyticsDashboardService.saveLayout(this.requireUserId(request), input)
+		)
+	}
+
+	@RequirePermissions("analytics.summaries.generate")
+	@Implement(v1.analytics.generateSummary)
+	async generateSummary(@Req() request: RequestWithSession) {
+		return implement(v1.analytics.generateSummary).handler(async ({ input }) =>
+			this.managementSummariesService
+				.generate(
+					input.period,
+					this.requireUserId(request),
+					request.get("x-request-id") ?? randomUUID()
+				)
+				.catch(toORPCError)
+		)
+	}
+
+	@RequireAnyPermission("analytics.summaries.generate", "analytics.summaries.approve")
+	@Implement(v1.analytics.listSummaries)
+	async listSummaries() {
+		return implement(v1.analytics.listSummaries).handler(async () =>
+			this.managementSummariesService.list()
+		)
+	}
+
+	@RequireAnyPermission("analytics.summaries.generate", "analytics.summaries.approve")
+	@Implement(v1.analytics.getSummary)
+	async getSummary() {
+		return implement(v1.analytics.getSummary).handler(async ({ input }) =>
+			this.managementSummariesService.get(input.id)
+		)
+	}
+
+	@RequirePermissions("analytics.summaries.approve")
+	@Implement(v1.analytics.approveSummary)
+	async approveSummary(@Req() request: RequestWithSession) {
+		return implement(v1.analytics.approveSummary).handler(async ({ input }) =>
+			this.managementSummariesService.approve(input.id, input.draft, this.requireUserId(request))
+		)
+	}
+
+	@RequirePermissions("analytics.summaries.approve")
+	@Implement(v1.analytics.discardSummary)
+	async discardSummary(@Req() request: RequestWithSession) {
+		return implement(v1.analytics.discardSummary).handler(async ({ input }) =>
+			this.managementSummariesService.discard(input.id, this.requireUserId(request))
+		)
+	}
+
+	@RequirePermissions("analytics.summaries.approve")
+	@Implement(v1.analytics.exportSummary)
+	async exportSummary(@Req() request: RequestWithSession) {
+		return implement(v1.analytics.exportSummary).handler(async ({ input }) =>
+			this.managementSummariesService.export(input.id, this.requireUserId(request))
 		)
 	}
 

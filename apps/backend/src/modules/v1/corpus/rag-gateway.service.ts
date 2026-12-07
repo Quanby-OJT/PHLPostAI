@@ -7,6 +7,8 @@ import {
 import { createHmac } from "node:crypto"
 import { ORPCError } from "@orpc/server"
 
+import type { ManagementSummaryFigures, ManagementSummaryPeriod } from "@repo/contracts"
+
 import { env } from "@/config/env.config"
 
 /**
@@ -17,6 +19,7 @@ import { env } from "@/config/env.config"
 export function toORPCError(error: unknown): never {
 	if (error instanceof HttpException) {
 		const status = error.getStatus()
+		if (status === 502) throw new ORPCError("BAD_GATEWAY", { message: error.message })
 		if (status === 503) throw new ORPCError("SERVICE_UNAVAILABLE", { message: error.message })
 		const code =
 			status === 401
@@ -186,7 +189,9 @@ export class RagGatewayService {
 				...(input.language !== undefined && { language: input.language }),
 				...(input.queryLanguage !== undefined && { queryLanguage: input.queryLanguage }),
 				...(input.glossary !== undefined && { glossary: input.glossary }),
-				...(input.maxOutputTokens !== undefined && { maxOutputTokens: input.maxOutputTokens }),
+				...(input.maxOutputTokens !== undefined && {
+					maxOutputTokens: input.maxOutputTokens,
+				}),
 				...(input.freshEvaluation && { freshEvaluation: true }),
 				...(input.replyRules !== undefined && { replyRules: input.replyRules }),
 			}),
@@ -754,7 +759,7 @@ export class RagGatewayService {
 		})
 		const body = (await this.forward("/internal/analytics/sentiment", {
 			headers: {
-				"authorization": "Bearer " + token,
+				"authorization": `Bearer ${token}`,
 				"content-type": "application/json",
 				"x-request-id": input.correlationId,
 			},
@@ -765,6 +770,34 @@ export class RagGatewayService {
 			throw new BadGatewayException("Sentiment service returned an invalid label")
 		}
 		return body.sentiment as "positive" | "neutral" | "negative"
+	}
+
+	/** ANL-6: send aggregate-only figures to the model; never send messages or transcripts. */
+	async draftManagementSummary(input: {
+		period: ManagementSummaryPeriod
+		figures: ManagementSummaryFigures
+		userId: string
+		requestId: string
+	}): Promise<string> {
+		const token = this.mintServiceToken({
+			sub: input.userId,
+			permissions: ["analytics.summaries.generate"],
+			requestId: input.requestId,
+			traceId: input.requestId,
+		})
+		const body = (await this.forward("/internal/analytics/summary", {
+			headers: {
+				"authorization": `Bearer ${token}`,
+				"content-type": "application/json",
+				"x-request-id": input.requestId,
+			},
+			body: JSON.stringify({ period: input.period, figures: input.figures }),
+			failureMessage: "Management summary generation failed",
+			timeoutMs: 50_000,
+		})) as { draft?: unknown } | null
+		if (typeof body?.draft !== "string" || !body.draft.trim())
+			throw new BadGatewayException("Summary service returned an invalid draft")
+		return body.draft.trim()
 	}
 
 	/** KB-2: read service, zone and weight from a screened rates question. */
@@ -790,7 +823,11 @@ export class RagGatewayService {
 				"content-type": "application/json",
 				"x-request-id": input.requestId,
 			},
-			body: JSON.stringify({ text: input.text, services: input.services, zones: input.zones }),
+			body: JSON.stringify({
+				text: input.text,
+				services: input.services,
+				zones: input.zones,
+			}),
 			failureMessage: "Rate question extraction failed",
 		})) as { serviceCode?: unknown; zone?: unknown; weightG?: unknown } | null
 		return {
@@ -808,6 +845,7 @@ export class RagGatewayService {
 			body?: FormData | string | Uint8Array<ArrayBuffer>
 			method?: "GET" | "POST"
 			failureMessage: string
+			timeoutMs?: number
 		}
 	): Promise<unknown> {
 		let response: Response
@@ -816,14 +854,14 @@ export class RagGatewayService {
 				method: options.method ?? "POST",
 				headers: options.headers,
 				body: options.body,
-				signal: AbortSignal.timeout(env.RAG_SERVICE_TIMEOUT_MS),
+				signal: AbortSignal.timeout(options.timeoutMs ?? env.RAG_SERVICE_TIMEOUT_MS),
 			})
 		} catch (error) {
 			// AbortSignal.timeout rejects with a DOMException named "TimeoutError"
 			// (DOMException does NOT extend Error, so match on the name only).
 			if ((error as { name?: string } | null)?.name === "TimeoutError") {
 				throw new GatewayTimeoutException(
-					`RAG service did not respond within ${env.RAG_SERVICE_TIMEOUT_MS}ms`
+					`RAG service did not respond within ${options.timeoutMs ?? env.RAG_SERVICE_TIMEOUT_MS}ms`
 				)
 			}
 			throw new BadGatewayException("RAG service is unreachable")

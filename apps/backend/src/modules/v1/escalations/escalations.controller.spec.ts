@@ -2,6 +2,12 @@ import { REQUIRED_PERMISSIONS_KEY } from "@/shared/decorators/require-permission
 
 import { EscalationsController } from "./escalations.controller"
 
+jest.mock("@repo/contracts", () => ({
+	HandoffConnectorTestResponseSchema: { parse: (value: unknown) => value },
+	UpdateEmailConnectorSchema: { parse: (value: unknown) => value },
+	UpdateWebhookConnectorSchema: { parse: (value: unknown) => value },
+}))
+jest.mock("@repo/auth", () => ({ authEnv: { APP_WEB_URL: "http://localhost:3001" } }))
 jest.mock("@thallesp/nestjs-better-auth", () => ({
 	AllowAnonymous: () => () => undefined,
 	Session: () => () => undefined,

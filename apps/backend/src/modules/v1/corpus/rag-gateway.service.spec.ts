@@ -1,7 +1,7 @@
 import { BadGatewayException, GatewayTimeoutException, HttpException } from "@nestjs/common"
 import { createHmac } from "node:crypto"
 
-import { RagGatewayService } from "./rag-gateway.service"
+import { RagGatewayService, toORPCError } from "./rag-gateway.service"
 
 jest.mock("@orpc/server", () => ({
 	ORPCError: class ORPCError extends Error {
@@ -87,6 +87,60 @@ describe("RagGatewayService", () => {
 				.digest("base64url")
 			expect(signature).toBe(expected)
 		})
+	})
+
+	describe("draftManagementSummary", () => {
+		it("forwards aggregate figures only with a timeout below the one-minute limit", async () => {
+			fetchMock.mockResolvedValue({
+				ok: true,
+				status: 200,
+				json: jest.fn().mockResolvedValue({ draft: "Inquiries rose from 8 to 10." }),
+			} as unknown as Response)
+			const timeoutSignal = new AbortController().signal
+			const timeout = jest.spyOn(AbortSignal, "timeout").mockReturnValue(timeoutSignal)
+			const period = { startDate: "2026-11-01", endDate: "2026-11-30" }
+			const figures = { inquiries: 10, previousInquiries: 8 }
+
+			await expect(
+				service.draftManagementSummary({
+					period,
+					figures: figures as never,
+					userId: "user-1",
+					requestId: "req-1",
+				})
+			).resolves.toBe("Inquiries rose from 8 to 10.")
+
+			const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+			expect(url).toBe("http://rag:8000/internal/analytics/summary")
+			expect(JSON.parse(init.body as string)).toEqual({ period, figures })
+			expect(timeout).toHaveBeenCalledWith(50_000)
+			timeout.mockRestore()
+		})
+
+		it("maps an empty model draft to a gateway failure", async () => {
+			fetchMock.mockResolvedValue({
+				ok: true,
+				status: 200,
+				json: jest.fn().mockResolvedValue({ draft: " " }),
+			} as unknown as Response)
+			await expect(
+				service.draftManagementSummary({
+					period: { startDate: "2026-11-01", endDate: "2026-11-30" },
+					figures: { inquiries: 10 } as never,
+					userId: "user-1",
+					requestId: "req-1",
+				})
+			).rejects.toBeInstanceOf(BadGatewayException)
+		})
+	})
+
+	it("maps upstream HTTP 502 errors to the matching oRPC error code", () => {
+		try {
+			toORPCError(new BadGatewayException("RAG is unavailable"))
+			fail("expected the gateway exception to be mapped")
+		} catch (error) {
+			expect(error).toMatchObject({ code: "BAD_GATEWAY" })
+		}
 	})
 
 	describe("ingestDocument", () => {

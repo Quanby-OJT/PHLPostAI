@@ -15,12 +15,70 @@ import {
 	MonitoringReportSchema,
 	MonitoringRequestSchema,
 	MonitoringSettingsSchema,
+	ManagementSummaryGenerateRequestSchema,
+	ManagementSummaryApproveRequestSchema,
+	ManagementSummaryIdSchema,
+	ManagementSummarySchema,
+	ManagementSummaryExportSchema,
 	SaveKpiDefinitionRequestSchema,
 	ScamTrendsFiltersSchema,
 	ScamTrendsSchema,
 } from "./analytics.schema.js"
 
 export const analyticsContract = {
+	generateSummary: oc
+		.route({
+			method: "POST",
+			path: "/analytics/summaries",
+			summary: "Generate a management summary draft",
+			tags: ["Analytics"],
+		})
+		.input(ManagementSummaryGenerateRequestSchema)
+		.output(ManagementSummarySchema),
+	listSummaries: oc
+		.route({
+			method: "GET",
+			path: "/analytics/summaries",
+			summary: "List management summaries",
+			tags: ["Analytics"],
+		})
+		.output(z.array(ManagementSummarySchema)),
+	getSummary: oc
+		.route({
+			method: "GET",
+			path: "/analytics/summaries/{id}",
+			summary: "Open a management summary",
+			tags: ["Analytics"],
+		})
+		.input(ManagementSummaryIdSchema)
+		.output(ManagementSummarySchema),
+	approveSummary: oc
+		.route({
+			method: "POST",
+			path: "/analytics/summaries/approve",
+			summary: "Edit and approve a management summary",
+			tags: ["Analytics"],
+		})
+		.input(ManagementSummaryApproveRequestSchema)
+		.output(ManagementSummarySchema),
+	discardSummary: oc
+		.route({
+			method: "POST",
+			path: "/analytics/summaries/discard",
+			summary: "Discard a management summary draft",
+			tags: ["Analytics"],
+		})
+		.input(ManagementSummaryIdSchema)
+		.output(ManagementSummarySchema),
+	exportSummary: oc
+		.route({
+			method: "POST",
+			path: "/analytics/summaries/export",
+			summary: "Export an approved management summary",
+			tags: ["Analytics"],
+		})
+		.input(ManagementSummaryIdSchema)
+		.output(ManagementSummaryExportSchema),
 	monitoring: oc
 		.route({
 			method: "GET",
