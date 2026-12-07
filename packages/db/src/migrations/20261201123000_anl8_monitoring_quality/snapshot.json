@@ -1,9 +1,9 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "e5977706-500b-46ec-a283-26669f17df48",
+  "id": "4fc45b14-68b2-4e5d-8938-968b20793f49",
   "prevIds": [
-    "7fbef75a-0cc3-4e51-a534-7e587c81530f"
+    "7c058f4a-f23e-497a-bd2f-bb9e95fa3aa3"
   ],
   "ddl": [
     {
@@ -1291,32 +1291,6 @@
       "generated": null,
       "identity": null,
       "name": "status",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "conversations"
-    },
-    {
-      "type": "boolean",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "false",
-      "generated": null,
-      "identity": null,
-      "name": "legal_hold",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "conversations"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "anonymized_at",
       "entityType": "columns",
       "schema": "public",
       "table": "conversations"
@@ -5300,19 +5274,6 @@
       "table": "scam_submissions"
     },
     {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "anonymized_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "scam_submissions"
-    },
-    {
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -6233,41 +6194,6 @@
       "method": "btree",
       "concurrently": false,
       "name": "interaction_events_kind_occurred_at_idx",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "interaction_events"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "(\"payload\"->>'submissionId')",
-          "isExpression": true,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        },
-        {
-          "value": "occurred_at",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        },
-        {
-          "value": "id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": "\"kind\" = 'scam_assessed'",
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "interaction_events_scam_submission_idx",
       "entityType": "indexes",
       "schema": "public",
       "table": "interaction_events"
@@ -8447,119 +8373,6 @@
       "entityType": "checks",
       "schema": "public",
       "table": "scam_submissions"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "feedback",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "conversation_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "feedback"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "rating",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "feedback"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "comment_masked",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "feedback"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "person_requested_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "feedback"
-    },
-    {
-      "value": "\"rating\" in ('yes', 'no')",
-      "name": "feedback_rating_check",
-      "entityType": "checks",
-      "schema": "public",
-      "table": "feedback"
-    },
-    {
-      "columns": [
-        "conversation_id"
-      ],
-      "nameExplicit": false,
-      "name": "feedback_pkey",
-      "entityType": "pks",
-      "schema": "public",
-      "table": "feedback"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
-        "conversation_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "conversations",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "feedback_conversation_id_conversations_id_fk",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "feedback"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "created_at",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "conversations_created_at_idx",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "conversations"
     }
   ],
   "renames": []

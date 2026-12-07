@@ -277,6 +277,12 @@
       "schema": "public"
     },
     {
+      "isRlsEnabled": true,
+      "name": "scam_submission_images",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
       "isRlsEnabled": false,
       "name": "scam_submissions",
       "entityType": "tables",
@@ -3604,6 +3610,58 @@
       "table": "messages"
     },
     {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "provider",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "messages"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "flagged_inaccurate_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "messages"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "flagged_by",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "messages"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "flag_note",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "messages"
+    },
+    {
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -5057,6 +5115,58 @@
       "name": "id",
       "entityType": "columns",
       "schema": "public",
+      "table": "scam_submission_images"
+    },
+    {
+      "type": "bytea",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "image",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "scam_submission_images"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "scam_submission_images"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "updated_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "scam_submission_images"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "public",
       "table": "scam_submissions"
     },
     {
@@ -5107,6 +5217,19 @@
       "generated": null,
       "identity": null,
       "name": "extracted_urls",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "scam_submissions"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "image_ref",
       "entityType": "columns",
       "schema": "public",
       "table": "scam_submissions"
@@ -6079,6 +6202,41 @@
       "nameExplicit": true,
       "columns": [
         {
+          "value": "(\"payload\"->>'submissionId')",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "occurred_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": "\"kind\" = 'scam_assessed'",
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "interaction_events_scam_submission_idx",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "interaction_events"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
           "value": "job_id",
           "isExpression": false,
           "asc": true,
@@ -6260,6 +6418,27 @@
       "method": "btree",
       "concurrently": false,
       "name": "messages_conversation_id_idx",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "messages"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "flagged_inaccurate_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "messages_flagged_inaccurate_at_idx",
       "entityType": "indexes",
       "schema": "public",
       "table": "messages"
@@ -7054,6 +7233,23 @@
     {
       "nameExplicit": false,
       "columns": [
+        "flagged_by"
+      ],
+      "schemaTo": "public",
+      "tableTo": "users",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "name": "messages_flagged_by_users_id_fkey",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "messages"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
         "document_id"
       ],
       "schemaTo": "public",
@@ -7268,6 +7464,23 @@
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "name": "scam_submissions_conversation_id_conversations_id_fkey",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "scam_submissions"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
+        "image_ref"
+      ],
+      "schemaTo": "public",
+      "tableTo": "scam_submission_images",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "name": "scam_submissions_image_ref_scam_submission_images_id_fkey",
       "entityType": "fks",
       "schema": "public",
       "table": "scam_submissions"
@@ -7833,6 +8046,16 @@
         "id"
       ],
       "nameExplicit": false,
+      "name": "scam_submission_images_pkey",
+      "schema": "public",
+      "table": "scam_submission_images",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
       "name": "scam_submissions_pkey",
       "schema": "public",
       "table": "scam_submissions",
@@ -8072,6 +8295,17 @@
     {
       "nameExplicit": false,
       "columns": [
+        "image_ref"
+      ],
+      "nullsNotDistinct": false,
+      "name": "scam_submissions_image_ref_key",
+      "schema": "public",
+      "table": "scam_submissions",
+      "entityType": "uniques"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
         "token"
       ],
       "nullsNotDistinct": false,
@@ -8169,94 +8403,11 @@
       "table": "scam_submissions"
     },
     {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "provider",
-      "entityType": "columns",
+      "value": "\"image_ref\" is null or \"kind\" = 'image'",
+      "name": "scam_submissions_image_kind_check",
+      "entityType": "checks",
       "schema": "public",
-      "table": "messages"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "flagged_inaccurate_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "messages"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "flagged_by",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "messages"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "flag_note",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "messages"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "flagged_inaccurate_at",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "messages_flagged_inaccurate_at_idx",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "messages"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
-        "flagged_by"
-      ],
-      "schemaTo": "public",
-      "tableTo": "users",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "SET NULL",
-      "name": "messages_flagged_by_users_id_fkey",
-      "entityType": "fks",
-      "schema": "public",
-      "table": "messages"
+      "table": "scam_submissions"
     },
     {
       "isRlsEnabled": false,
