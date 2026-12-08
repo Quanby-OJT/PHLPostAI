@@ -1,4 +1,4 @@
-import { createReadStream, createWriteStream } from "node:fs"
+import { createReadStream, createWriteStream, type WriteStream } from "node:fs"
 import { mkdir, rename, rm, stat } from "node:fs/promises"
 import { join } from "node:path"
 import { PassThrough, Readable, type Writable } from "node:stream"
@@ -50,6 +50,15 @@ export function assertStorageKey(key: string): void {
 	}
 }
 
+/** Destroys a file stream and resolves once its file handle is closed (also if it was opened late). */
+function closeStream(stream: WriteStream): Promise<void> {
+	if (stream.closed) return Promise.resolve()
+	return new Promise(resolve => {
+		stream.once("close", () => resolve())
+		stream.destroy()
+	})
+}
+
 export class LocalExportStorage implements ExportStorage {
 	constructor(private readonly root: string) {}
 
@@ -67,8 +76,10 @@ export class LocalExportStorage implements ExportStorage {
 				await rename(partialPath, finalPath)
 			},
 			abort: async () => {
-				stream.destroy()
-				await rm(partialPath, { force: true })
+				// The file may still be opening: removing it before the handle is closed leaves it behind
+				// (Windows refuses to delete an open file; elsewhere the pending open recreates it).
+				await closeStream(stream)
+				await rm(partialPath, { force: true, maxRetries: 5, retryDelay: 50 })
 			},
 		}
 	}

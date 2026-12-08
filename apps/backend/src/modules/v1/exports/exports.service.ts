@@ -285,7 +285,9 @@ export class ExportsService {
 	 * build that has not finished in that time has been requeued, so its upload is dead.
 	 */
 	async abortStaleUploads(now: Date): Promise<number> {
-		return this.storage.abortStaleUploads(new Date(now.getTime() - STALE_BUILD_HOURS * 60 * 60 * 1000))
+		return this.storage.abortStaleUploads(
+			new Date(now.getTime() - STALE_BUILD_HOURS * 60 * 60 * 1000)
+		)
 	}
 
 	/** Expires every ready bundle past its period. Safe to repeat. */

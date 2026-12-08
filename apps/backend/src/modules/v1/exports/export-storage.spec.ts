@@ -1,3 +1,4 @@
+import type { WriteStream } from "node:fs"
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -63,6 +64,20 @@ describe("LocalExportStorage", () => {
 		await writeFile(join(root, "exports", `${key}.partial`), "stale")
 		await storage.remove(key)
 		await expect(stat(join(root, "exports", `${key}.partial`))).rejects.toThrow()
+	})
+
+	it("leaves no partial file when aborted while the file is still opening or after writes", async () => {
+		for (let i = 0; i < 20; i++) {
+			const key = exportStorageKey(`${BUNDLE_ID.slice(0, -2)}${String(i).padStart(2, "0")}`)
+			const writer = await storage.create(key)
+			if (i % 2) writer.stream.write("some bytes")
+			await writer.abort()
+			// The handle must be closed before the file is removed (Windows cannot delete an open file).
+			expect((writer.stream as WriteStream).closed).toBe(true)
+			await writer.abort() // aborting twice is harmless
+			await new Promise(resolve => setTimeout(resolve, 5))
+			await expect(stat(join(root, "exports", `${key}.partial`))).rejects.toThrow()
+		}
 	})
 
 	it("removes a partial write on abort", async () => {
@@ -136,7 +151,13 @@ describe("S3ExportStorage.abortStaleUploads (unit)", () => {
 				throw new Error(`unexpected command ${command.constructor.name}`)
 			},
 		}
-		const storage = new S3ExportStorage({ bucket: "b", prefix: "exports/", region: "r", forcePathStyle: true, client })
+		const storage = new S3ExportStorage({
+			bucket: "b",
+			prefix: "exports/",
+			region: "r",
+			forcePathStyle: true,
+			client,
+		})
 
 		const count = await storage.abortStaleUploads(CUTOFF)
 
@@ -338,14 +359,20 @@ describeS3("S3ExportStorage (integration)", () => {
 
 	it("aborts an incomplete multipart upload left behind by a crash", async () => {
 		const s3 = storage("sweep/")
-		const client = new S3Client({ region: "us-east-1", endpoint: S3_TEST_ENDPOINT, forcePathStyle: true })
+		const client = new S3Client({
+			region: "us-east-1",
+			endpoint: S3_TEST_ENDPOINT,
+			forcePathStyle: true,
+		})
 		const key = `sweep/${exportStorageKey(BUNDLE_ID)}`
 		await client.send(new CreateMultipartUploadCommand({ Bucket: BUCKET, Key: key }))
 
 		const aborted = await s3.abortStaleUploads(new Date(Date.now() + 60_000))
 
 		expect(aborted).toBeGreaterThanOrEqual(1)
-		const left = await client.send(new ListMultipartUploadsCommand({ Bucket: BUCKET, Prefix: "sweep/" }))
+		const left = await client.send(
+			new ListMultipartUploadsCommand({ Bucket: BUCKET, Prefix: "sweep/" })
+		)
 		expect((left.Uploads ?? []).map(u => u.Key)).not.toContain(key)
 	})
 

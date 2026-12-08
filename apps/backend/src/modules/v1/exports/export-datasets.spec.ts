@@ -98,8 +98,12 @@ describe("knowledge versions and prompts", () => {
 	})
 
 	it("exports the scam assessment and screenshot system prompts (review: prompt coverage)", () => {
-		const assessment = PROMPT_CATALOG.find(e => e.module === "app/scam_assessment.py" && e.name === "assess_submission")
-		const screenshot = PROMPT_CATALOG.find(e => e.module === "app/scam_screenshot.py" && e.name === "_VISION_SYSTEM")
+		const assessment = PROMPT_CATALOG.find(
+			e => e.module === "app/scam_assessment.py" && e.name === "assess_submission"
+		)
+		const screenshot = PROMPT_CATALOG.find(
+			e => e.module === "app/scam_screenshot.py" && e.name === "_VISION_SYSTEM"
+		)
 		expect(assessment?.kind).toBe("system_prompt")
 		expect(assessment?.value).toContain("Assess one suspicious PHLPost message")
 		expect(screenshot?.kind).toBe("system_prompt")
