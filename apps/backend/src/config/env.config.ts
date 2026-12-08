@@ -107,6 +107,21 @@ export const env = createEnv({
 		// runs on DATABASE_URL and logs a warning at start-up.
 		RETENTION_DATABASE_URL: z.string().optional(),
 
+		// ADM-6: where Export Bundle archives are kept. The local-disk adapter is the only
+		// one shipped; keep this directory on a volume that is backed up and access-controlled.
+		EXPORT_STORAGE_DIR: z.string().default("./var/exports"),
+		// ADM-6: days a built bundle stays downloadable before its file is removed.
+		EXPORT_RETENTION_DAYS: z.coerce.number().int().min(1).max(90).default(7),
+		// ADM-6: where archives are stored. `local` writes to EXPORT_STORAGE_DIR; `s3` writes to an
+		// S3-compatible bucket (AWS S3, MinIO, and so on). Credentials come from the standard AWS
+		// variables (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY) or the instance role, never from this file.
+		EXPORT_STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
+		EXPORT_S3_BUCKET: z.string().optional(),
+		EXPORT_S3_REGION: z.string().default("us-east-1"),
+		EXPORT_S3_ENDPOINT: z.string().url().optional(),
+		EXPORT_S3_FORCE_PATH_STYLE: booleanFromEnv.default(false),
+		EXPORT_S3_PREFIX: z.string().default("exports/"),
+
 		// Redis. Shared state for the throttler and the RBAC permission
 		// cache. Optional so a single-instance local run still boots, but see
 		// the degradation notes in redis.provider.ts: without it, rate limits

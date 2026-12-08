@@ -14,6 +14,10 @@ export * from "./modules/v1/escalations/escalation-connectors.schema.js"
 // Retention and anonymization (ADM-5) schemas
 export * from "./modules/v1/retention/retention.schema.js"
 
+// Privacy exports (ADM-6) schemas
+export * from "./modules/v1/privacy/privacy.schema.js"
+export { privacyContract } from "./modules/v1/privacy/privacy.contract.js"
+
 // RBAC catalog (shared constants, enums, types)
 export * from "./modules/v1/rbac/rbac.catalog.js"
 

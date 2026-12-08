@@ -15,6 +15,7 @@ import { CustomerModule } from "./customer/customer.module"
 import { DiagnosticsModule } from "./diagnostics/diagnostics.module"
 import { EscalationsModule } from "./escalations/escalations.module"
 import { EvalModule } from "./eval/eval.module"
+import { ExportsModule } from "./exports/exports.module"
 import { HealthModule } from "./health/health.module"
 import { KnowledgeModule } from "./knowledge/knowledge.module"
 import { MeModule } from "./me/me.module"
@@ -39,6 +40,7 @@ import { ScamModule } from "./scam/scam.module"
 		CorpusModule,
 		CustomerModule,
 		EvalModule,
+		ExportsModule,
 		EscalationsModule,
 		HealthModule,
 		KnowledgeModule,
