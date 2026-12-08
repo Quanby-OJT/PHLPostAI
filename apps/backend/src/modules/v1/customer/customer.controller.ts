@@ -7,6 +7,7 @@ import {
 	Header,
 	Headers,
 	HttpCode,
+	Logger,
 	NotFoundException,
 	Param,
 	PayloadTooLargeException,
@@ -80,6 +81,8 @@ type RequestWithId = Request & { id?: string | number }
  */
 @Controller()
 export class CustomerController {
+	private readonly logger = new Logger(CustomerController.name)
+
 	constructor(
 		private readonly customerSessionService: CustomerSessionService,
 		private readonly conversationService: ConversationService,
@@ -653,9 +656,12 @@ export class CustomerController {
 					adapter.send({ ...turn, conversationId: conversation.id } satisfies CustomerAnswer)
 				)
 			)
-		} catch {
-			// The upstream died or the turn could not be stored. Say so plainly
-			// rather than leaving the page hanging on a half-written answer.
+		} catch (error) {
+			// Never present an infrastructure error as if it were an answer. Use
+			// the same localized uncertainty wording as the low-confidence path.
+			this.logger.warn(
+				`Customer answer stream failed cause=${error instanceof Error ? error.name : "unknown"} trace=${correlationId}`
+			)
 			if (!turnRecorded)
 				await this.conversationService.recordUnansweredInquiry({
 					conversationId: conversation.id,
@@ -664,13 +670,13 @@ export class CustomerController {
 			if (!abort.signal.aborted) {
 				response.write(
 					formatSseFrame("final", {
-						answer: "I couldn't finish that answer. Please ask again in a moment.",
+						answer: this.customerChatService.lowConfidenceReply(classification, []),
 						conversationId: conversation.id,
 						messageId: null,
 						sources: [],
 						citations: [],
 						answerKind: "uncertain",
-						isIDontKnow: false,
+						isIDontKnow: true,
 						degraded: true,
 					})
 				)

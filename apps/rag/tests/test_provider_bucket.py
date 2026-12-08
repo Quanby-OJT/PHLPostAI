@@ -40,7 +40,9 @@ async def test_calls_beyond_the_window_budget_wait_or_shed(settings):
     config = settings(
         PROVIDER_RPM_OPENAI="6",
         BUCKET_WINDOW_SECONDS="10",
-        BUCKET_WAIT_TIMEOUT_SECONDS="0.05",
+        # Stay below the bucket's minimum 10 ms sleep so this cannot pass by
+        # landing inside the final 50 ms of a real-time window.
+        BUCKET_WAIT_TIMEOUT_SECONDS="0.001",
     )
     bucket, redis = make_bucket(config)
 
@@ -56,7 +58,7 @@ async def test_replicas_share_one_budget(settings):
     config = settings(
         PROVIDER_RPM_OPENAI="6",
         BUCKET_WINDOW_SECONDS="10",
-        BUCKET_WAIT_TIMEOUT_SECONDS="0.05",
+        BUCKET_WAIT_TIMEOUT_SECONDS="0.001",
     )
     redis = FakeRedis()
     replica_a, _ = make_bucket(config, redis)
@@ -73,7 +75,7 @@ async def test_providers_have_separate_budgets(settings):
         PROVIDER_RPM_OPENAI="6",
         PROVIDER_RPM_ANTHROPIC="6",
         BUCKET_WINDOW_SECONDS="10",
-        BUCKET_WAIT_TIMEOUT_SECONDS="0.05",
+        BUCKET_WAIT_TIMEOUT_SECONDS="0.001",
     )
     bucket, _ = make_bucket(config)
 
@@ -87,7 +89,7 @@ async def test_429_shrinks_the_bucket_temporarily(settings):
     config = settings(
         PROVIDER_RPM_OPENAI="12",
         BUCKET_WINDOW_SECONDS="10",
-        BUCKET_WAIT_TIMEOUT_SECONDS="0.05",
+        BUCKET_WAIT_TIMEOUT_SECONDS="0.001",
         BUCKET_SHRINK_FACTOR="0.5",
     )
     bucket, redis = make_bucket(config)
@@ -131,7 +133,7 @@ async def test_chat_wrapper_acquires_before_the_call_and_reports_429(settings):
     config = settings(
         PROVIDER_RPM_OPENAI="6",
         BUCKET_WINDOW_SECONDS="10",
-        BUCKET_WAIT_TIMEOUT_SECONDS="0.05",
+        BUCKET_WAIT_TIMEOUT_SECONDS="0.001",
     )
     bucket, redis = make_bucket(config)
 

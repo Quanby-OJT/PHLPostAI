@@ -174,6 +174,7 @@ describe("CustomerController (CNV-1 public chat)", () => {
 		completeTurn: jest.Mock
 		recordRefusal: jest.Mock
 		classify: jest.Mock
+		lowConfidenceReply: jest.Mock
 		answerTracking: jest.Mock
 		answerRates: jest.Mock
 		answerPostalIdStatus: jest.Mock
@@ -221,6 +222,7 @@ describe("CustomerController (CNV-1 public chat)", () => {
 				isIDontKnow: false,
 			}),
 			classify: jest.fn().mockResolvedValue(RETRIEVAL_CLASSIFICATION),
+			lowConfidenceReply: jest.fn().mockReturnValue("I'm not sure enough to answer."),
 			answerRates: jest.fn().mockResolvedValue({
 				answer: "The published Express Mail rate to Visayas for an item of 2 kg is ₱320.00.",
 				messageId: "message-2",
@@ -641,7 +643,13 @@ describe("CustomerController (CNV-1 public chat)", () => {
 			await controller.streamMessage({ query: "how much" }, "a-token", REQUEST, response as never)
 
 			const final = JSON.parse(state.written.at(-1)!.replace("event: final\ndata: ", ""))
-			expect(final).toMatchObject({ degraded: true, conversationId: "conversation-1" })
+			expect(final).toMatchObject({
+				answer: "I'm not sure enough to answer.",
+				answerKind: "uncertain",
+				isIDontKnow: true,
+				degraded: true,
+				conversationId: "conversation-1",
+			})
 			expect(state.ended).toBe(true)
 		})
 

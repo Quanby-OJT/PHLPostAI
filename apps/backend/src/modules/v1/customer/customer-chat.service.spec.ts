@@ -332,7 +332,7 @@ describe("CustomerChatService (CNV-1)", () => {
 			)
 		})
 
-		it("names the articles it found when the uncertain answer cited none", async () => {
+		it("does not show a weak uncited retrieval as relevant information", async () => {
 			knowledgeRepository.resolveArticleSources.mockResolvedValue(
 				new Map([["document-1", EXPRESS_ARTICLE]])
 			)
@@ -350,8 +350,32 @@ describe("CustomerChatService (CNV-1)", () => {
 				confidenceThreshold: 0.7,
 			})
 
-			expect(turn.answer).toContain(`I found information in: ${EXPRESS_ARTICLE.title}.`)
+			expect(turn.answer).toContain("I could not find enough reliable information.")
+			expect(turn.answer).not.toContain(EXPRESS_ARTICLE.title)
 			expect(turn.sources).toEqual([])
+			expect(turn.citations).toEqual([])
+		})
+
+		it("names a sufficiently relevant article when the answer remains uncertain", async () => {
+			knowledgeRepository.resolveArticleSources.mockResolvedValue(
+				new Map([["document-1", EXPRESS_ARTICLE]])
+			)
+
+			const turn = await service.completeTurn({
+				conversationId: "conversation-1",
+				envelope: {
+					answer: "I don't know.",
+					isIDontKnow: true,
+					confidence: 0,
+					retrievalScore: 0.8,
+					citations: [],
+					retrievedChunks: [{ id: "chunk-1", documentId: "document-1", similarity: 0.8 }],
+					screenedQuery: "q",
+				},
+				confidenceThreshold: 0.7,
+			})
+
+			expect(turn.answer).toContain(`I found information in: ${EXPRESS_ARTICLE.title}.`)
 		})
 
 		it("sends an answer whose confidence equals the configured threshold normally", async () => {
