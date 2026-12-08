@@ -1,9 +1,11 @@
 import { Module } from "@nestjs/common"
 import { ScheduleModule } from "@nestjs/schedule"
 
+import { ExportsModule } from "@/modules/v1/exports/exports.module"
 import { RetentionModule } from "@/modules/v1/retention/retention.module"
 
 import { ExpiryCleanupService } from "./expiry-cleanup.service"
+import { ExportBundleJob } from "./export-bundle.job"
 import { RetentionRunJob } from "./retention-run.job"
 
 /**
@@ -13,8 +15,8 @@ import { RetentionRunJob } from "./retention-run.job"
  * belongs in {@link ExpiryCleanupService}, not in a second scheduler.
  */
 @Module({
-	imports: [ScheduleModule.forRoot(), RetentionModule],
-	providers: [ExpiryCleanupService, RetentionRunJob],
+	imports: [ScheduleModule.forRoot(), RetentionModule, ExportsModule],
+	providers: [ExpiryCleanupService, RetentionRunJob, ExportBundleJob],
 	exports: [ExpiryCleanupService],
 })
 export class MaintenanceModule {}

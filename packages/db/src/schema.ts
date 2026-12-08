@@ -1528,6 +1528,55 @@ export const officialContacts = createTable(
 	]
 )
 
+// ============================================================================
+// PRIVACY EXPORTS (ADM-6 — DOMAIN-MODEL `export_bundles`)
+// ============================================================================
+
+/**
+ * Export Bundle states (ADM-6). `expired` keeps the request row after the file is
+ * removed; the request stays in the audit trail.
+ */
+export const EXPORT_BUNDLE_STATUSES = ["queued", "building", "ready", "failed", "expired"] as const
+export type ExportBundleStatus = (typeof EXPORT_BUNDLE_STATUSES)[number]
+
+/** The data sets one bundle was built from (stored as JSON). */
+export interface ExportBundleScope {
+	datasets: string[]
+}
+
+/**
+ * One requested export of PHLPost-owned data (ADM-6). The archive itself lives in
+ * object storage under `file_ref`; this row holds only the request and its outcome.
+ */
+export const exportBundles = createTable(
+	"export_bundles",
+	t => ({
+		id: t.uuid("id").primaryKey().defaultRandom(),
+		scope: t.jsonb("scope").notNull().$type<ExportBundleScope>(),
+		status: t.text("status").notNull().default("queued").$type<ExportBundleStatus>(),
+		// Storage key of the archive. Cleared when the file is removed on expiry.
+		fileRef: t.text("file_ref"),
+		// SHA-256 (hex) of the archive bytes. Kept after expiry.
+		checksum: t.text("checksum"),
+		byteSize: t.bigint("byte_size", { mode: "number" }),
+		requestedBy: t.text("requested_by").references(() => users.id, { onDelete: "set null" }),
+		// Failure code only. Never a stack trace or data.
+		error: t.text("error"),
+		completedAt: t.timestamp("completed_at", { withTimezone: true }),
+		expiresAt: t.timestamp("expires_at", { withTimezone: true }),
+		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+		updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+	}),
+	t => [
+		index("export_bundles_status_idx").on(t.status),
+		index("export_bundles_created_at_idx").on(t.createdAt),
+		check(
+			"export_bundles_status_check",
+			sql`${t.status} in ('queued', 'building', 'ready', 'failed', 'expired')`
+		),
+	]
+)
+
 export const schema = Object.assign(
 	{
 		users,
@@ -1580,6 +1629,7 @@ export const schema = Object.assign(
 		knowledgeGaps,
 		riskIndicators,
 		officialContacts,
+		exportBundles,
 		kpiDefinitions,
 		assistantSettings,
 		rateBatches,

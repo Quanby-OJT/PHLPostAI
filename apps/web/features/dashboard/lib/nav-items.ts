@@ -110,6 +110,14 @@ export const navItems: readonly DashboardNavItem[] = [
 		requiredPermission: "audit.log.view",
 	},
 	{
+		// ADM-6: export PHLPost's data and configuration in open formats (every export is audited).
+		label: "Data exports",
+		href: "/exports",
+		icon: FolderLibraryIcon,
+		section: "Administration",
+		requiredPermission: "privacy.exports.create",
+	},
+	{
 		label: "Scam Reports",
 		href: "/scam-reports",
 		icon: CheckmarkBadge01Icon,

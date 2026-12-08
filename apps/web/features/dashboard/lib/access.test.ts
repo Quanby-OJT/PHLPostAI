@@ -220,6 +220,7 @@ describe("navItems", () => {
 			"Agent inbox",
 			"Transcripts",
 			"Audit log",
+			"Data exports",
 			"Scam Reports",
 			"Scam Patterns",
 			"Deflection KPI",
