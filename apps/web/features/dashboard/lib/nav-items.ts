@@ -118,6 +118,14 @@ export const navItems: readonly DashboardNavItem[] = [
 		requiredPermission: "privacy.exports.create",
 	},
 	{
+		// ADM-7: access and deletion requests for a customer's Session Reference (every action is audited).
+		label: "Privacy requests",
+		href: "/privacy-requests",
+		icon: FolderLibraryIcon,
+		section: "Administration",
+		requiredPermission: "privacy.requests.manage",
+	},
+	{
 		label: "Scam Reports",
 		href: "/scam-reports",
 		icon: CheckmarkBadge01Icon,

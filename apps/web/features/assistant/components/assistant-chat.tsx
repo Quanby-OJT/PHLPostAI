@@ -37,6 +37,7 @@ import {
 	LANGUAGE_LABELS,
 	type HandoffReason,
 } from "../lib/assistant-copy"
+import { MyDataPanel } from "./my-data-panel"
 import { ScamReportAction } from "./scam-report-action"
 
 /** TODO(CHN-1): replace with PHLPost's real privacy notice URL. */
@@ -163,6 +164,7 @@ export function AssistantChat() {
 	const [channelEnabled, setChannelEnabled] = useState(true)
 	const [welcomeText, setWelcomeText] = useState("")
 	const [language, setLanguage] = useState<CustomerLanguage>("en")
+	const [myDataOpen, setMyDataOpen] = useState(false)
 	const endRef = useRef<HTMLDivElement>(null)
 	const inputRef = useRef<HTMLInputElement>(null)
 	const scamInputRef = useRef<HTMLTextAreaElement>(null)
@@ -727,8 +729,22 @@ export function AssistantChat() {
 							</option>
 						))}
 					</select>
+					{accepted ? (
+						<button
+							type="button"
+							onClick={() => setMyDataOpen(open => !open)}
+							aria-expanded={myDataOpen}
+							className="text-primary text-xs underline underline-offset-2"
+						>
+							My data
+						</button>
+					) : null}
 				</div>
 			</header>
+
+			{accepted && myDataOpen ? (
+				<MyDataPanel getSessionToken={ensureSession} onClose={() => setMyDataOpen(false)} />
+			) : null}
 
 			{!accepted ? (
 				<section

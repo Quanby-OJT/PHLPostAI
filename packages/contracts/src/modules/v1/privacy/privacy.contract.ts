@@ -1,6 +1,13 @@
 import { oc } from "@orpc/contract"
 
 import {
+	CreatePrivacyRequestSchema,
+	LookupSessionReferenceResultSchema,
+	LookupSessionReferenceSchema,
+	PrivacyRequestListSchema,
+	PrivacyRequestSchema,
+} from "./privacy-requests.schema.js"
+import {
 	CreateExportBundleRequestSchema,
 	ExportBundleIdSchema,
 	ExportBundleListSchema,
@@ -46,5 +53,46 @@ export const privacyContract = {
 			})
 			.input(ExportBundleIdSchema)
 			.output(ExportBundleSchema),
+	},
+
+	/**
+	 * Access and deletion requests (ADM-7). Every route requires `privacy.requests.manage`.
+	 * Fulfilling a request is a plain Nest route (see PrivacyRequestsController): an
+	 * access request returns a file, which oRPC cannot stream.
+	 */
+	requests: {
+		create: oc
+			.route({
+				method: "POST",
+				path: "/privacy/requests",
+				summary: "Record an access or deletion request",
+				description:
+					"Finds the Customer Session behind the reference and records a request for it. Returns 404 when the reference matches nothing. Requires privacy.requests.manage.",
+				tags: ["Privacy"],
+			})
+			.input(CreatePrivacyRequestSchema)
+			.output(PrivacyRequestSchema),
+
+		list: oc
+			.route({
+				method: "GET",
+				path: "/privacy/requests",
+				summary: "List privacy requests",
+				description: "Most recent first. Requires privacy.requests.manage.",
+				tags: ["Privacy"],
+			})
+			.output(PrivacyRequestListSchema),
+
+		lookup: oc
+			.route({
+				method: "POST",
+				path: "/privacy/requests/lookup",
+				summary: "Check whether a Session Reference has data",
+				description:
+					"Returns only whether any data matches. Discloses nothing else. Requires privacy.requests.manage and is audited.",
+				tags: ["Privacy"],
+			})
+			.input(LookupSessionReferenceSchema)
+			.output(LookupSessionReferenceResultSchema),
 	},
 }
