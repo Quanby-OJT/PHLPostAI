@@ -636,11 +636,16 @@ export class CustomerChatService {
 			answerKind !== "tool" &&
 			(confidence === null || confidence < threshold)
 		if (belowThreshold) answerKind = "uncertain"
-		const found = belowThreshold
-			? sources.length > 0
-				? sources
-				: await this.resolveSources(envelope.retrievedChunks)
-			: []
+		// Weak, uncited retrieval matches are not useful evidence to show as a source.
+		const hasRelevantFallbackEvidence = retrievalScore >= threshold
+		const found =
+			belowThreshold && hasRelevantFallbackEvidence
+				? sources.length > 0
+					? sources
+					: await this.resolveSources(envelope.retrievedChunks)
+				: []
+		const visibleSources = belowThreshold && !hasRelevantFallbackEvidence ? [] : sources
+		const visibleCitations = belowThreshold && !hasRelevantFallbackEvidence ? [] : citations
 		const draftAnswer =
 			input.answerOverride ?? this.localizedAnswer(envelope, answerKind, classification)
 		const evidence = [
@@ -682,8 +687,8 @@ export class CustomerChatService {
 
 		return {
 			answer,
-			sources,
-			citations,
+			sources: visibleSources,
+			citations: visibleCitations,
 			answerKind,
 			confidence,
 			retrievalScore,

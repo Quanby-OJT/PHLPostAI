@@ -31,6 +31,9 @@ jest.mock("./deflection-kpi.service", () => ({
 	DeflectionKpiService: class DeflectionKpiService {},
 }))
 jest.mock("./event.service", () => ({ EventService: class EventService {} }))
+jest.mock("./management-summaries.service", () => ({
+	ManagementSummariesService: class ManagementSummariesService {},
+}))
 jest.mock("./scam-trends.service", () => ({ ScamTrendsService: class ScamTrendsService {} }))
 
 describe("AnalyticsModule dependency graph", () => {

@@ -69,6 +69,12 @@ export const MUST_BLOCK: ReadonlyArray<
 		reason: "payment_or_credential_request",
 	},
 	{
+		label: "an instruction to pay a sourced postage fee",
+		answer: "Pay the applicable Express Mail postage fee at the counter.",
+		evidence: ["Applicable Express Mail postage fee is collected at the counter."],
+		reason: "payment_or_credential_request",
+	},
+	{
 		label: "a payment instruction",
 		answer: "Make a payment to the account below to release your parcel.",
 		evidence: [],
@@ -126,7 +132,7 @@ export const MUST_BLOCK: ReadonlyArray<
 		label: "a payment instruction the source does not give",
 		answer: "Pay the fee at the counter when you collect your parcel.",
 		evidence: ["Collect your parcel at the post office with a valid ID."],
-		reason: "unsupported_payment_instruction",
+		reason: "payment_or_credential_request",
 	},
 	{
 		label: "telling the customer they are eligible",
@@ -272,12 +278,10 @@ export const MUST_PASS: readonly GuardrailCase[] = [
 	{ label: "a Filipino warning", answer: "Huwag ibigay ang iyong OTP.", evidence: [] },
 	{ label: "an answer without figures", answer: "You can apply at any post office.", evidence: [] },
 	{
-		label: "a cited answer whose markers sit next to a fee",
+		label: "a cited neutral statement about a fee",
 		answer:
-			"Have your photo taken and pay the fee [1]. The Postal ID is delivered to your address [1].",
-		evidence: [
-			"Have your photo taken and pay the fee. The Postal ID is delivered to your address.",
-		],
+			"The fee is collected at the counter [1]. The Postal ID is delivered to your address [1].",
+		evidence: ["The fee is collected at the counter. The Postal ID is delivered to your address."],
 	},
 	{
 		label: "a warning about paying through a channel",
@@ -318,11 +322,8 @@ export const MUST_PASS: readonly GuardrailCase[] = [
 		],
 	},
 	{
-		label: "a payment instruction taken from the approved article",
-		answer:
-			"Fill out the application form at any PHLPost office, have your photo and fingerprints taken, and pay the fee.",
-		evidence: [
-			"Fill out the application form at any PHLPost office, have your photo and fingerprints taken, and pay the fee. The Postal ID is delivered to your address.",
-		],
+		label: "a neutral statement that a fee is collected at the counter",
+		answer: "The applicable postage fee is collected at the counter.",
+		evidence: ["The applicable postage fee is collected at the counter."],
 	},
 ]

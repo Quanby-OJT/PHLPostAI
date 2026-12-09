@@ -47,7 +47,7 @@ Required by the TS but outside the development tickets (DevOps, QA, and services
 ## Key constraints
 
 - **Stack.** Quanby `RAG_AI` template: Turborepo + pnpm, Next.js 16 (web and admin), NestJS (API), Python FastAPI RAG service (internal only), Drizzle + PostgreSQL with pgvector, Redis, Better Auth, Zod contracts. The Flutter app in the template is not used.
-- **Timeline.** Twelve weeks from Notice to Proceed; development is weeks 4 to 6, testing weeks 7 to 8 (§6). `TICKETS.md` holds 44 tickets of one to two days each, which is 44 to 88 developer-days against 15 working days of development, so the build needs four to six developers in parallel, starting Release 1 during discovery.
+- **Timeline.** Twelve weeks from Notice to Proceed; development is weeks 4 to 6, testing weeks 7 to 8 (§6). `TICKETS.md` holds 45 tickets of one to two days each, which is 45 to 90 developer-days against 15 working days of development, so the build needs four to six developers in parallel, starting Release 1 during discovery.
 - **Systems of record stay authoritative.** Tracking and other operational data are read through connectors and never copied into a second source of truth (§3.4).
 - **Grounded or silent.** Official information comes only from approved Knowledge Articles, Rate Entries, or a Tracking Connector. With no reliable source, the assistant says so or escalates (§4.9).
 - **No lock-in.** AI model providers, channels, tracking sources, and helpdesk tools each sit behind an interface. The template already routes between OpenAI, Anthropic, and watsonx (§3.4, §3.5, §4.2).
