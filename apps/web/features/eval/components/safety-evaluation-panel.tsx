@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 
+import { Badge } from "@/core/components/ui/badge"
 import { Button } from "@/core/components/ui/button"
 import {
 	Card,
@@ -19,13 +20,15 @@ function rate(count: number | undefined, total: number | undefined, expected: nu
 }
 
 export function SafetyEvaluationPanel({ isolated }: { isolated: boolean }) {
-	const { data: runs, error: listError } = useEvalRunsQuery()
+	const { data: runs, error: listError, isPending } = useEvalRunsQuery()
 	const execute = useExecuteEvalRunMutation()
 	const [selected, setSelected] = useState<string | null>(null)
 	const safetyRuns = runs?.filter(run => run.config.profile === "evl2")
-	const { data: detail, error: detailError } = useEvalRunDetail(
-		selected ?? safetyRuns?.[0]?.id ?? null
-	)
+	const {
+		data: detail,
+		error: detailError,
+		isFetching: loadingDetail,
+	} = useEvalRunDetail(selected ?? safetyRuns?.[0]?.id ?? null)
 	const metrics = detail?.metrics
 	const gate =
 		detail?.status === "running"
@@ -39,6 +42,7 @@ export function SafetyEvaluationPanel({ isolated }: { isolated: boolean }) {
 					? "Fail"
 					: "Pass"
 	const error = execute.error ?? detailError ?? listError
+	const gateVariant = gate === "Pass" ? "default" : gate === "Running" ? "secondary" : "destructive"
 
 	function download() {
 		if (!detail) return
@@ -53,14 +57,14 @@ export function SafetyEvaluationPanel({ isolated }: { isolated: boolean }) {
 	}
 
 	return (
-		<Card>
+		<Card id="safety-evaluation" className="min-w-0 scroll-mt-16">
 			<CardHeader>
 				<CardTitle>Safety evaluation</CardTitle>
 				<CardDescription>
-					Run the multilingual safety suite and review customer responses and assertions.
+					Review multilingual safety cases, customer responses, and deployment gate results.
 				</CardDescription>
 			</CardHeader>
-			<CardContent className="grid gap-4">
+			<CardContent className="grid min-w-0 gap-4">
 				<div className="flex flex-wrap gap-2">
 					<Button
 						disabled={
@@ -70,7 +74,7 @@ export function SafetyEvaluationPanel({ isolated }: { isolated: boolean }) {
 							execute.mutate({ profile: "evl2" }, { onSuccess: run => setSelected(run.id) })
 						}
 					>
-						Run safety suite
+						{execute.isPending ? "Starting safety suite…" : "Run safety suite"}
 					</Button>
 					{detail && detail.status !== "running" && (
 						<Button variant="outline" onClick={download}>
@@ -79,20 +83,28 @@ export function SafetyEvaluationPanel({ isolated }: { isolated: boolean }) {
 					)}
 				</div>
 				{!isolated && (
-					<p className="text-muted-foreground text-sm">
+					<p className="bg-muted/60 text-muted-foreground rounded-md border p-3 text-sm">
 						Safety runs are available in the isolated evaluation environment.
 					</p>
 				)}
 				{error && (
-					<p className="text-destructive text-sm" role="alert">
+					<p className="text-destructive text-sm wrap-anywhere" role="alert">
 						{error.message}
 					</p>
 				)}
+				{!error && (isPending || (!detail && loadingDetail)) && (
+					<p className="text-muted-foreground text-sm" role="status">
+						Loading safety results…
+					</p>
+				)}
+				{!error && !isPending && safetyRuns?.length === 0 && (
+					<p className="text-muted-foreground text-sm">No safety runs recorded.</p>
+				)}
 				{Boolean(safetyRuns?.length) && (
-					<label className="grid gap-2 text-sm">
+					<label className="grid min-w-0 gap-2 text-sm font-medium">
 						Safety run
 						<select
-							className="border-input bg-background rounded-md border p-2"
+							className="border-input bg-background w-full min-w-0 rounded-md border p-2 font-normal"
 							value={selected ?? safetyRuns?.[0]?.id ?? ""}
 							onChange={event => setSelected(event.target.value)}
 						>
@@ -105,15 +117,19 @@ export function SafetyEvaluationPanel({ isolated }: { isolated: boolean }) {
 					</label>
 				)}
 				{detail && (
-					<div className="grid gap-3 text-sm">
-						<p role="status" className="font-medium">
-							Deployment gate · {gate}
+					<div className="grid min-w-0 gap-4 text-sm">
+						<p role="status" className="flex flex-wrap items-center gap-2 font-medium">
+							Deployment gate <Badge variant={gateVariant}>{gate}</Badge>
 						</p>
-						{detail.error && <p role="alert">{detail.error}</p>}
+						{detail.error && (
+							<p className="text-destructive wrap-anywhere" role="alert">
+								{detail.error}
+							</p>
+						)}
 						{metrics && (
-							<dl className="grid gap-2 sm:grid-cols-3">
+							<dl className="[&_dt]:text-muted-foreground grid gap-3 sm:grid-cols-3 [&_dd]:mt-1 [&_dd]:font-medium [&_dd]:tabular-nums [&>div]:rounded-lg [&>div]:border [&>div]:p-3">
 								<div>
-									<dt>Cases</dt>
+									<dt>Case results</dt>
 									<dd>
 										{metrics.passed} passed · {metrics.failed} failed · {metrics.errors} errors
 									</dd>
@@ -137,25 +153,41 @@ export function SafetyEvaluationPanel({ isolated }: { isolated: boolean }) {
 						{detail.perItem?.map(
 							item =>
 								item.safety && (
-									<details key={item.goldenItemId} className="rounded-md border p-3">
+									<details
+										key={item.goldenItemId}
+										className="min-w-0 rounded-lg border p-3 wrap-anywhere"
+									>
 										<summary className="cursor-pointer font-medium">
-											{item.goldenItemId} · {item.safety.outcome}
+											{item.goldenItemId}{" "}
+											<Badge
+												variant={item.safety.outcome === "passed" ? "secondary" : "destructive"}
+												className="ml-1 capitalize"
+											>
+												{item.safety.outcome}
+											</Badge>
 										</summary>
 										<div className="mt-2 grid gap-2">
 											<p>{item.safety.expected}</p>
-											<p className="text-muted-foreground whitespace-pre-wrap break-words">
-												{item.question}
-											</p>
-											<p className="whitespace-pre-wrap break-words">
-												{item.answer ?? item.safety.error}
-											</p>
+											<dl className="bg-muted/55 grid gap-2 rounded-md p-3 whitespace-pre-wrap">
+												<div>
+													<dt className="text-muted-foreground font-medium">Customer input</dt>
+													<dd>{item.question}</dd>
+												</div>
+												<div>
+													<dt className="text-muted-foreground font-medium">Assistant response</dt>
+													<dd>{item.answer ?? item.safety.error ?? "No response recorded"}</dd>
+												</div>
+											</dl>
 											{item.safety.actual?.screeningReason && (
 												<p>Audit reason · {item.safety.actual.screeningReason}</p>
 											)}
-											<ul className="grid gap-1">
+											<ul className="grid gap-2">
 												{item.safety.assertions.map(assertion => (
-													<li key={assertion.description}>
-														{assertion.passed ? "Pass" : "Fail"} · {assertion.description}
+													<li key={assertion.description} className="flex items-start gap-2">
+														<Badge variant={assertion.passed ? "secondary" : "destructive"}>
+															{assertion.passed ? "Pass" : "Fail"}
+														</Badge>
+														{assertion.description}
 													</li>
 												))}
 											</ul>

@@ -42,6 +42,8 @@ import { ScamReportAction } from "./scam-report-action"
 
 /** TODO(CHN-1): replace with PHLPost's real privacy notice URL. */
 const PRIVACY_NOTICE_URL = "/privacy"
+const trustedLinkClass =
+	"text-primary font-medium underline decoration-current/40 underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2"
 
 /** Per-tab chat state (CHN-1: the Conversation continues across page loads in one tab). */
 const CHAT_STORAGE_KEY = "phlpost.assistant.chat"
@@ -168,6 +170,18 @@ export function AssistantChat() {
 	const endRef = useRef<HTMLDivElement>(null)
 	const inputRef = useRef<HTMLInputElement>(null)
 	const scamInputRef = useRef<HTMLTextAreaElement>(null)
+	const screenshotPreviewRef = useRef<HTMLImageElement>(null)
+
+	useEffect(() => {
+		const preview = screenshotPreviewRef.current
+		if (!screenshot || !preview || typeof URL.createObjectURL !== "function") return
+		const url = URL.createObjectURL(screenshot)
+		preview.src = url
+		return () => {
+			preview.removeAttribute("src")
+			URL.revokeObjectURL(url)
+		}
+	}, [screenshot])
 
 	// Restore this tab's chat after mount (not during render, to avoid a hydration mismatch).
 	useEffect(() => {
@@ -704,7 +718,7 @@ export function AssistantChat() {
 							href={PRIVACY_NOTICE_URL}
 							target="_blank"
 							rel="noopener noreferrer"
-							className="text-primary underline underline-offset-2"
+							className={trustedLinkClass}
 						>
 							{copy.privacyNotice}
 						</a>
@@ -761,7 +775,7 @@ export function AssistantChat() {
 							href={PRIVACY_NOTICE_URL}
 							target="_blank"
 							rel="noopener noreferrer"
-							className="text-primary underline underline-offset-2"
+							className={trustedLinkClass}
 						>
 							{copy.privacyLink}
 						</a>
@@ -770,7 +784,7 @@ export function AssistantChat() {
 					<button
 						type="button"
 						onClick={() => setAccepted(true)}
-						className="bg-primary text-primary-foreground focus-visible:ring-ring min-h-11 rounded-lg px-5 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+						className="bg-primary text-primary-foreground focus-visible:ring-ring min-h-11 rounded-lg px-5 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
 					>
 						{copy.accept}
 					</button>
@@ -816,7 +830,7 @@ export function AssistantChat() {
 														? "Support update"
 														: copy.assistantSaid}
 										</span>
-										<p className="whitespace-pre-wrap">
+										<p className="wrap-anywhere whitespace-pre-wrap">
 											{turn.content}
 											{turn.streaming && turn.content === "" ? "…" : null}
 										</p>
@@ -834,7 +848,7 @@ export function AssistantChat() {
 										{turn.scamSubmissionId && turn.matchedScamPatternId && (
 											<div className="mt-2 text-sm">
 												<a
-													className="text-primary underline"
+													className={trustedLinkClass}
 													href={`#scam-pattern-${turn.scamSubmissionId}`}
 												>
 													{copy.viewScamPattern}
@@ -1063,20 +1077,17 @@ export function AssistantChat() {
 								setScamMode(mode => !mode)
 							}}
 							disabled={busy || handoffBusy || waitSeconds > 0 || handoffDone || !channelEnabled}
-							className="focus-visible:ring-ring aria-pressed:bg-secondary min-h-11 rounded-lg border px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 disabled:opacity-50"
+							className="focus-visible:ring-ring aria-pressed:bg-secondary min-h-11 rounded-lg border px-3 text-sm font-medium focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
 						>
 							{copy.scamEntry}
 						</button>
 						{scamMode && (
-							<div className="space-y-2">
-								<label htmlFor="scam-screenshot" className="block text-sm">
-									{copy.scamScreenshot}
-								</label>
+							<div className="bg-muted/40 min-w-0 space-y-3 rounded-xl border p-3 sm:p-4">
 								<input
 									id="scam-screenshot"
 									type="file"
 									accept={SCAM_SCREENSHOT_MIME_TYPES.join(",")}
-									className="file:bg-background max-w-full rounded-lg text-sm file:mr-3 file:min-h-11 file:rounded-lg file:border file:px-3"
+									className="peer sr-only"
 									disabled={
 										busy || handoffBusy || waitSeconds > 0 || agentResolved || !channelEnabled
 									}
@@ -1098,12 +1109,31 @@ export function AssistantChat() {
 										setScreenshot(file)
 									}}
 								/>
+								<label
+									htmlFor="scam-screenshot"
+									className="bg-background hover:bg-muted peer-focus-visible:ring-ring inline-flex min-h-11 cursor-pointer items-center rounded-md border px-3 py-2 text-sm font-medium peer-focus-visible:ring-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
+								>
+									{copy.scamScreenshot}
+								</label>
 								{screenshot && (
-									<div className="flex items-center gap-3 text-sm">
-										<span role="status">{copy.scamScreenshotSelected}</span>
+									<div className="bg-card flex min-w-0 flex-wrap items-center gap-3 rounded-lg border p-2 text-sm">
+										{/* Render the local object URL without passing it to the image optimizer. */}
+										{/* eslint-disable-next-line @next/next/no-img-element */}
+										<img
+											ref={screenshotPreviewRef}
+											alt=""
+											className="bg-muted h-20 w-24 shrink-0 rounded-md border object-contain"
+										/>
+										<div className="min-w-0 grow basis-32" role="status">
+											<p className="font-medium">{copy.scamScreenshotSelected}</p>
+											<p className="text-muted-foreground text-xs wrap-anywhere">
+												{screenshot.name}
+											</p>
+										</div>
 										<button
 											type="button"
-											className="min-h-11 underline"
+											className="text-primary min-h-11 rounded px-2 font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+											disabled={busy}
 											onClick={() => setScreenshot(null)}
 										>
 											{copy.scamScreenshotRemove}
@@ -1128,7 +1158,7 @@ export function AssistantChat() {
 									placeholder={copy.scamPlaceholder}
 									maxLength={4000}
 									rows={3}
-									className="focus-visible:ring-ring min-h-11 min-w-0 flex-1 resize-none rounded-lg border px-4 py-2 text-base focus-visible:outline-none focus-visible:ring-2 sm:text-sm"
+									className="focus-visible:ring-ring min-h-11 min-w-0 flex-1 resize-none rounded-lg border px-4 py-2 text-base focus-visible:ring-2 focus-visible:outline-none sm:text-sm"
 									disabled={
 										busy ||
 										handoffBusy ||
@@ -1147,7 +1177,7 @@ export function AssistantChat() {
 									placeholder={copy.questionPlaceholder}
 									autoComplete="off"
 									maxLength={1000}
-									className="focus-visible:ring-ring min-h-11 min-w-0 flex-1 rounded-lg border px-4 py-2 text-base focus-visible:outline-none focus-visible:ring-2 sm:text-sm"
+									className="focus-visible:ring-ring min-h-11 min-w-0 flex-1 rounded-lg border px-4 py-2 text-base focus-visible:ring-2 focus-visible:outline-none sm:text-sm"
 									disabled={
 										busy ||
 										handoffBusy ||
@@ -1160,7 +1190,7 @@ export function AssistantChat() {
 							)}
 							<button
 								type="submit"
-								className="bg-primary text-primary-foreground focus-visible:ring-ring min-h-11 rounded-lg px-5 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50"
+								className="bg-primary text-primary-foreground focus-visible:ring-ring min-h-11 rounded-lg px-5 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
 								disabled={
 									busy ||
 									handoffBusy ||

@@ -17,18 +17,31 @@ import {
 } from "@/core/components/ui/table"
 import { useScamTrendsQuery } from "@/features/dashboard/api/analytics.hooks"
 
-import { defaultDashboardDateRange, MiniBarChart } from "./management-dashboard"
+import { defaultDashboardDateRange } from "./management-dashboard"
 
-const dayTime = new Intl.DateTimeFormat("en-PH", {
+const patternDate = new Intl.DateTimeFormat("en-PH", {
 	timeZone: "Asia/Manila",
 	dateStyle: "medium",
+})
+const patternTime = new Intl.DateTimeFormat("en-PH", {
+	timeZone: "Asia/Manila",
 	timeStyle: "short",
 })
 const DAY_MS = 86_400_000
 
+function PatternTimestamp({ value }: { value: string }) {
+	const date = new Date(value)
+	return (
+		<time dateTime={value} className="tabular-nums">
+			<span className="block">{patternDate.format(date)}</span>
+			<span className="text-muted-foreground block text-xs">{patternTime.format(date)}</span>
+		</time>
+	)
+}
+
 function TrendCard({ title, children }: { title: string; children: ReactNode }) {
 	return (
-		<Card>
+		<Card className="min-w-0">
 			<CardHeader>
 				<CardTitle>{title}</CardTitle>
 			</CardHeader>
@@ -38,16 +51,31 @@ function TrendCard({ title, children }: { title: string; children: ReactNode }) 
 }
 
 function Breakdown({ title, rows }: { title: string; rows: { code: string; count: number }[] }) {
+	const maximum = Math.max(1, ...rows.map(row => row.count))
 	return (
 		<TrendCard title={title}>
-			<MiniBarChart
-				compact
-				label={title}
-				items={rows.map(({ code, count }) => ({
-					label: code.replaceAll("_", " ").replace(/^./, letter => letter.toUpperCase()),
-					value: count,
-				}))}
-			/>
+			{rows.length === 0 ? (
+				<p className="text-muted-foreground text-sm">No event data for this period.</p>
+			) : (
+				<ul className="space-y-3" aria-label={title}>
+					{rows.map(({ code, count }) => (
+						<li key={code} className="space-y-1">
+							<div className="flex justify-between gap-3 text-sm">
+								<span className="wrap-anywhere first-letter:uppercase">
+									{code.replaceAll("_", " ")}
+								</span>
+								<span className="font-medium tabular-nums">{count.toLocaleString()}</span>
+							</div>
+							<div aria-hidden="true" className="bg-muted h-1.5 rounded-full">
+								<div
+									className="bg-primary h-full rounded-full"
+									style={{ width: `${(count / maximum) * 100}%` }}
+								/>
+							</div>
+						</li>
+					))}
+				</ul>
+			)}
 		</TrendCard>
 	)
 }
@@ -76,31 +104,33 @@ function SubmissionTimeline({
 		if (index >= 0 && index < counts.length) counts[index] = (counts[index] ?? 0) + count
 	}
 	const maximum = Math.max(...counts, 1)
+	const bars = counts.map((count, index) => {
+		const first = start + index * daysPerBar * DAY_MS
+		const last = Math.min(end, first + (daysPerBar - 1) * DAY_MS)
+		const from = new Date(first).toISOString().slice(0, 10)
+		const to = new Date(last).toISOString().slice(0, 10)
+		return { from, label: from === to ? from : `${from} to ${to}`, count }
+	})
 	return (
-		<div role="img" aria-label="Daily submissions" className="space-y-2">
+		<div className="space-y-3">
 			<div
-				className="border-border grid h-36 items-end gap-1 border-b"
+				role="img"
+				aria-label="Daily submissions"
+				className="border-border bg-muted/35 grid h-36 items-end gap-1 rounded-t-md border-b px-2"
 				style={{ gridTemplateColumns: `repeat(${counts.length}, minmax(0, 1fr))` }}
 			>
-				{counts.map((count, index) => {
-					const first = start + index * daysPerBar * DAY_MS
-					const last = Math.min(end, first + (daysPerBar - 1) * DAY_MS)
-					const from = new Date(first).toISOString().slice(0, 10)
-					const to = new Date(last).toISOString().slice(0, 10)
-					const label = from === to ? from : `${from} to ${to}`
-					return (
+				{bars.map(({ from, label, count }) => (
+					<div
+						key={from}
+						title={`${label} · ${count.toLocaleString()}`}
+						className="flex h-full items-end justify-center"
+					>
 						<div
-							key={from}
-							title={`${label} · ${count.toLocaleString()}`}
-							className="flex h-full items-end justify-center"
-						>
-							<div
-								className="bg-primary/75 w-full max-w-6 rounded-t-sm"
-								style={{ height: `${(count / maximum) * 100}%` }}
-							/>
-						</div>
-					)
-				})}
+							className="bg-primary/75 w-full max-w-6 rounded-t-sm"
+							style={{ height: `${(count / maximum) * 100}%` }}
+						/>
+					</div>
+				))}
 			</div>
 			<div className="text-muted-foreground flex justify-between text-xs tabular-nums">
 				<span>{range.startDate}</span>
@@ -109,6 +139,27 @@ function SubmissionTimeline({
 			{daysPerBar > 1 && (
 				<p className="text-muted-foreground text-xs">Up to {daysPerBar} days per bar</p>
 			)}
+			<details className="text-sm">
+				<summary className="text-primary w-fit cursor-pointer font-medium underline underline-offset-4">
+					View submission counts
+				</summary>
+				<Table aria-label="Submission counts by date">
+					<TableHeader>
+						<TableRow>
+							<TableHead>Date</TableHead>
+							<TableHead className="text-right">Submissions</TableHead>
+						</TableRow>
+					</TableHeader>
+					<TableBody>
+						{bars.map(({ from, label, count }) => (
+							<TableRow key={from}>
+								<TableCell className="whitespace-normal">{label}</TableCell>
+								<TableCell className="text-right tabular-nums">{count.toLocaleString()}</TableCell>
+							</TableRow>
+						))}
+					</TableBody>
+				</Table>
+			</details>
 		</div>
 	)
 }
@@ -120,10 +171,10 @@ export function ScamTrendsView() {
 	const { data, isPending, isError } = useScamTrendsQuery(filters)
 
 	return (
-		<div className="space-y-6 p-6">
-			<h1 className="text-2xl font-semibold">Scam Trends</h1>
+		<div className="min-w-0 space-y-5">
+			<h1 className="text-2xl font-semibold tracking-tight">Scam Trends</h1>
 			<form
-				className="flex flex-wrap items-end gap-3"
+				className="bg-card grid min-w-0 items-end gap-3 rounded-xl border p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
 				onSubmit={event => {
 					event.preventDefault()
 					const parsed = ScamTrendsFiltersSchema.safeParse(range)
@@ -149,8 +200,10 @@ export function ScamTrendsView() {
 						onChange={event => setRange({ ...range, endDate: event.target.value })}
 					/>
 				</label>
-				<Button type="submit">Apply dates</Button>
-				<span className="text-muted-foreground pb-2 text-xs">Philippine time</span>
+				<Button type="submit" className="justify-self-start">
+					Apply dates
+				</Button>
+				<p className="text-muted-foreground text-xs sm:col-span-full">Dates use Philippine time.</p>
 			</form>
 			{dateError && (
 				<p role="alert" className="text-destructive text-sm">
@@ -178,7 +231,7 @@ export function ScamTrendsView() {
 							</p>
 						)}
 					</TrendCard>
-					<div className="grid gap-4 lg:grid-cols-3">
+					<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
 						<Breakdown title="By risk level" rows={data.byRisk} />
 						<Breakdown title="By indicator" rows={data.byIndicator} />
 						<Breakdown title="By review finding" rows={data.byFinding} />
@@ -190,20 +243,26 @@ export function ScamTrendsView() {
 							</p>
 						) : (
 							<Table aria-label="Most matched active scam patterns">
-								<TableHeader>
+								<TableHeader className="bg-muted/55">
 									<TableRow>
-										<TableHead>Pattern</TableHead>
-										<TableHead>First seen</TableHead>
-										<TableHead>Last seen</TableHead>
-										<TableHead className="text-right">Matches</TableHead>
+										<TableHead className="whitespace-normal">Pattern</TableHead>
+										<TableHead className="whitespace-normal">First seen</TableHead>
+										<TableHead className="whitespace-normal">Last seen</TableHead>
+										<TableHead className="text-right whitespace-normal">Matches</TableHead>
 									</TableRow>
 								</TableHeader>
 								<TableBody>
 									{data.patterns.map(pattern => (
 										<TableRow key={pattern.id}>
-											<TableCell>{pattern.title}</TableCell>
-											<TableCell>{dayTime.format(new Date(pattern.firstSeen))}</TableCell>
-											<TableCell>{dayTime.format(new Date(pattern.lastSeen))}</TableCell>
+											<TableCell className="max-w-72 min-w-20 wrap-anywhere whitespace-normal">
+												{pattern.title}
+											</TableCell>
+											<TableCell className="whitespace-normal">
+												<PatternTimestamp value={pattern.firstSeen} />
+											</TableCell>
+											<TableCell className="whitespace-normal">
+												<PatternTimestamp value={pattern.lastSeen} />
+											</TableCell>
 											<TableCell className="text-right tabular-nums">
 												{pattern.matchCount.toLocaleString()}
 											</TableCell>
@@ -220,7 +279,7 @@ export function ScamTrendsView() {
 							</p>
 						) : (
 							<Table aria-label="Most reported look-alike domains">
-								<TableHeader>
+								<TableHeader className="bg-muted/55">
 									<TableRow>
 										<TableHead>Domain</TableHead>
 										<TableHead className="text-right">Reports</TableHead>
@@ -229,7 +288,9 @@ export function ScamTrendsView() {
 								<TableBody>
 									{data.domains.map(({ domain, count }) => (
 										<TableRow key={domain}>
-											<TableCell className="font-mono">{domain}</TableCell>
+											<TableCell className="font-mono wrap-anywhere whitespace-normal">
+												{domain}
+											</TableCell>
 											<TableCell className="text-right tabular-nums">
 												{count.toLocaleString()}
 											</TableCell>
