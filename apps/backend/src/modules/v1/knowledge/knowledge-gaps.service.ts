@@ -17,9 +17,9 @@ import {
 	clusterQuestions,
 	closestMatch,
 	cosine,
+	KNOWN_GROUP_THRESHOLD,
 	MAX_EXAMPLES,
 	meanVector,
-	SIMILARITY_THRESHOLD,
 } from "./knowledge-gaps.clustering"
 import {
 	KnowledgeGapsRepository,
@@ -215,7 +215,8 @@ export class KnowledgeGapsService {
 				known.filter(
 					group =>
 						group.row.category === cluster.category && group.row.language === cluster.language
-				)
+				),
+				KNOWN_GROUP_THRESHOLD
 			)
 			if (!match) {
 				open.push({
@@ -249,7 +250,7 @@ export class KnowledgeGapsService {
 				return answered.some(
 					question =>
 						question.askedAt > approvedAt &&
-						cosine(group.centroid, vectorOf(question.text)) >= SIMILARITY_THRESHOLD
+						cosine(group.centroid, vectorOf(question.text)) >= KNOWN_GROUP_THRESHOLD
 				)
 			})
 			.map(group => group.row.id)
