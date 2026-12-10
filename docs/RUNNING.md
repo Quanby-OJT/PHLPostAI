@@ -263,11 +263,15 @@ language and up to five example questions, already masked when they were stored.
 
 Grouping embeds the masked questions through the RAG service
 (`POST /internal/knowledge/gaps/embed`, nothing stored) and joins each question
-to the closest group in the same category and language whose average is at
-least 0.75 cosine similar. The job runs hourly; **Regroup now** runs it at once
+to the closest group in the same language whose average is at least 0.6
+cosine similar (reworded questions on one topic score about 0.6 to 0.9). A group
+can hold questions classified into different categories and shows the most
+common one. The job runs hourly; **Regroup now** runs it at once
 and is audited as `knowledge.gaps.rebuilt`. Open groups are rebuilt each run;
 groups in progress keep their draft and absorb matching new questions; resolved
-groups keep their state.
+groups keep their state. Matching a new group to one in progress or resolved is
+stricter (same category and language, at least 0.75), so a new topic is not
+absorbed by an older one.
 
 Users who also hold `knowledge.articles.manage` see **Draft article** on an open
 group. It creates a Knowledge Article draft titled with the group's label,

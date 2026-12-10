@@ -43,14 +43,26 @@ describe("knowledge gap clustering (KB-3)", () => {
 		expect(clusters[1]?.questionCount).toBe(1)
 	})
 
-	it("never mixes categories or languages in one group", () => {
+	it("never mixes languages in one group", () => {
 		const clusters = clusterQuestions([
 			question("How do I renew?", RENEW, "postal-id", "en"),
 			question("Paano mag-renew?", RENEW, "postal-id", "fil"),
-			question("Renewal fee?", RENEW, "rates", "en"),
 		])
 
-		expect(clusters).toHaveLength(3)
+		expect(clusters).toHaveLength(2)
+	})
+
+	it("groups one topic even when questions were classified differently, using the most common category", () => {
+		const clusters = clusterQuestions([
+			question("How do I rent a PO Box?", OFFICE, "service-info"),
+			question("PO Box requirements?", OFFICE, "other"),
+			question("Can I get a PO Box here?", OFFICE, "service-info"),
+		])
+
+		expect(clusters).toHaveLength(1)
+		expect(clusters[0]).toEqual(
+			expect.objectContaining({ category: "service-info", questionCount: 3 })
+		)
 	})
 
 	it("lists each example once, at most five, and labels the group with its most typical question", () => {

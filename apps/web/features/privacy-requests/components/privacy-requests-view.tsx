@@ -98,7 +98,7 @@ export function PrivacyRequestsView({ canManage }: { canManage: boolean }) {
 		setError(null)
 		setNotice(null)
 		try {
-			const request = await createMutation.mutateAsync({ kind, reference: reference })
+			const request = await createMutation.mutateAsync({ kind, reference })
 			setNotice(`${KIND_LABELS[request.kind]} request recorded.`)
 		} catch (caught) {
 			setError(caught instanceof Error ? caught.message : "The request could not be recorded.")
@@ -223,7 +223,9 @@ export function PrivacyRequestsView({ canManage }: { canManage: boolean }) {
 								<TableCell>
 									<Badge variant="outline">{STATUS_LABELS[request.status]}</Badge>
 								</TableCell>
-								<TableCell className="max-w-md text-xs">{describeResult(request.result, request.kind)}</TableCell>
+								<TableCell className="max-w-md text-xs">
+									{describeResult(request.result, request.kind)}
+								</TableCell>
 								<TableCell className="text-right">
 									{request.status === "received" && request.kind === "access" ? (
 										<Button

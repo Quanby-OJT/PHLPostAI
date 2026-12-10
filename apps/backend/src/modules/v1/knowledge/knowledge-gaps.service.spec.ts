@@ -172,6 +172,27 @@ describe("KnowledgeGapsService (KB-3)", () => {
 			expect(applied()).toEqual({ open: [], updates: [], resolvedIds: [] })
 		})
 
+		it("opens a new group when it only loosely matches a resolved one", async () => {
+			gateway.embedGapQuestions.mockImplementation(async ({ texts }: { texts: string[] }) => ({
+				embeddingModel: "test",
+				embeddings: texts.map(text => (/box/i.test(text) ? [0.7, 0.714] : [1, 0])),
+			}))
+			repository.listByStatus.mockResolvedValue([
+				gapRow({
+					status: "resolved",
+					examplesMasked: ["What are the requirements for a Postal ID?"],
+				}),
+			])
+			repository.unansweredQuestions.mockResolvedValue([
+				question("How do I rent a post office box?"),
+				question("Requirements for a post office box?"),
+			])
+
+			await service().rebuild()
+
+			expect(applied().open).toEqual([expect.objectContaining({ questionCount: 2 })])
+		})
+
 		it("audits a rebuild a person started, but not the hourly job", async () => {
 			await service().rebuild(ACTOR)
 			expect(audit.writeAudit).toHaveBeenCalledWith(

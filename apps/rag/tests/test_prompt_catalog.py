@@ -30,12 +30,17 @@ def _find(entries, module, name):
 
 
 def _system_message_nodes(tree):
-    """Independent scan (not the extractor's): dict messages and LangChain tuples with role system."""
+    """Independent scan (not the extractor's): dict messages and system role tuples."""
     found = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Dict):
-            keys = {k.value: v for k, v in zip(node.keys, node.values) if isinstance(k, ast.Constant)}
-            if isinstance(keys.get("role"), ast.Constant) and keys["role"].value == "system" and "content" in keys:
+            keys = {
+                k.value: v
+                for k, v in zip(node.keys, node.values, strict=True)
+                if isinstance(k, ast.Constant)
+            }
+            role = keys.get("role")
+            if isinstance(role, ast.Constant) and role.value == "system" and "content" in keys:
                 found.append(node.lineno)
         if isinstance(node, ast.Tuple) and len(node.elts) == 2:
             first = node.elts[0]
@@ -53,9 +58,13 @@ def test_every_system_message_in_the_rag_service_is_exported():
     entries = _entries()
     for path in sorted((RAG / "app").glob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-        exported_lines = {e.line for e in entries if e.module == f"app/{path.name}" and e.kind == "system_prompt"}
+        exported_lines = {
+            e.line for e in entries if e.module == f"app/{path.name}" and e.kind == "system_prompt"
+        }
         for line in _system_message_nodes(tree):
-            assert line in exported_lines, f"{path.name}:{line} sends a system prompt that the catalog does not export"
+            assert line in exported_lines, (
+                f"{path.name}:{line} sends a system prompt that the catalog does not export"
+            )
 
 
 def test_vision_screenshot_prompt_is_exported_verbatim():
@@ -64,7 +73,8 @@ def test_vision_screenshot_prompt_is_exported_verbatim():
     value = next(
         ast.literal_eval(node.value)
         for node in tree.body
-        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "_VISION_SYSTEM" for t in node.targets)
+        if isinstance(node, ast.Assign)
+        and any(isinstance(t, ast.Name) and t.id == "_VISION_SYSTEM" for t in node.targets)
     )
     entry = _find(_entries(), "app/scam_screenshot.py", "_VISION_SYSTEM")
     assert entry.kind == "system_prompt"
@@ -74,20 +84,31 @@ def test_vision_screenshot_prompt_is_exported_verbatim():
 def test_scam_assessment_prompt_is_exported_with_all_of_its_text():
     source = (RAG / "app" / "scam_assessment.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
-    assessment = next(n for n in ast.walk(tree) if isinstance(n, ast.AsyncFunctionDef) and n.name == "assess_submission")
+    assessment = next(
+        n
+        for n in ast.walk(tree)
+        if isinstance(n, ast.AsyncFunctionDef) and n.name == "assess_submission"
+    )
     assign = next(
         n
         for n in ast.walk(assessment)
-        if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "system" for t in n.targets)
+        if isinstance(n, ast.Assign)
+        and any(isinstance(t, ast.Name) and t.id == "system" for t in n.targets)
     )
-    literal_parts = [c.value.strip() for c in ast.walk(assign.value) if isinstance(c, ast.Constant) and isinstance(c.value, str)]
+    literal_parts = [
+        c.value.strip()
+        for c in ast.walk(assign.value)
+        if isinstance(c, ast.Constant) and isinstance(c.value, str)
+    ]
     literal_parts = [p for p in literal_parts if p]
     assert literal_parts, "the scam assessment prompt has no literal text to check"
 
     entry = _find(_entries(), "app/scam_assessment.py", "assess_submission")
     assert entry.kind == "system_prompt"
     for part in literal_parts:
-        assert part in entry.value, f"scam assessment prompt text missing from the export: {part[:60]!r}"
+        assert part in entry.value, (
+            f"scam assessment prompt text missing from the export: {part[:60]!r}"
+        )
     # The submission is data filled in at runtime, so the entry must say so.
     assert entry.dynamic is True
 
@@ -102,7 +123,13 @@ def test_prompts_built_from_runtime_data_keep_their_placeholders():
 
 def test_named_prompt_constants_are_exported():
     names = {e.name for e in _entries()}
-    for expected in ["_SYSTEM_PROMPT", "_GROUNDED_SYSTEM_PROMPT", "_GRADE_SYSTEM_PROMPT", "_CAPTION_SYSTEM_PROMPT", "_VISION_SYSTEM"]:
+    for expected in [
+        "_SYSTEM_PROMPT",
+        "_GROUNDED_SYSTEM_PROMPT",
+        "_GRADE_SYSTEM_PROMPT",
+        "_CAPTION_SYSTEM_PROMPT",
+        "_VISION_SYSTEM",
+    ]:
         if expected == "_SYSTEM_PROMPT":
             continue  # used inside build_grounded_prompt; exported through that site
         assert expected in names, f"{expected} is not exported"

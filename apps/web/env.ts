@@ -55,6 +55,7 @@ export const env = createEnv({
 	server: {
 		INTERNAL_API_BASE_URL: z.url().optional(),
 		EVL1_LOCAL_UI: optionalBooleanFromEnv,
+		EVL2_MODE: z.string().optional(),
 		VERCEL_GIT_COMMIT_SHA: z.string().optional(),
 		GITHUB_SHA: z.string().optional(),
 		GIT_COMMIT_SHA: z.string().optional(),
@@ -132,6 +133,7 @@ export const env = createEnv({
 		NODE_ENV: process.env.NODE_ENV,
 		INTERNAL_API_BASE_URL: process.env.INTERNAL_API_BASE_URL,
 		EVL1_LOCAL_UI: process.env.EVL1_LOCAL_UI,
+		EVL2_MODE: process.env.EVL2_MODE,
 		VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA,
 		GITHUB_SHA: process.env.GITHUB_SHA,
 		GIT_COMMIT_SHA: process.env.GIT_COMMIT_SHA,

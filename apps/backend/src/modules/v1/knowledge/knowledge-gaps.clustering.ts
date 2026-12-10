@@ -3,8 +3,14 @@
  * questions (no new model). Pure functions so the grouping is testable without a provider.
  */
 
-/** Cosine similarity at or above this puts two questions in the same group. */
-export const SIMILARITY_THRESHOLD = 0.75
+/**
+ * Cosine similarity at or above this puts two questions in the same group. Reworded
+ * questions on one topic score about 0.6 to 0.9 with the template embedding model;
+ * unrelated questions score well below.
+ */
+export const SIMILARITY_THRESHOLD = 0.6
+/** Stricter match to a group in progress or resolved, so a new topic is not absorbed by an old one. */
+export const KNOWN_GROUP_THRESHOLD = 0.75
 export const MAX_EXAMPLES = 5
 const MAX_LABEL_LENGTH = 120
 
@@ -49,6 +55,15 @@ export function meanVector(vectors: readonly (readonly number[])[]): number[] {
 	return sum.map(value => value / vectors.length)
 }
 
+/** The most frequent value; ties go to the one seen first. */
+function mostCommon(values: readonly string[]): string {
+	const counts = new Map<string, number>()
+	for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
+	let best = values[0] ?? "other"
+	for (const [value, count] of counts) if (count > (counts.get(best) ?? 0)) best = value
+	return best
+}
+
 function normalized(text: string): string {
 	return text.trim().replace(/\s+/g, " ").toLocaleLowerCase()
 }
@@ -59,15 +74,17 @@ function shorten(text: string): string {
 }
 
 /**
- * Groups questions by category and language, then joins each question to the most
- * similar group whose centroid meets the threshold, or starts a new group.
- * Largest groups first; the label is the question closest to the group's centroid.
+ * Groups questions within one language, joining each question to the most similar
+ * group whose centroid meets the threshold, or starting a new group. Category is not
+ * a boundary, since the same topic can be classified differently; a group takes its
+ * most common category. Largest groups first; the label is the question closest to
+ * the group's centroid.
  */
 export function clusterQuestions(
 	questions: readonly EmbeddedQuestion[],
 	threshold = SIMILARITY_THRESHOLD
 ): QuestionCluster[] {
-	const groups: { category: string; language: string; members: EmbeddedQuestion[] }[] = []
+	const groups: { language: string; members: EmbeddedQuestion[] }[] = []
 	// Running sums: cosine ignores scale, so a sum compares like the mean without recomputing it.
 	const sums: number[][] = []
 
@@ -75,7 +92,7 @@ export function clusterQuestions(
 		let best = -1
 		let bestScore = threshold
 		groups.forEach((group, index) => {
-			if (group.category !== question.category || group.language !== question.language) return
+			if (group.language !== question.language) return
 			const score = cosine(sums[index] ?? [], question.vector)
 			if (score >= bestScore) {
 				best = index
@@ -83,7 +100,7 @@ export function clusterQuestions(
 			}
 		})
 		if (best === -1) {
-			groups.push({ category: question.category, language: question.language, members: [question] })
+			groups.push({ language: question.language, members: [question] })
 			sums.push([...question.vector])
 		} else {
 			groups[best]!.members.push(question)
@@ -110,7 +127,7 @@ export function clusterQuestions(
 				if (examples.length === MAX_EXAMPLES) break
 			}
 			return {
-				category: group.category,
+				category: mostCommon(group.members.map(member => member.category)),
 				language: group.language,
 				label: shorten(ranked[0]?.text ?? ""),
 				questionCount: group.members.length,
