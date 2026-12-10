@@ -5,6 +5,7 @@ import { AssistantModule } from "@/modules/v1/assistant/assistant.module"
 import { RagGatewayService } from "@/modules/v1/corpus/rag-gateway.service"
 import { EscalationService } from "@/modules/v1/escalations/escalation.service"
 import { KnowledgeModule } from "@/modules/v1/knowledge/knowledge.module"
+import { PrivacyRequestsModule } from "@/modules/v1/privacy-requests/privacy-requests.module"
 import { RatesModule } from "@/modules/v1/rates/rates.module"
 import { TrackingModule } from "@/modules/v1/tracking/tracking.module"
 
@@ -15,6 +16,7 @@ import { AllowedOriginGuard } from "./allowed-origin.guard"
 import { ChannelsService } from "./channels.service"
 import { ConversationService } from "./conversation.service"
 import { CustomerChatService } from "./customer-chat.service"
+import { CustomerPrivacyController } from "./customer-privacy.controller"
 import { CustomerSessionService } from "./customer-session.service"
 import { CustomerController } from "./customer.controller"
 import { ScamAssessmentService } from "./scam-assessment.service"
@@ -41,8 +43,9 @@ import { ScamAssessmentService } from "./scam-assessment.service"
 		RatesModule,
 		ScamPatternsModule,
 		HandoffConnectorsModule,
+		PrivacyRequestsModule,
 	],
-	controllers: [CustomerController],
+	controllers: [CustomerController, CustomerPrivacyController],
 	providers: [
 		CustomerSessionService,
 		ConversationService,

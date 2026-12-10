@@ -9,7 +9,12 @@ import {
 	type AnyPgColumn,
 } from "drizzle-orm/pg-core"
 
-import type { GoldenAnswerQuality } from "@repo/contracts"
+import type {
+	GoldenAnswerQuality,
+	PrivacyRequestKind,
+	PrivacyRequestResult,
+	PrivacyRequestStatus,
+} from "@repo/contracts"
 
 import { createTable } from "./utils/table.js"
 
@@ -439,6 +444,9 @@ export const channels = createTable("channels", t => ({
 export const customerSessions = createTable("customer_sessions", t => ({
 	id: t.uuid("id").primaryKey().defaultRandom(),
 	tokenHash: t.text("token_hash").notNull().unique(),
+	// ADM-7: SHA-256 of the session's support reference (the customer's "my data"
+	// reference). Null until issued; cleared when a deletion removes the session's data.
+	referenceHash: t.text("reference_hash").unique(),
 	channelCode: t.text("channel_code").notNull().default("web"),
 	language: t.text("language").notNull().default("en"),
 	consentedAt: t.timestamp("consented_at", { withTimezone: true }),
@@ -1573,6 +1581,36 @@ export const exportBundles = createTable(
 		check(
 			"export_bundles_status_check",
 			sql`${t.status} in ('queued', 'building', 'ready', 'failed', 'expired')`
+		),
+	]
+)
+
+/**
+ * A data subject's access or deletion request (ADM-7, TS §4.4 and §4.21; DOMAIN-MODEL
+ * `privacy_requests`). The request holds the Customer Session's token hash, the only
+ * link to its data, and no name, email, or reference text. `result` holds counts only.
+ */
+export const privacyRequests = createTable(
+	"privacy_requests",
+	t => ({
+		id: t.uuid("id").primaryKey().defaultRandom(),
+		kind: t.text("kind").notNull().$type<PrivacyRequestKind>(),
+		sessionTokenHash: t.text("session_token_hash").notNull(),
+		status: t.text("status").notNull().default("received").$type<PrivacyRequestStatus>(),
+		handledBy: t.text("handled_by").references(() => users.id, { onDelete: "set null" }),
+		fulfilledAt: t.timestamp("fulfilled_at", { withTimezone: true }),
+		// Counts only (anonymized, held, open). Never personal data.
+		result: t.jsonb("result").$type<PrivacyRequestResult>(),
+		createdAt: t.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+		updatedAt: t.timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+	}),
+	t => [
+		index("privacy_requests_status_idx").on(t.status),
+		index("privacy_requests_created_at_idx").on(t.createdAt),
+		check("privacy_requests_kind_check", sql`${t.kind} in ('access', 'delete')`),
+		check(
+			"privacy_requests_status_check",
+			sql`${t.status} in ('received', 'fulfilled', 'rejected')`
 		),
 	]
 )

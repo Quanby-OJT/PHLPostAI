@@ -16,6 +16,9 @@ export * from "./modules/v1/retention/retention.schema.js"
 
 // Privacy exports (ADM-6) schemas
 export * from "./modules/v1/privacy/privacy.schema.js"
+
+// Privacy requests and Session References (ADM-7) schemas
+export * from "./modules/v1/privacy/privacy-requests.schema.js"
 export { privacyContract } from "./modules/v1/privacy/privacy.contract.js"
 
 // RBAC catalog (shared constants, enums, types)
