@@ -35,16 +35,31 @@ export default async function EvalPage() {
 	}
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex min-w-0 flex-col gap-6">
+			<h1 className="text-2xl font-semibold tracking-tight">Evaluation</h1>
 			{hasRunsAccess ? (
-				<div className="grid gap-6 px-4 pt-4 md:px-6 md:pt-6">
+				<div className="grid min-w-0 gap-6">
+					<nav aria-label="Evaluation sections" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+						<a
+							className="text-primary font-medium underline underline-offset-4"
+							href="#answer-quality"
+						>
+							Answer quality results
+						</a>
+						<a
+							className="text-primary font-medium underline underline-offset-4"
+							href="#safety-evaluation"
+						>
+							Safety evaluation results
+						</a>
+					</nav>
 					<AnswerQualityPanel localFixtures={env.EVL1_LOCAL_UI ?? false} />
-					<SafetyEvaluationPanel isolated={process.env.EVL2_MODE === "isolated"} />
+					<SafetyEvaluationPanel isolated={env.EVL2_MODE === "isolated"} />
 					<RunsPanel />
 				</div>
 			) : null}
 			{hasApprovalAccess && (
-				<div className="px-4 pt-4 md:px-6 md:pt-6">
+				<div className="min-w-0">
 					<QualityApprovalPanel />
 				</div>
 			)}

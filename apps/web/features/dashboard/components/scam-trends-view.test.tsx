@@ -29,8 +29,9 @@ it("renders all breakdowns and pattern dates, keeps domains inert, and applies d
 		isError: false,
 	})
 	render(<ScamTrendsView />)
-	for (const name of ["Daily submissions", "By risk level", "By indicator", "By review finding"]) {
-		expect(screen.getByRole("img", { name })).toBeInTheDocument()
+	expect(screen.getByRole("img", { name: "Daily submissions" })).toBeInTheDocument()
+	for (const name of ["By risk level", "By indicator", "By review finding"]) {
+		expect(screen.getByRole("list", { name })).toBeInTheDocument()
 	}
 	const patterns = within(screen.getByRole("table", { name: "Most matched active scam patterns" }))
 	expect(patterns.getByText("First seen")).toBeInTheDocument()

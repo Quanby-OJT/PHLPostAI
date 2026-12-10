@@ -28,29 +28,40 @@ export function ScamPatternsView({ id }: { id?: string }) {
 	const activation = useSetScamPatternActivation()
 
 	return (
-		<section className="min-w-0 space-y-4">
-			<h1 className="text-2xl font-semibold">Scam Patterns</h1>
+		<section className="min-w-0 space-y-5">
+			<h1 className="text-2xl font-semibold tracking-tight">Scam Patterns</h1>
 			{id && (
-				<Link href="/scam-patterns" className="text-primary underline">
+				<Link
+					href="/scam-patterns"
+					className="text-primary text-sm font-medium underline decoration-current/40 underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2"
+				>
 					View all scam patterns
 				</Link>
 			)}
-			{query.isPending && <p role="status">Loading scam patterns…</p>}
+			{query.isPending && (
+				<p role="status" className="text-muted-foreground text-sm">
+					Loading scam patterns…
+				</p>
+			)}
 			{(query.error || activation.error) && (
-				<p role="alert">{(query.error ?? activation.error)?.message}</p>
+				<p role="alert" className="text-destructive text-sm wrap-anywhere">
+					{(query.error ?? activation.error)?.message}
+				</p>
 			)}
 			{query.data?.patterns.length === 0 && (
-				<p>{id ? "Scam pattern not found." : "No scam patterns on this page."}</p>
+				<p className="bg-card text-muted-foreground rounded-xl border p-5 text-sm">
+					{id ? "Scam pattern not found." : "No scam patterns on this page."}
+				</p>
 			)}
 			{query.data && query.data.patterns.length > 0 && (
-				<div className="min-w-0 rounded-lg border">
-					<Table>
-						<TableHeader>
+				<div className="bg-card min-w-0 overflow-hidden rounded-xl border">
+					<Table aria-label="Scam patterns">
+						<TableHeader className="bg-muted/55">
 							<TableRow>
 								<TableHead>Pattern</TableHead>
 								<TableHead>First seen</TableHead>
 								<TableHead>Last seen</TableHead>
-								<TableHead>Matching submissions</TableHead>
+								<TableHead className="text-right">Matching submissions</TableHead>
 								<TableHead>Status</TableHead>
 								<TableHead>Actions</TableHead>
 							</TableRow>
@@ -58,9 +69,9 @@ export function ScamPatternsView({ id }: { id?: string }) {
 						<TableBody>
 							{query.data.patterns.map(pattern => (
 								<TableRow key={pattern.id}>
-									<TableCell>
+									<TableCell className="w-full max-w-80 min-w-36 wrap-anywhere whitespace-normal">
 										<span className="font-medium">{pattern.title}</span>
-										<p className="text-muted-foreground text-xs">{pattern.id}</p>
+										<p className="text-muted-foreground mt-1 font-mono text-xs">{pattern.id}</p>
 									</TableCell>
 									<TableCell>
 										<time dateTime={pattern.firstSeen}>
@@ -72,7 +83,9 @@ export function ScamPatternsView({ id }: { id?: string }) {
 											{displayDate.format(new Date(pattern.lastSeen))}
 										</time>
 									</TableCell>
-									<TableCell>{pattern.matchCount}</TableCell>
+									<TableCell className="text-right font-medium tabular-nums">
+										{pattern.matchCount.toLocaleString()}
+									</TableCell>
 									<TableCell>
 										<Badge variant={pattern.isActive ? "default" : "secondary"}>
 											{pattern.isActive ? "Active" : "Inactive"}
@@ -97,7 +110,7 @@ export function ScamPatternsView({ id }: { id?: string }) {
 				</div>
 			)}
 			{!id && (page > 1 || query.data?.hasNextPage) && (
-				<nav aria-label="Scam pattern pages" className="flex items-center gap-2">
+				<nav aria-label="Scam pattern pages" className="flex flex-wrap items-center gap-3 text-sm">
 					<Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>
 						Previous
 					</Button>

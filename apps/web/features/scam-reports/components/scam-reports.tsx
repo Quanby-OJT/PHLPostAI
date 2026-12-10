@@ -17,6 +17,7 @@ import {
 } from "@/core/components/ui/table"
 import { Textarea } from "@/core/components/ui/textarea"
 import { useCreateScamPattern } from "@/features/scam-patterns/api/scam-patterns.hooks"
+import { ScamRiskBadge } from "@/features/scam/components/scam-risk-badge"
 
 import {
 	useChangeScamReport,
@@ -32,22 +33,32 @@ const statusText: Record<ScamReportStatus, string> = {
 	inconclusive: "Inconclusive",
 	closed: "Closed",
 }
-const panel = "min-w-0 space-y-3 rounded-lg border p-4"
+const panel = "bg-card min-w-0 space-y-3 rounded-xl border p-4 text-sm sm:p-5"
+const linkClass =
+	"text-primary font-medium underline decoration-current/40 underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2"
 
 export function ScamReportQueue() {
 	const [page, setPage] = useState(1)
 	const query = useScamReportQueue(page)
 
 	return (
-		<section className="min-w-0 space-y-4">
-			<h1 className="text-2xl font-semibold">Scam Reports</h1>
-			{query.isPending && <p role="status">Loading scam reports…</p>}
-			{query.error && <p role="alert">{query.error.message}</p>}
-			{query.data?.reports.length === 0 && <p>No scam reports on this page.</p>}
+		<section className="min-w-0 space-y-5">
+			<h1 className="text-2xl font-semibold tracking-tight">Scam Reports</h1>
+			{query.isPending && (
+				<p className="text-muted-foreground text-sm" role="status">
+					Loading scam reports…
+				</p>
+			)}
+			{query.error && (
+				<p className="text-destructive text-sm wrap-anywhere" role="alert">
+					{query.error.message}
+				</p>
+			)}
+			{query.data?.reports.length === 0 && <p className={panel}>No scam reports on this page.</p>}
 			{query.data && query.data.reports.length > 0 && (
-				<div className="min-w-0 rounded-lg border">
-					<Table>
-						<TableHeader>
+				<div className="bg-card min-w-0 overflow-hidden rounded-xl border">
+					<Table aria-label="Scam reports queue">
+						<TableHeader className="bg-muted/55">
 							<TableRow>
 								<TableHead>Reference</TableHead>
 								<TableHead>Status</TableHead>
@@ -58,18 +69,22 @@ export function ScamReportQueue() {
 						<TableBody>
 							{query.data.reports.map(report => (
 								<TableRow key={report.id}>
-									<TableCell>
+									<TableCell className="max-w-72 wrap-anywhere whitespace-normal">
 										<Link
-											className="text-primary font-medium underline"
+											className={linkClass}
 											href={`/scam-reports/${report.id}`}
+											aria-label={`View report ${report.id}`}
 										>
-											{report.id}
+											View report
 										</Link>
+										<p className="text-muted-foreground mt-1 font-mono text-xs">{report.id}</p>
 									</TableCell>
 									<TableCell>
 										<Badge variant="secondary">{statusText[report.status]}</Badge>
 									</TableCell>
-									<TableCell className="capitalize">{report.riskLevel}</TableCell>
+									<TableCell>
+										<ScamRiskBadge level={report.riskLevel} />
+									</TableCell>
 									<TableCell>
 										<time dateTime={report.createdAt}>
 											{new Date(report.createdAt).toLocaleString()}
@@ -82,7 +97,7 @@ export function ScamReportQueue() {
 				</div>
 			)}
 			{(page > 1 || query.data?.hasNextPage) && (
-				<nav aria-label="Report queue pages" className="flex items-center gap-2">
+				<nav aria-label="Report queue pages" className="flex flex-wrap items-center gap-3 text-sm">
 					<Button variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>
 						Previous
 					</Button>
@@ -117,33 +132,39 @@ export function ScamReportDetailView({ id, canValidate }: { id: string; canValid
 
 	return (
 		<div className="min-w-0 space-y-4">
-			<Link href="/scam-reports" className="text-primary underline">
+			<Link href="/scam-reports" className={linkClass}>
 				Back to Scam Reports
 			</Link>
-			<h1 className="text-2xl font-semibold">Scam Report</h1>
+			<h1 className="text-2xl font-semibold tracking-tight">Scam Report</h1>
 			{query.isPending && <p role="status">Loading scam report…</p>}
 			{query.error && <p role="alert">{query.error.message}</p>}
 			{report && (
 				<>
-					<section className={panel}>
-						<p>
-							Reference <strong className="break-all">{report.id}</strong>
-						</p>
-						<p>
-							Status <Badge variant="secondary">{statusText[report.status]}</Badge>
-						</p>
-					</section>
+					<dl className={`${panel} grid gap-3 space-y-0 sm:grid-cols-[minmax(0,1fr)_auto]`}>
+						<div className="min-w-0">
+							<dt className="text-muted-foreground">Reference</dt>
+							<dd className="mt-1 font-mono font-medium wrap-anywhere">{report.id}</dd>
+						</div>
+						<div>
+							<dt className="text-muted-foreground">Status</dt>
+							<dd className="mt-1">
+								<Badge variant="secondary">{statusText[report.status]}</Badge>
+							</dd>
+						</div>
+					</dl>
 					<section className={panel} aria-labelledby="scam-report-evidence">
-						<h2 id="scam-report-evidence" className="font-semibold">
+						<h2 id="scam-report-evidence" className="text-base font-semibold">
 							Masked submission
 						</h2>
-						<p className="whitespace-pre-wrap break-words">{report.contentMasked}</p>
+						<p className="bg-muted/55 rounded-md p-3 wrap-anywhere whitespace-pre-wrap">
+							{report.contentMasked}
+						</p>
 						<h3 className="font-medium">Extracted links</h3>
 						{report.extractedUrls.length ? (
-							<ul className="list-disc pl-5">
+							<ul className="bg-muted/55 list-inside list-disc space-y-1 rounded-md p-3 wrap-anywhere">
 								{report.extractedUrls.map((url, index) => (
 									<li key={index}>
-										<code className="break-all">{url}</code>
+										<code>{url}</code>
 									</li>
 								))}
 							</ul>
@@ -152,22 +173,30 @@ export function ScamReportDetailView({ id, canValidate }: { id: string; canValid
 						)}
 					</section>
 					<section className={panel}>
-						<h2 className="font-semibold">Original assessment</h2>
-						<p>The assessment is advisory.</p>
-						<p>
-							Risk level <strong className="capitalize">{report.riskLevel}</strong>
-						</p>
+						<h2 className="text-base font-semibold">Original assessment</h2>
+						<p className="text-muted-foreground">The assessment is advisory.</p>
+						<dl className="flex flex-wrap gap-x-8 gap-y-3">
+							<div>
+								<dt className="text-muted-foreground">Risk level</dt>
+								<dd className="mt-1">
+									<ScamRiskBadge level={report.riskLevel} />
+								</dd>
+							</div>
+							<div>
+								<dt className="text-muted-foreground">Confidence</dt>
+								<dd className="mt-1 font-medium tabular-nums">
+									{report.confidence.toLocaleString(undefined, {
+										style: "percent",
+										maximumFractionDigits: 1,
+									})}
+								</dd>
+							</div>
+						</dl>
 						{canValidate && report.matchedPatternId && (
-							<Link
-								className="text-primary underline"
-								href={`/scam-patterns?id=${report.matchedPatternId}`}
-							>
+							<Link className={linkClass} href={`/scam-patterns?id=${report.matchedPatternId}`}>
 								View matched scam pattern
 							</Link>
 						)}
-						<p>
-							Confidence {report.confidence.toLocaleString(undefined, { maximumFractionDigits: 2 })}
-						</p>
 						<h3 className="font-medium">Detected indicators</h3>
 						{report.indicators.length ? (
 							<ul className="list-disc pl-5">
@@ -180,7 +209,7 @@ export function ScamReportDetailView({ id, canValidate }: { id: string; canValid
 						)}
 					</section>
 					<section className={panel}>
-						<h2 className="font-semibold">Review</h2>
+						<h2 className="text-base font-semibold">Review</h2>
 						{report.reviewerId && (
 							<p>
 								Reviewer ID <span className="break-all">{report.reviewerId}</span>
@@ -191,7 +220,7 @@ export function ScamReportDetailView({ id, canValidate }: { id: string; canValid
 								Finding <strong>{statusText[report.finding]}</strong>
 							</p>
 						)}
-						{report.notes && <p className="whitespace-pre-wrap break-words">{report.notes}</p>}
+						{report.notes && <p className="wrap-anywhere whitespace-pre-wrap">{report.notes}</p>}
 						{!canValidate && <p className="text-muted-foreground">You have read-only access.</p>}
 						{canValidate && report.status === "reported" && (
 							<Button
@@ -258,12 +287,9 @@ export function ScamReportDetailView({ id, canValidate }: { id: string; canValid
 					</section>
 					{canValidate && report.finding === "confirmed_scam" && (
 						<section className={panel}>
-							<h2 className="font-semibold">Scam pattern</h2>
+							<h2 className="text-base font-semibold">Scam pattern</h2>
 							{savedPatternId ? (
-								<Link
-									className="text-primary underline"
-									href={`/scam-patterns?id=${savedPatternId}`}
-								>
+								<Link className={linkClass} href={`/scam-patterns?id=${savedPatternId}`}>
 									View saved scam pattern
 								</Link>
 							) : (

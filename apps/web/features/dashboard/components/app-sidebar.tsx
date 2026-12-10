@@ -94,8 +94,6 @@ export function AppSidebar({ user, access }: AppSidebarProps) {
 	const signOut = useSignOutMutation()
 	const items = getAccessibleNavItems(access)
 	const mainItems = items.filter(item => !item.section)
-	const adminItems = items.filter(item => item.section === "Administration")
-	const isAdminActive = adminItems.some(item => isActivePath(pathname, item.href))
 	const displayName = user.name?.trim() || "Account"
 	const closeMobileSidebarOnSelect = useCallback(() => {
 		if (isMobile) {
@@ -158,43 +156,55 @@ export function AppSidebar({ user, access }: AppSidebarProps) {
 						</SidebarMenu>
 					</SidebarGroupContent>
 				</SidebarGroup>
-				{adminItems.length > 0 ? (
-					<Collapsible key={isAdminActive ? "active-admin" : "admin"} defaultOpen={isAdminActive}>
-						<SidebarGroup>
-							<SidebarGroupLabel
-								render={
-									<CollapsibleTrigger
-										className={cn(
-											"hover:bg-sidebar-accent hover:text-sidebar-accent-foreground w-full justify-between",
-											isAdminActive && "text-sidebar-accent-foreground"
-										)}
+				{["Analytics", "Administration"].map(section => {
+					const sectionItems = items.filter(item => item.section === section)
+					if (sectionItems.length === 0) return null
+					const isSectionActive = sectionItems.some(item => isActivePath(pathname, item.href))
+					return (
+						<Collapsible
+							key={section + (isSectionActive ? "-active" : "")}
+							defaultOpen={section === "Analytics" || isSectionActive}
+						>
+							<SidebarGroup>
+								<SidebarGroupLabel
+									render={
+										<CollapsibleTrigger
+											className={cn(
+												"hover:bg-sidebar-accent hover:text-sidebar-accent-foreground w-full justify-between",
+												isSectionActive && "text-sidebar-accent-foreground"
+											)}
+										/>
+									}
+								>
+									<span>{section}</span>
+									<HugeiconsIcon
+										icon={ArrowDown01Icon}
+										strokeWidth={2}
+										className="ml-auto size-4"
 									/>
-								}
-							>
-								<span>Administration</span>
-								<HugeiconsIcon icon={ArrowDown01Icon} strokeWidth={2} className="ml-auto size-4" />
-							</SidebarGroupLabel>
-							<CollapsibleContent>
-								<SidebarGroupContent>
-									<SidebarMenu>
-										{adminItems.map(item => (
-											<SidebarMenuItem key={item.href}>
-												<SidebarMenuButton
-													render={<Link href={item.href} onClick={closeMobileSidebarOnSelect} />}
-													isActive={isActivePath(pathname, item.href)}
-													tooltip={item.label}
-												>
-													<HugeiconsIcon icon={item.icon} strokeWidth={2} />
-													<span>{item.label}</span>
-												</SidebarMenuButton>
-											</SidebarMenuItem>
-										))}
-									</SidebarMenu>
-								</SidebarGroupContent>
-							</CollapsibleContent>
-						</SidebarGroup>
-					</Collapsible>
-				) : null}
+								</SidebarGroupLabel>
+								<CollapsibleContent>
+									<SidebarGroupContent>
+										<SidebarMenu>
+											{sectionItems.map(item => (
+												<SidebarMenuItem key={item.href}>
+													<SidebarMenuButton
+														render={<Link href={item.href} onClick={closeMobileSidebarOnSelect} />}
+														isActive={isActivePath(pathname, item.href)}
+														tooltip={item.label}
+													>
+														<HugeiconsIcon icon={item.icon} strokeWidth={2} />
+														<span>{item.label}</span>
+													</SidebarMenuButton>
+												</SidebarMenuItem>
+											))}
+										</SidebarMenu>
+									</SidebarGroupContent>
+								</CollapsibleContent>
+							</SidebarGroup>
+						</Collapsible>
+					)
+				})}
 			</SidebarContent>
 			<SidebarFooter>
 				<SidebarMenu>
