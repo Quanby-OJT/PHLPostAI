@@ -39,7 +39,7 @@ export default async function EvalPage() {
 			{hasRunsAccess ? (
 				<div className="grid gap-6 px-4 pt-4 md:px-6 md:pt-6">
 					<AnswerQualityPanel localFixtures={env.EVL1_LOCAL_UI ?? false} />
-					<SafetyEvaluationPanel isolated={process.env.EVL2_MODE === "isolated"} />
+					<SafetyEvaluationPanel isolated={env.EVL2_MODE === "isolated"} />
 					<RunsPanel />
 				</div>
 			) : null}
