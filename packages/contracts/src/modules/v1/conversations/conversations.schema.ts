@@ -26,10 +26,16 @@ export const TRANSCRIPT_OUTCOMES = [
 /** Message language codes (DOMAIN-MODEL `messages.language`, CNV-4). */
 export const TRANSCRIPT_LANGUAGES = ["en", "fil", "ceb", "ilo", "unsupported"] as const
 
+/** True only for a day that exists: "2026-02-30" is rejected, not rolled over to 2 March. */
+function isRealCalendarDate(value: string): boolean {
+	const parsed = new Date(`${value}T00:00:00Z`)
+	return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
+}
+
 const CalendarDateSchema = z
 	.string()
 	.regex(/^\d{4}-\d{2}-\d{2}$/, "Use a YYYY-MM-DD date")
-	.refine(value => !Number.isNaN(Date.parse(`${value}T00:00:00Z`)), "Enter a real date")
+	.refine(isRealCalendarDate, "Enter a real date")
 
 export const TranscriptSearchSchema = z.object({
 	/** Inclusive Asia/Manila calendar day (DOMAIN-MODEL: reports use Asia/Manila). */
@@ -55,6 +61,11 @@ export const TranscriptRowSchema = z.object({
 	language: z.string().nullable(),
 	/** Masked, truncated first customer question. */
 	preview: z.string(),
+	/**
+	 * `conversations.legal_hold`: the retention job skips a held Conversation (ADM-5).
+	 * Only returned to callers with `settings.retention.manage`; left out otherwise.
+	 */
+	legalHold: z.boolean().optional(),
 })
 
 export const TranscriptPageSchema = z.object({
@@ -110,6 +121,11 @@ export const TranscriptDetailSchema = z.object({
 	createdAt: z.coerce.date(),
 	status: z.enum(TRANSCRIPT_OUTCOMES),
 	channelCode: z.string().nullable(),
+	/**
+	 * `conversations.legal_hold`: the retention job skips a held Conversation (ADM-5).
+	 * Only returned to callers with `settings.retention.manage`; left out otherwise.
+	 */
+	legalHold: z.boolean().optional(),
 	messages: z.array(TranscriptMessageSchema),
 })
 

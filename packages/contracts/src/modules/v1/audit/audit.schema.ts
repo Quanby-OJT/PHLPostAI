@@ -16,10 +16,16 @@ export const AUDIT_EXPORT_FORMATS = ["csv", "json"] as const
 /** Maximum rows in one export. Larger results must be narrowed by filter. */
 export const AUDIT_EXPORT_ROW_LIMIT = 10_000
 
+/** True only for a day that exists: "2026-02-30" is rejected, not rolled over to 2 March. */
+function isRealCalendarDate(value: string): boolean {
+	const parsed = new Date(`${value}T00:00:00Z`)
+	return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
+}
+
 const CalendarDateSchema = z
 	.string()
 	.regex(/^\d{4}-\d{2}-\d{2}$/, "Use a YYYY-MM-DD date")
-	.refine(value => !Number.isNaN(Date.parse(`${value}T00:00:00Z`)), "Enter a real date")
+	.refine(isRealCalendarDate, "Enter a real date")
 
 export const AuditSearchSchema = z.object({
 	/** Actor id (contains). */

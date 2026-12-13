@@ -25,36 +25,36 @@ export class RbacController {
 	@StrictThrottle()
 	@RequirePermissions("users.roles.manage")
 	@Implement(v1.rbac.roles.create)
-	async createRole() {
+	async createRole(@Session() session: UserSession) {
 		return implement(v1.rbac.roles.create).handler(async ({ input }) => {
-			return this.rbacAdminService.createRole(input)
+			return this.rbacAdminService.createRole(input, session.user.id)
 		})
 	}
 
 	@StrictThrottle()
 	@RequirePermissions("users.roles.manage")
 	@Implement(v1.rbac.roles.update)
-	async updateRole() {
+	async updateRole(@Session() session: UserSession) {
 		return implement(v1.rbac.roles.update).handler(async ({ input }) => {
-			return this.rbacAdminService.updateRole(input)
+			return this.rbacAdminService.updateRole(input, session.user.id)
 		})
 	}
 
 	@StrictThrottle()
 	@RequirePermissions("users.roles.manage")
 	@Implement(v1.rbac.roles.setPermissions)
-	async setRolePermissions() {
+	async setRolePermissions(@Session() session: UserSession) {
 		return implement(v1.rbac.roles.setPermissions).handler(async ({ input }) => {
-			return this.rbacAdminService.setRolePermissions(input)
+			return this.rbacAdminService.setRolePermissions(input, session.user.id)
 		})
 	}
 
 	@StrictThrottle()
 	@RequirePermissions("users.roles.manage")
 	@Implement(v1.rbac.roles.delete)
-	async deleteRole() {
+	async deleteRole(@Session() session: UserSession) {
 		return implement(v1.rbac.roles.delete).handler(async ({ input }) => {
-			return this.rbacAdminService.deleteRole(input.id)
+			return this.rbacAdminService.deleteRole(input.id, session.user.id)
 		})
 	}
 

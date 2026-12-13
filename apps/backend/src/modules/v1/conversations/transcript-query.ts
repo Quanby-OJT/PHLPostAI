@@ -75,6 +75,7 @@ export function toTranscriptRow(input: {
 	createdAt: Date
 	status: TranscriptRow["status"]
 	channelCode: string | null
+	legalHold: boolean
 	messages: readonly StoredMessageLike[]
 }): TranscriptRow {
 	const summary = summarizeMessages(input.messages)
@@ -87,6 +88,7 @@ export function toTranscriptRow(input: {
 		category: summary.category,
 		language: summary.language,
 		preview: summary.preview,
+		legalHold: input.legalHold,
 	}
 }
 
@@ -117,6 +119,8 @@ export interface StoredTranscriptMessage extends StoredMessageLike {
 	retrievalScore: number | null
 	groundednessResult: Record<string, unknown> | null
 	modelUsed: string | null
+	/** Provider stored with the answer (customer chats record it here, not on an audit entry). */
+	provider?: string | null
 	traceId: string | null
 	createdAt: Date
 }
@@ -193,7 +197,7 @@ export function toTranscriptMessage(input: {
 			? buildProvenance({
 					message,
 					toolResults: input.toolResults,
-					provider: input.providers.get(message.id) ?? null,
+					provider: input.providers.get(message.id) ?? message.provider ?? null,
 					traceViewerUrl: input.traceViewerUrl,
 				})
 			: null,
@@ -205,6 +209,7 @@ export function toTranscriptDetail(input: {
 	createdAt: Date
 	status: TranscriptDetail["status"]
 	channelCode: string | null
+	legalHold: boolean
 	messages: readonly StoredTranscriptMessage[]
 	toolResults: readonly StoredToolResult[]
 	providers: ReadonlyMap<string, string>
@@ -215,6 +220,7 @@ export function toTranscriptDetail(input: {
 		createdAt: input.createdAt,
 		status: input.status,
 		channelCode: input.channelCode,
+		legalHold: input.legalHold,
 		messages: input.messages.map(message =>
 			toTranscriptMessage({
 				message,
@@ -224,4 +230,15 @@ export function toTranscriptDetail(input: {
 			})
 		),
 	}
+}
+
+/**
+ * Legal hold is retention state (ADM-5). Callers who can view transcripts but
+ * cannot manage retention get the transcript without it, so the flag is not in
+ * the response at all (hiding it only in the UI would still expose it).
+ */
+export function withoutLegalHold<T extends { legalHold?: boolean }>(item: T): Omit<T, "legalHold"> {
+	const rest = { ...item }
+	delete rest.legalHold
+	return rest
 }

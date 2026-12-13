@@ -76,6 +76,7 @@ export class ConversationTranscriptsService {
 				createdAt: conversations.createdAt,
 				status: conversations.status,
 				channelCode: conversations.channelCode,
+				legalHold: conversations.legalHold,
 			})
 			.from(conversations)
 			.where(where)
@@ -127,6 +128,7 @@ export class ConversationTranscriptsService {
 				createdAt: conversations.createdAt,
 				status: conversations.status,
 				channelCode: conversations.channelCode,
+				legalHold: conversations.legalHold,
 			})
 			.from(conversations)
 			.where(eq(conversations.id, conversationId))
@@ -150,6 +152,7 @@ export class ConversationTranscriptsService {
 				retrievalScore: messages.retrievalScore,
 				groundednessResult: messages.groundednessResult,
 				modelUsed: messages.modelUsed,
+				provider: messages.provider,
 				traceId: messages.traceId,
 				createdAt: messages.createdAt,
 			})
@@ -202,6 +205,7 @@ export class ConversationTranscriptsService {
 			createdAt: conversation.createdAt,
 			status: conversation.status,
 			channelCode: conversation.channelCode,
+			legalHold: conversation.legalHold,
 			messages: rows as StoredTranscriptMessage[],
 			toolResults: lookups,
 			providers: providerByMessageId(chatAudits),

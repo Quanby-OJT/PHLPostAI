@@ -48,3 +48,21 @@ describe("describeResult (ADM-7)", () => {
 		).toBe("3 conversation(s) in the export")
 	})
 })
+
+describe("resultChips (ADM-7)", () => {
+	it("marks conversations left in place as warnings", async () => {
+		const { resultChips } = await import("./summary")
+		const chips = resultChips({
+			conversations: 2,
+			scamSubmissions: 0,
+			escalationContacts: 0,
+			openConversations: 1,
+			heldConversations: 3,
+		})
+		expect(chips.filter(chip => chip.tone === "warn").map(chip => chip.label)).toEqual([
+			"1 open, left in place",
+			"3 on legal hold, left in place",
+		])
+		expect(resultChips(null)).toEqual([])
+	})
+})
