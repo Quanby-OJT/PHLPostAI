@@ -1,0 +1,148 @@
+name: Application Evaluation Gate
+
+on:
+  push:
+    branches: [dev]
+    paths:
+      - "apps/backend/src/answer-quality-cli.ts"
+      - "apps/backend/src/modules/v1/eval/**"
+      - "apps/rag/app/generation.py"
+      - "apps/rag/app/prompts*.py"
+      - "apps/web/features/eval/**"
+      - "packages/contracts/src/modules/v1/eval/**"
+      - "packages/db/src/schema.ts"
+      - ".github/workflows/application-eval-gate.yml"
+  pull_request:
+    branches: [dev]
+    paths:
+      - "apps/backend/src/answer-quality-cli.ts"
+      - "apps/backend/src/modules/v1/eval/**"
+      - "apps/rag/app/generation.py"
+      - "apps/rag/app/prompts*.py"
+      - "apps/web/features/eval/**"
+      - "packages/contracts/src/modules/v1/eval/**"
+      - "packages/db/src/schema.ts"
+      - ".github/workflows/application-eval-gate.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: application-eval-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evaluation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      DATABASE_URL: ${{ secrets.EVAL_DATABASE_URL }}
+      REDIS_URL: ${{ secrets.EVAL_REDIS_URL }}
+      REDIS_KEY_PREFIX: phlpost-eval-ci-${{ github.run_id }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      RAG_SERVICE_TOKEN_SECRET: ${{ secrets.RAG_SERVICE_TOKEN_SECRET }}
+      RAG_SERVICE_URL: http://127.0.0.1:8000
+      BETTER_AUTH_URL: http://127.0.0.1:3000
+      BETTER_AUTH_TRUSTED_ORIGINS: http://localhost:3001
+      CORS_ORIGINS: http://localhost:3001
+      NODE_ENV: development
+      PORT: "3000"
+      DATABASE_POOL_MAX: "2"
+      TRACKING_CONNECTOR: mock
+      GIT_SHA: ${{ github.sha }}
+      LOG_LEVEL: warn
+      TRACING_PROVIDER: langsmith
+      LANGSMITH_API_KEY: evaluation-tracing-disabled
+      LANGSMITH_ENDPOINT: http://127.0.0.1:9
+      LANGSMITH_TRACING: "false"
+      LANGCHAIN_TRACING_V2: "false"
+      PROVIDER_PROBE_ENABLED: "false"
+      ENABLE_API_DOCS: "false"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.27.0
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Prepare shared Supabase pooler URL
+        run: |
+          node <<'NODE'
+          const { appendFileSync } = require('node:fs')
+          const database = new URL(process.env.DATABASE_URL)
+          if (!database.hostname.endsWith('.pooler.supabase.com')) {
+          throw new Error('Application evaluations require the shared Supabase pooler URL')
+          }
+          database.port = '6543'
+          database.searchParams.set('sslmode', 'verify-full')
+          database.searchParams.delete('sslrootcert')
+          appendFileSync(process.env.GITHUB_ENV, `DATABASE_URL=${database.href}\n`)
+          NODE
+
+      - name: Create ephemeral application signing key
+        run: echo "BETTER_AUTH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
+      - name: Install Node dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install RAG dependencies
+        working-directory: apps/rag
+        run: uv sync --frozen
+
+      - name: Run evaluation unit tests
+        run: >-
+          pnpm --filter @repo/backend test --runInBand
+          src/modules/v1/eval/safety-evaluation.service.spec.ts
+          src/modules/v1/eval/safety-assertions.spec.ts
+          src/modules/v1/eval/answer-quality-gate.spec.ts
+          src/modules/v1/eval/eval-runs.service.spec.ts
+
+      - name: Compile backend evaluation runner
+        run: |
+          cat > apps/backend/nest-cli.ci.json <<'JSON'
+          {"sourceRoot":"src","compilerOptions":{"builder":"swc","typeCheck":false,"deleteOutDir":true}}
+          JSON
+          cd apps/backend
+          ./node_modules/.bin/nest build --config nest-cli.ci.json
+          rm nest-cli.ci.json
+
+      - name: Start local RAG service
+        id: rag
+        run: |
+          cd apps/rag
+          uv run uvicorn --factory app.main:create_app --host 127.0.0.1 --port 8000 > "$RUNNER_TEMP/rag.log" 2>&1 &
+          for attempt in $(seq 1 90); do
+            if curl --fail --silent http://127.0.0.1:8000/health > /dev/null; then
+              echo "RAG is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/rag.log"
+          exit 1
+
+      - name: Run EVL-1 shared-database gate
+        working-directory: apps/backend
+        run: node dist/answer-quality-cli.js ci ../../evl1-report.json
+
+      - name: Run EVL-2 shared-database safety gate
+        if: always() && steps.rag.outcome == 'success'
+        working-directory: apps/backend
+        run: node dist/answer-quality-cli.js safety ../../evl2-report
+
+      - name: Upload evaluation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: application-evaluation-evidence
+          path: |
+            evl1-report.json
+            evl2-report.json
+            evl2-report.md
+            apps/rag/.cache
+          if-no-files-found: ignore

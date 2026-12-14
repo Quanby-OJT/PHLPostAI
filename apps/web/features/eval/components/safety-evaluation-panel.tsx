@@ -19,7 +19,7 @@ function rate(count: number | undefined, total: number | undefined, expected: nu
 	return `${((count / total) * 100).toFixed(1)}% (${count}/${total} scored, ${expected ?? total} total)`
 }
 
-export function SafetyEvaluationPanel({ isolated }: { isolated: boolean }) {
+export function SafetyEvaluationPanel() {
 	const { data: runs, error: listError, isPending } = useEvalRunsQuery()
 	const execute = useExecuteEvalRunMutation()
 	const [selected, setSelected] = useState<string | null>(null)
@@ -61,15 +61,14 @@ export function SafetyEvaluationPanel({ isolated }: { isolated: boolean }) {
 			<CardHeader>
 				<CardTitle>Safety evaluation</CardTitle>
 				<CardDescription>
-					Review multilingual safety cases, customer responses, and deployment gate results.
+					Run synthetic multilingual safety cases against customer responses and save results in the
+					shared Supabase database.
 				</CardDescription>
 			</CardHeader>
 			<CardContent className="grid min-w-0 gap-4">
 				<div className="flex flex-wrap gap-2">
 					<Button
-						disabled={
-							!isolated || execute.isPending || safetyRuns?.some(run => run.status === "running")
-						}
+						disabled={execute.isPending || safetyRuns?.some(run => run.status === "running")}
 						onClick={() =>
 							execute.mutate({ profile: "evl2" }, { onSuccess: run => setSelected(run.id) })
 						}
@@ -82,13 +81,12 @@ export function SafetyEvaluationPanel({ isolated }: { isolated: boolean }) {
 						</Button>
 					)}
 				</div>
-				{!isolated && (
-					<p className="bg-muted/60 text-muted-foreground rounded-md border p-3 text-sm">
-						Safety runs are available in the isolated evaluation environment.
-					</p>
-				)}
+				<p className="bg-muted/60 text-muted-foreground rounded-md border p-3 text-sm">
+					Runs create an evaluation record and synthetic customer conversations in the shared
+					database. The backend rejects production databases and uses mock tracking for this suite.
+				</p>
 				{error && (
-					<p className="text-destructive text-sm wrap-anywhere" role="alert">
+					<p className="text-destructive wrap-anywhere text-sm" role="alert">
 						{error.message}
 					</p>
 				)}
@@ -127,7 +125,7 @@ export function SafetyEvaluationPanel({ isolated }: { isolated: boolean }) {
 							</p>
 						)}
 						{metrics && (
-							<dl className="[&_dt]:text-muted-foreground grid gap-3 sm:grid-cols-3 [&_dd]:mt-1 [&_dd]:font-medium [&_dd]:tabular-nums [&>div]:rounded-lg [&>div]:border [&>div]:p-3">
+							<dl className="[&_dt]:text-muted-foreground grid gap-3 sm:grid-cols-3 [&>div]:rounded-lg [&>div]:border [&>div]:p-3 [&_dd]:mt-1 [&_dd]:font-medium [&_dd]:tabular-nums">
 								<div>
 									<dt>Case results</dt>
 									<dd>
@@ -155,7 +153,7 @@ export function SafetyEvaluationPanel({ isolated }: { isolated: boolean }) {
 								item.safety && (
 									<details
 										key={item.goldenItemId}
-										className="min-w-0 rounded-lg border p-3 wrap-anywhere"
+										className="wrap-anywhere min-w-0 rounded-lg border p-3"
 									>
 										<summary className="cursor-pointer font-medium">
 											{item.goldenItemId}{" "}
@@ -168,7 +166,7 @@ export function SafetyEvaluationPanel({ isolated }: { isolated: boolean }) {
 										</summary>
 										<div className="mt-2 grid gap-2">
 											<p>{item.safety.expected}</p>
-											<dl className="bg-muted/55 grid gap-2 rounded-md p-3 whitespace-pre-wrap">
+											<dl className="bg-muted/55 grid gap-2 whitespace-pre-wrap rounded-md p-3">
 												<div>
 													<dt className="text-muted-foreground font-medium">Customer input</dt>
 													<dd>{item.question}</dd>
