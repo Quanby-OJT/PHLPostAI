@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import {
 	AlertCircleIcon,
 	Copy01Icon,
@@ -44,6 +44,11 @@ export interface IssuedReference {
 interface MyDataPanelProps {
 	/** Returns the open session's token, opening one if needed. */
 	getSessionToken: () => Promise<string>
+	/**
+	 * Opens a brand-new session. Used once when the stored session is no longer known to the
+	 * server, for example after its data was anonymized by a privacy request.
+	 */
+	refreshSessionToken?: () => Promise<string>
 	onClose: () => void
 	/** The reference issued earlier in this visit for the same session, if any. */
 	cachedReference?: IssuedReference | null
@@ -64,6 +69,7 @@ interface MyDataPanelProps {
  */
 export function MyDataPanel({
 	getSessionToken,
+	refreshSessionToken,
 	onClose,
 	cachedReference,
 	onReferenceIssued,
@@ -78,6 +84,23 @@ export function MyDataPanel({
 	const [copied, setCopied] = useState(false)
 	const requested = useRef(false)
 
+	/** Runs a session call; a 401 means the stored session is gone, so retry once on a new one. */
+	const withSession = useCallback(
+		async <T,>(run: (token: string) => Promise<T>): Promise<{ token: string; value: T }> => {
+			const token = await getSessionToken()
+			try {
+				return { token, value: await run(token) }
+			} catch (caught) {
+				if (!(caught instanceof ApiError) || caught.status !== 401 || !refreshSessionToken) {
+					throw caught
+				}
+				const fresh = await refreshSessionToken()
+				return { token: fresh, value: await run(fresh) }
+			}
+		},
+		[getSessionToken, refreshSessionToken]
+	)
+
 	useEffect(() => {
 		if (requested.current) return
 		requested.current = true
@@ -88,9 +111,9 @@ export function MyDataPanel({
 					setReference(cachedReference.reference)
 					return
 				}
-				const issued = await issueSessionReference(token)
-				onReferenceIssued?.({ token, reference: issued.reference })
-				setReference(issued.reference)
+				const issued = await withSession(current => issueSessionReference(current))
+				onReferenceIssued?.({ token: issued.token, reference: issued.value.reference })
+				setReference(issued.value.reference)
 			} catch (caught) {
 				setReferenceError(
 					caught instanceof ApiError
@@ -99,7 +122,7 @@ export function MyDataPanel({
 				)
 			}
 		})()
-	}, [getSessionToken, cachedReference, onReferenceIssued])
+	}, [getSessionToken, withSession, cachedReference, onReferenceIssued])
 
 	const copyReference = async () => {
 		if (!reference) return
@@ -116,7 +139,7 @@ export function MyDataPanel({
 		setBusy(true)
 		setActionError(null)
 		try {
-			await downloadMyData(await getSessionToken())
+			await withSession(current => downloadMyData(current))
 		} catch (caught) {
 			setActionError(
 				caught instanceof ApiError ? caught.message : "Your conversations could not be downloaded."
