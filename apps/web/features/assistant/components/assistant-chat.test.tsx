@@ -7,14 +7,15 @@ import type { CustomerAnswer } from "@repo/contracts"
 import { ApiError } from "@/core/lib/api-error"
 
 import {
-	endConversation,
 	assessScamScreenshot,
+	endConversation,
 	getChannelStatus,
 	RateLimitedError,
 	SESSION_STORAGE_KEY,
 	setSessionLanguage,
 	startSession,
 	streamQuestion,
+	submitCustomerFeedback,
 	watchAgentConversation,
 } from "../api/assistant.client"
 import { AssistantChat } from "./assistant-chat"
@@ -29,6 +30,7 @@ vi.mock("../api/assistant.client", async importOriginal => {
 		startSession: vi.fn(),
 		streamQuestion: vi.fn(),
 		setSessionLanguage: vi.fn(),
+		submitCustomerFeedback: vi.fn(),
 		watchAgentConversation: vi.fn(),
 	}
 })
@@ -57,6 +59,9 @@ function seedChat(chat: {
 	accepted: boolean
 	conversationId?: string
 	handoffDone?: boolean
+	agentResolved?: boolean
+	contactCaptured?: boolean
+	contactSubmitted?: boolean
 	turns?: unknown[]
 	language?: string
 }) {
@@ -87,6 +92,9 @@ beforeEach(() => {
 	vi.mocked(endConversation).mockReset().mockResolvedValue({ resolvedByAi: true })
 	vi.mocked(startSession).mockReset().mockResolvedValue(NEW_SESSION)
 	vi.mocked(setSessionLanguage).mockReset().mockResolvedValue(undefined)
+	vi.mocked(submitCustomerFeedback)
+		.mockReset()
+		.mockResolvedValue({ saved: true, personOffered: false })
 	vi.mocked(watchAgentConversation).mockReset().mockResolvedValue(undefined)
 	vi.mocked(streamQuestion)
 		.mockReset()
@@ -97,6 +105,54 @@ beforeEach(() => {
 })
 
 describe("AssistantChat live agent replies (ESC-2)", () => {
+	it("lets a customer close a completed offline handoff without changing the saved request", async () => {
+		seedSession("customer-token")
+		seedChat({
+			accepted: true,
+			conversationId: "conv-1",
+			handoffDone: true,
+			contactCaptured: true,
+			contactSubmitted: true,
+			turns: [
+				{ sender: "customer", content: "I need help with my request." },
+				{ sender: "assistant", content: "Your request is in the queue." },
+			],
+		})
+		const user = userEvent.setup()
+		render(<AssistantChat />)
+
+		expect(await screen.findByText("Thank you. Your request has been recorded.")).toBeVisible()
+		await user.click(screen.getByRole("button", { name: "End chat" }))
+
+		expect(screen.queryByText("I need help with my request.")).toBeNull()
+		expect(screen.queryByRole("button", { name: "End chat" })).toBeNull()
+		expect(screen.getByRole("textbox", { name: "Your question" })).toBeEnabled()
+		expect(endConversation).not.toHaveBeenCalled()
+		await waitFor(() => {
+			const stored = JSON.parse(window.sessionStorage.getItem(CHAT_STORAGE_KEY) ?? "{}")
+			expect(stored.conversationId).toBeUndefined()
+			expect(stored.turns).toEqual([])
+		})
+	})
+
+	it("keeps End chat hidden while a handoff is queued", async () => {
+		seedSession("customer-token")
+		seedChat({
+			accepted: true,
+			conversationId: "conv-1",
+			handoffDone: true,
+			turns: [{ sender: "customer", content: "I need a person." }],
+		})
+		render(<AssistantChat />)
+
+		expect(
+			await screen.findByText(
+				"Your request is in the queue. A PHLPost agent will join when available."
+			)
+		).toBeVisible()
+		expect(screen.queryByRole("button", { name: "End chat" })).toBeNull()
+	})
+
 	it("labels a live reply and keeps one attributed copy after reload and replay", async () => {
 		seedSession("customer-token")
 		seedChat({ accepted: true, conversationId: "conv-1", handoffDone: true })
@@ -492,5 +548,27 @@ describe("AssistantChat (CHN-3 feedback)", () => {
 		expect(screen.getByRole("button", { name: "Yes" })).toBeVisible()
 		expect(screen.getByRole("button", { name: "No" })).toBeVisible()
 		expect(screen.getByLabelText("Comment (optional)")).toBeVisible()
+	})
+
+	it("hides the thank-you confirmation after four seconds but keeps Change rating", async () => {
+		seedSession("customer-token")
+		seedChat({
+			accepted: true,
+			conversationId: "conv-1",
+			turns: [{ sender: "customer", content: "What is Express Mail?" }],
+		})
+		const user = userEvent.setup()
+		render(<AssistantChat />)
+
+		await user.click(await screen.findByRole("button", { name: "End chat" }))
+		await user.click(await screen.findByRole("button", { name: "Yes" }))
+		await user.click(screen.getByRole("button", { name: "Send rating" }))
+
+		expect(await screen.findByText("Thanks for your feedback.")).toBeVisible()
+		expect(screen.getByRole("button", { name: "Change rating" })).toBeVisible()
+		await waitFor(() => expect(screen.queryByText("Thanks for your feedback.")).toBeNull(), {
+			timeout: 5000,
+		})
+		expect(screen.getByRole("button", { name: "Change rating" })).toBeVisible()
 	})
 })

@@ -159,6 +159,7 @@ export function AssistantChat() {
 	const [endNotice, setEndNotice] = useState<string | null>(null)
 	const [feedbackConversationId, setFeedbackConversationId] = useState<string | undefined>()
 	const [feedbackSubmitted, setFeedbackSubmitted] = useState(false)
+	const [feedbackNoticeVisible, setFeedbackNoticeVisible] = useState(false)
 	const [feedbackRating, setFeedbackRating] = useState<"yes" | "no" | undefined>()
 	const [feedbackComment, setFeedbackComment] = useState("")
 	const [feedbackBusy, setFeedbackBusy] = useState(false)
@@ -328,6 +329,12 @@ export function AssistantChat() {
 		}, 1000)
 		return () => window.clearInterval(timer)
 	}, [waitSeconds > 0]) // eslint-disable-line react-hooks/exhaustive-deps
+
+	useEffect(() => {
+		if (!feedbackNoticeVisible) return
+		const timer = window.setTimeout(() => setFeedbackNoticeVisible(false), 4000)
+		return () => window.clearTimeout(timer)
+	}, [feedbackNoticeVisible])
 
 	// Keep keyboard focus in the box: after accepting, and after each answer.
 	useEffect(() => {
@@ -607,7 +614,33 @@ export function AssistantChat() {
 	)
 
 	const endChat = useCallback(async () => {
-		if (!conversationId || busy || ending || handoffDone || contactCaptured) return
+		if (!conversationId || busy || ending) return
+
+		// A captured-contact or agent-resolved handoff is already terminal on the
+		// server. Let the customer close its transcript in this widget without
+		// attempting to change the handoff state or discard the recorded request.
+		if (handoffDone) {
+			const handoffIsClosed = agentResolved || (contactCaptured && contactSubmitted)
+			if (!handoffIsClosed) return
+			setConversationId(undefined)
+			setTurns([])
+			setHandoffDone(false)
+			setAgentJoined(false)
+			setAgentResolved(false)
+			setContactCaptured(false)
+			setContactSubmitted(false)
+			setOfflineContact("")
+			setFeedbackConversationId(undefined)
+			setFeedbackSubmitted(false)
+			setFeedbackNoticeVisible(false)
+			setFeedbackRating(undefined)
+			setFeedbackComment("")
+			setPersonOfferUsed(false)
+			setEndNotice(null)
+			return
+		}
+
+		if (contactCaptured) return
 		setEnding(true)
 		setError(null)
 		try {
@@ -615,6 +648,7 @@ export function AssistantChat() {
 			await endConversation({ conversationId, sessionToken })
 			setFeedbackConversationId(conversationId)
 			setFeedbackSubmitted(false)
+			setFeedbackNoticeVisible(false)
 			setFeedbackRating(undefined)
 			setFeedbackComment("")
 			setPersonOfferUsed(false)
@@ -627,7 +661,16 @@ export function AssistantChat() {
 		} finally {
 			setEnding(false)
 		}
-	}, [busy, contactCaptured, conversationId, ending, ensureSession, handoffDone])
+	}, [
+		agentResolved,
+		busy,
+		contactCaptured,
+		contactSubmitted,
+		conversationId,
+		ending,
+		ensureSession,
+		handoffDone,
+	])
 
 	const sendFeedback = useCallback(async () => {
 		if (!feedbackConversationId || !feedbackRating || feedbackBusy) return
@@ -642,6 +685,7 @@ export function AssistantChat() {
 				sessionToken,
 			})
 			setFeedbackSubmitted(true)
+			setFeedbackNoticeVisible(true)
 		} catch (caught) {
 			setError(
 				caught instanceof ApiError
@@ -969,7 +1013,9 @@ export function AssistantChat() {
 						</form>
 					) : null}
 
-					{conversationId && turns.length > 0 && !handoffDone ? (
+					{conversationId &&
+					turns.length > 0 &&
+					(!handoffDone || agentResolved || (contactCaptured && contactSubmitted)) ? (
 						<div className="flex justify-end">
 							<button
 								type="button"
@@ -977,7 +1023,7 @@ export function AssistantChat() {
 								className="text-muted-foreground min-h-9 px-3 text-sm underline underline-offset-2 disabled:opacity-50"
 								disabled={ending || busy || handoffBusy}
 							>
-								{ending ? "Ending chat…" : "End chat"}
+								{ending ? copy.endingChat : copy.endChat}
 							</button>
 						</div>
 					) : null}
@@ -992,9 +1038,11 @@ export function AssistantChat() {
 						<section aria-label="Chat rating" className="space-y-3 rounded-lg border p-3">
 							{feedbackSubmitted ? (
 								<>
-									<p role="status" className="text-sm">
-										Thanks for your feedback.
-									</p>
+									{feedbackNoticeVisible ? (
+										<p role="status" className="text-sm">
+											Thanks for your feedback.
+										</p>
+									) : null}
 									{feedbackRating === "no" && !personOfferUsed ? (
 										<div className="space-y-2">
 											<p className="text-sm">Would you like a person to help?</p>
@@ -1010,7 +1058,10 @@ export function AssistantChat() {
 									) : null}
 									<button
 										type="button"
-										onClick={() => setFeedbackSubmitted(false)}
+										onClick={() => {
+											setFeedbackSubmitted(false)
+											setFeedbackNoticeVisible(false)
+										}}
 										className="text-muted-foreground min-h-9 px-2 text-sm underline underline-offset-2"
 									>
 										Change rating

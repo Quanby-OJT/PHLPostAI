@@ -40,6 +40,8 @@ export interface AssistantCopy {
 	skipContact: string
 	contactSaved: string
 	contactFailed: string
+	endChat: string
+	endingChat: string
 	needPerson: string
 	handoffReasons: Record<HandoffReason, string>
 	confirmHandoff: string
@@ -93,6 +95,8 @@ export const ASSISTANT_COPY: Record<CustomerLanguage, AssistantCopy> = {
 		skipContact: "Continue without leaving contact",
 		contactSaved: "Thank you. Your request has been recorded.",
 		contactFailed: "We couldn't save that. Please try again.",
+		endChat: "End chat",
+		endingChat: "Ending chat…",
 		needPerson: "Need a person?",
 		handoffReasons: {
 			"I want to speak with a person": "I want to speak with a person",
@@ -152,6 +156,8 @@ export const ASSISTANT_COPY: Record<CustomerLanguage, AssistantCopy> = {
 		skipContact: "Magpatuloy nang walang contact",
 		contactSaved: "Salamat. Naitala na ang iyong kahilingan.",
 		contactFailed: "Hindi namin ito na-save. Pakisubukan ulit.",
+		endChat: "Tapusin ang chat",
+		endingChat: "Tinatapos ang chat…",
 		needPerson: "Kailangan mo ba ng makakausap na tao?",
 		handoffReasons: {
 			"I want to speak with a person": "Gusto kong makausap ang isang tao",
@@ -209,6 +215,8 @@ export const ASSISTANT_COPY: Record<CustomerLanguage, AssistantCopy> = {
 		skipContact: "Padayon nga walay ibiling contact",
 		contactSaved: "Salamat. Natala na ang imong hangyo.",
 		contactFailed: "Wala namo kini ma-save. Sulayi pag-usab.",
+		endChat: "Taposa ang chat",
+		endingChat: "Gitapos ang chat…",
 		needPerson: "Gusto ka bang makig-istorya sa usa ka tawo?",
 		handoffReasons: {
 			"I want to speak with a person": "Gusto kong makig-istorya sa usa ka tawo",
@@ -266,6 +274,8 @@ export const ASSISTANT_COPY: Record<CustomerLanguage, AssistantCopy> = {
 		skipContact: "Ituloy a saan nga agibati iti contact",
 		contactSaved: "Agyaman kami. Nairehistro ti kiddawmo.",
 		contactFailed: "Saanmi a naidulin dayta. Padasem manen.",
+		endChat: "Iserra ti chat",
+		endingChat: "Iserra ti chat…",
 		needPerson: "Masapulmo kadi ti tao a makasarita?",
 		handoffReasons: {
 			"I want to speak with a person": "Kayatko ti makisarita iti tao",
