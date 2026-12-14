@@ -5,7 +5,9 @@ import {
 	manilaDayStart,
 	providerByMessageId,
 	summarizeMessages,
+	toTranscriptDetail,
 	toTranscriptMessage,
+	toTranscriptRow,
 	type StoredTranscriptMessage,
 } from "./transcript-query"
 
@@ -207,5 +209,39 @@ describe("toTranscriptMessage", () => {
 		expect(message.provenance).toBeNull()
 		expect(message.sender).toBe("customer")
 		expect(message.content).not.toContain("juan@example.com")
+	})
+})
+
+describe("legal hold on transcripts (ADM-5)", () => {
+	const base = {
+		id: "00000000-0000-4000-8000-000000000001",
+		createdAt: new Date("2026-11-20T02:00:00Z"),
+	}
+
+	it("carries the hold flag onto a list row", () => {
+		const row = toTranscriptRow({
+			...base,
+			status: "ai_active",
+			channelCode: "web",
+			legalHold: true,
+			messages: [],
+		})
+		expect(row.legalHold).toBe(true)
+	})
+
+	it("carries the hold flag onto the detail, held or not", () => {
+		const detail = (legalHold: boolean) =>
+			toTranscriptDetail({
+				...base,
+				status: "ai_active",
+				channelCode: "web",
+				legalHold,
+				messages: [],
+				toolResults: [],
+				providers: new Map(),
+				traceViewerUrl: undefined,
+			})
+		expect(detail(true).legalHold).toBe(true)
+		expect(detail(false).legalHold).toBe(false)
 	})
 })

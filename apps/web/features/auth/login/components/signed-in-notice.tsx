@@ -1,5 +1,7 @@
 "use client"
 
+import Link from "next/link"
+
 import { Button } from "@/core/components/ui/button"
 import { Card, CardContent } from "@/core/components/ui/card"
 import { useSignOutMutation } from "@/features/auth/api/session.hooks"
@@ -23,6 +25,9 @@ export function SignedInNotice({ email, name }: Readonly<SignedInNoticeProps>) {
 				<p className="text-muted-foreground text-center text-sm">
 					Signed in as <span className="text-foreground font-medium">{name ? `${name} (${email})` : email}</span>
 				</p>
+				<Button render={<Link href="/" />} nativeButton={false}>
+					Continue
+				</Button>
 				<Button
 					type="button"
 					variant="outline"

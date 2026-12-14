@@ -27,3 +27,14 @@ describe("export status helpers", () => {
 		expect(formatBytes(2048)).toBe("2.0 KB")
 	})
 })
+
+describe("expiresIn", () => {
+	const now = new Date("2026-12-12T00:00:00Z")
+	it("describes how long a file stays available", async () => {
+		const { expiresIn } = await import("./export-status")
+		expect(expiresIn(null, now)).toBeNull()
+		expect(expiresIn("2026-12-11T00:00:00Z", now)).toBe("expired")
+		expect(expiresIn("2026-12-12T10:00:00Z", now)).toBe("today")
+		expect(expiresIn("2026-12-19T00:00:00Z", now)).toBe("in 7 days")
+	})
+})

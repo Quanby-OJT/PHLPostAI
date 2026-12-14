@@ -4,7 +4,7 @@ import { ORPCError } from "@orpc/server"
 import { and, desc, eq } from "drizzle-orm"
 
 import type { CreateApiKeyRequest, PermissionName } from "@repo/contracts"
-import { apiKeys } from "@repo/db/schema"
+import { apiKeys, users } from "@repo/db/schema"
 
 import { AuditService } from "@/common/audit/audit.service"
 import { db } from "@/common/database/database.client"
@@ -116,13 +116,20 @@ export class ApiKeysService {
 	 * every request, so a revoked key 401s immediately. */
 	async authenticate(secret: string): Promise<ApiKeyPrincipal | null> {
 		if (!secret.startsWith(KEY_SECRET_PREFIX)) return null
-		const [row] = await db.select().from(apiKeys).where(eq(apiKeys.keyHash, this.hash(secret)))
-		if (!row) return null
+		const [found] = await db
+			.select({ key: apiKeys, ownerDisabled: users.disabled })
+			.from(apiKeys)
+			.innerJoin(users, eq(users.id, apiKeys.ownerUserId))
+			.where(eq(apiKeys.keyHash, this.hash(secret)))
+		if (!found) return null
+		const row = found.key
 		return {
 			id: row.id,
 			ownerUserId: row.ownerUserId,
 			scopes: row.scopes as string[],
-			revoked: row.revokedAt !== null,
+			// ADM-1: a deactivated account's credentials stop working at once. Re-enabling the
+			// account restores its keys; revoking a key stays the owner's own action.
+			revoked: row.revokedAt !== null || found.ownerDisabled,
 		}
 	}
 

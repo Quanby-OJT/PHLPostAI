@@ -44,6 +44,43 @@ describe("ConversationTranscriptsController", () => {
 		expect(required).toEqual(["conversations.transcripts.view"])
 	})
 
+	describe("legal hold visibility (ADM-5)", () => {
+		const session = { user: { id: "viewer-1" } } as never
+		const row = { id: "c1", legalHold: true }
+		const detail = { id: "c1", legalHold: true, messages: [] }
+		let hasPermission: jest.Mock
+		let controller: ConversationTranscriptsController
+
+		const build = (canManageRetention: boolean) => {
+			hasPermission = jest.fn().mockResolvedValue(canManageRetention)
+			controller = new ConversationTranscriptsController(
+				{
+					search: jest.fn().mockResolvedValue({ rows: [row], nextCursor: null }),
+					get: jest.fn().mockResolvedValue(detail),
+				} as never,
+				{ hasPermission } as unknown as RbacService
+			)
+		}
+
+		it("keeps legalHold for a caller with settings.retention.manage", async () => {
+			build(true)
+			const page = (await controller.search(session)) as unknown as { rows: unknown[] }
+			expect(page.rows).toEqual([row])
+			expect(await controller.get(session)).toEqual(detail)
+			expect(hasPermission).toHaveBeenCalledWith("viewer-1", "settings.retention.manage")
+		})
+
+		it("removes legalHold for a transcript viewer without it", async () => {
+			build(false)
+			const page = (await controller.search(session)) as unknown as { rows: Record<string, unknown>[] }
+			expect(page.rows).toEqual([{ id: "c1" }])
+			expect("legalHold" in (page.rows[0] ?? {})).toBe(false)
+			const got = (await controller.get(session)) as unknown as Record<string, unknown>
+			expect(got).toEqual({ id: "c1", messages: [] })
+			expect("legalHold" in got).toBe(false)
+		})
+	})
+
 	describe("denied callers (AC: 403 and audited)", () => {
 		let guard: RbacGuard
 		let writeAudit: jest.Mock

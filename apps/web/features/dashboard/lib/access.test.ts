@@ -222,6 +222,7 @@ describe("navItems", () => {
 			"Audit log",
 			"Data exports",
 			"Privacy requests",
+			"Data retention",
 			"Scam Reports",
 			"Scam Patterns",
 			"Deflection KPI",

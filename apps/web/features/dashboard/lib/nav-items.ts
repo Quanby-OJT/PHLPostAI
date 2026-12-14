@@ -126,6 +126,14 @@ export const navItems: readonly DashboardNavItem[] = [
 		requiredPermission: "privacy.requests.manage",
 	},
 	{
+		// ADM-5: how long customer data is kept, a preview of the next run, and legal holds.
+		label: "Data retention",
+		href: "/retention",
+		icon: FolderLibraryIcon,
+		section: "Administration",
+		requiredPermission: "settings.retention.manage",
+	},
+	{
 		label: "Scam Reports",
 		href: "/scam-reports",
 		icon: CheckmarkBadge01Icon,

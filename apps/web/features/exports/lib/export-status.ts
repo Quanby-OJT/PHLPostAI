@@ -44,3 +44,52 @@ export function formatBytes(bytes: number | null): string {
 	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
 	return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
+
+/** Short plain-language note shown under each data set (ADM-6). */
+export const DATASET_DESCRIPTIONS: Record<string, string> = {
+	knowledge: "Every article with its version history.",
+	rates: "Current and past postal rate tables.",
+	settings: "Assistant settings and the prompts it uses.",
+	conversations: "Chats and messages, already masked as stored.",
+	events: "Usage events recorded during conversations.",
+	scam: "Customer submissions, assessments and published reports.",
+	audit: "Who did what and when across the system.",
+}
+
+/** "in 5 days", "tomorrow", "today" or "expired", for the Available until column. */
+export function expiresIn(expiresAt: Date | string | null, now: Date): string | null {
+	if (expiresAt === null) return null
+	const ms = new Date(expiresAt).getTime() - now.getTime()
+	if (ms <= 0) return "expired"
+	const days = Math.ceil(ms / (24 * 60 * 60 * 1000))
+	if (days <= 1) return "today"
+	return `in ${days} days`
+}
+
+/** File format each data set is written in inside the bundle. */
+export const DATASET_FORMATS: Record<string, string> = {
+	knowledge: "Markdown + JSON Lines",
+	rates: "JSON Lines",
+	settings: "JSON + JSON Lines",
+	conversations: "JSON Lines",
+	events: "JSON Lines",
+	scam: "JSON Lines",
+	audit: "JSON Lines",
+}
+
+/** "Dec 12" and "9:38 PM" in Manila time for the two-line date cells. */
+export function formatDayTime(value: Date | string): { day: string; time: string } {
+	const date = new Date(value)
+	return {
+		day: date.toLocaleDateString("en-US", {
+			timeZone: "Asia/Manila",
+			month: "short",
+			day: "numeric",
+		}),
+		time: date.toLocaleTimeString("en-US", {
+			timeZone: "Asia/Manila",
+			hour: "numeric",
+			minute: "2-digit",
+		}),
+	}
+}

@@ -85,25 +85,31 @@ export class RbacAdminService {
 		}))
 	}
 
-	async createRole(payload: CreateRoleInput): Promise<Role> {
+	async createRole(payload: CreateRoleInput, actorId: string | null): Promise<Role> {
 		const [existing] = await db.select().from(roles).where(eq(roles.name, payload.name))
 		if (existing) {
 			throw new ORPCError("CONFLICT", { message: `Role "${payload.name}" already exists` })
 		}
 
-		const [role] = await db
-			.insert(roles)
-			.values({ name: payload.name, description: payload.description ?? null })
-			.returning()
+		const roleId = await db.transaction(async tx => {
+			const [role] = await tx
+				.insert(roles)
+				.values({ name: payload.name, description: payload.description ?? null })
+				.returning()
+			if (!role) {
+				throw new ORPCError("INTERNAL_SERVER_ERROR", { message: "Role could not be created" })
+			}
+			await this.auditRoleChange(tx, actorId, "roles.create", role.id, null, {
+				name: role.name,
+				description: role.description,
+			})
+			return role.id
+		})
 
-		if (!role) {
-			throw new ORPCError("INTERNAL_SERVER_ERROR", { message: "Role could not be created" })
-		}
-
-		return this.buildRole(role.id)
+		return this.buildRole(roleId)
 	}
 
-	async updateRole(payload: UpdateRoleRequest): Promise<Role> {
+	async updateRole(payload: UpdateRoleRequest, actorId: string | null): Promise<Role> {
 		const role = await this.getRoleRowOrThrow(payload.id)
 
 		if (role.name === ADMIN_ROLE && payload.name !== undefined && payload.name !== ADMIN_ROLE) {
@@ -117,19 +123,32 @@ export class RbacAdminService {
 			}
 		}
 
-		await db
-			.update(roles)
-			.set({
-				name: payload.name ?? role.name,
-				description: payload.description !== undefined ? payload.description : role.description,
-				updatedAt: new Date(),
-			})
-			.where(eq(roles.id, role.id))
+		const next = {
+			name: payload.name ?? role.name,
+			description: payload.description !== undefined ? payload.description : role.description,
+		}
+		await db.transaction(async tx => {
+			await tx
+				.update(roles)
+				.set({ ...next, updatedAt: new Date() })
+				.where(eq(roles.id, role.id))
+			await this.auditRoleChange(
+				tx,
+				actorId,
+				"roles.update",
+				role.id,
+				{ name: role.name, description: role.description },
+				next
+			)
+		})
 
 		return this.buildRole(role.id)
 	}
 
-	async setRolePermissions(payload: SetRolePermissionsRequest): Promise<Role> {
+	async setRolePermissions(
+		payload: SetRolePermissionsRequest,
+		actorId: string | null
+	): Promise<Role> {
 		const role = await this.getRoleRowOrThrow(payload.id)
 
 		const uniqueNames = Array.from(new Set(payload.permissions))
@@ -144,26 +163,58 @@ export class RbacAdminService {
 		}
 
 		await db.transaction(async tx => {
+			const previous = await tx
+				.select({ name: permissions.name })
+				.from(rolePermissions)
+				.innerJoin(permissions, eq(rolePermissions.permissionId, permissions.id))
+				.where(eq(rolePermissions.roleId, role.id))
 			await tx.delete(rolePermissions).where(eq(rolePermissions.roleId, role.id))
 			if (permissionRows.length) {
 				await tx
 					.insert(rolePermissions)
 					.values(permissionRows.map(p => ({ roleId: role.id, permissionId: p.id })))
 			}
+			await this.auditRoleChange(
+				tx,
+				actorId,
+				"roles.permissions.set",
+				role.id,
+				{ name: role.name, permissions: previous.map(p => p.name).sort() },
+				{ name: role.name, permissions: [...uniqueNames].sort() }
+			)
 		})
 
 		await this.cacheService.clear()
 		return this.buildRole(role.id)
 	}
 
-	async deleteRole(id: number): Promise<{ success: boolean; id: number }> {
+	async deleteRole(id: number, actorId: string | null): Promise<{ success: boolean; id: number }> {
 		const role = await this.getRoleRowOrThrow(id)
 
 		if (role.name === ADMIN_ROLE) {
 			throw new ORPCError("FORBIDDEN", { message: "The Admin role cannot be deleted" })
 		}
 
-		await db.delete(roles).where(eq(roles.id, role.id))
+		await db.transaction(async tx => {
+			// A staff account must keep at least one role (removeUserRole enforces the same rule),
+			// so deleting a role must not strip the last role from any account.
+			const stranded = await tx
+				.select({ userId: userRoles.userId })
+				.from(userRoles)
+				.where(
+					and(
+						eq(userRoles.roleId, role.id),
+						sql`not exists (select 1 from ${userRoles} as other where other.user_id = ${userRoles.userId} and other.role_id <> ${role.id})`
+					)
+				)
+			if (stranded.length > 0) {
+				throw new ORPCError("BAD_REQUEST", {
+					message: `${stranded.length} account(s) hold only the role "${role.name}". Assign them another role before deleting it.`,
+				})
+			}
+			await tx.delete(roles).where(eq(roles.id, role.id))
+			await this.auditRoleChange(tx, actorId, "roles.delete", role.id, { name: role.name }, null)
+		})
 		await this.cacheService.clear()
 		return { success: true, id: role.id }
 	}
@@ -458,6 +509,29 @@ export class RbacAdminService {
 	}
 
 	// -------------------------------------------------------------- helpers
+	/** Privileged role changes are audited in the same transaction as the change (ADM-4). */
+	private async auditRoleChange(
+		tx: Tx,
+		actorId: string | null,
+		action: string,
+		roleId: number,
+		before: unknown,
+		after: unknown
+	): Promise<void> {
+		await this.auditService.writeAudit(
+			{
+				actorId,
+				actorType: actorId ? "user" : "system",
+				action,
+				resourceType: "role",
+				resourceId: String(roleId),
+				before,
+				after,
+			},
+			tx
+		)
+	}
+
 	/**
 	 * Second invalidation, after commit. The first one (inside the transaction) already
 	 * rolls the change back on failure; this one catches a request that cached the old

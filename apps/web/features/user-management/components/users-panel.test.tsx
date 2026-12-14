@@ -10,6 +10,10 @@ const roles = [
 
 const createMutate = vi.fn()
 
+vi.mock("@/core/hooks/use-mobile", () => ({
+	useIsMobile: () => false,
+}))
+
 vi.mock("@/core/hooks/use-rate-limit-toast", () => ({
 	useRateLimitToast: () => ({ isActive: false }),
 }))
@@ -45,6 +49,10 @@ vi.mock("@/features/user-management/api/rbac.hooks", () => ({
 	}),
 }))
 
+function openAddDialog() {
+	fireEvent.click(screen.getByRole("button", { name: /add user/i }))
+}
+
 function fillForm() {
 	fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Ana Reyes" } })
 	fireEvent.change(screen.getByLabelText("Email"), { target: { value: "ana@phlpost.test" } })
@@ -57,13 +65,15 @@ describe("UsersPanel create form (ADM-1)", () => {
 
 	it("has no password field: the person sets it from the emailed invitation", () => {
 		render(<UsersPanel />)
+		openAddDialog()
 		expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument()
 	})
 
 	it("keeps the submit button disabled until at least one role is chosen", () => {
 		render(<UsersPanel />)
+		openAddDialog()
 		fillForm()
-		const submit = screen.getByRole("button", { name: /create user and send invitation/i })
+		const submit = screen.getByRole("button", { name: /send invitation/i })
 		expect(submit).toBeDisabled()
 
 		fireEvent.click(screen.getByRole("checkbox", { name: "Scam Reviewer" }))
@@ -72,10 +82,11 @@ describe("UsersPanel create form (ADM-1)", () => {
 
 	it("submits name, email and the chosen roles, and nothing else", () => {
 		render(<UsersPanel />)
+		openAddDialog()
 		fillForm()
 		fireEvent.click(screen.getByRole("checkbox", { name: "Customer Service Agent" }))
 		fireEvent.click(screen.getByRole("checkbox", { name: "Scam Reviewer" }))
-		fireEvent.click(screen.getByRole("button", { name: /create user and send invitation/i }))
+		fireEvent.click(screen.getByRole("button", { name: /send invitation/i }))
 
 		expect(createMutate).toHaveBeenCalledTimes(1)
 		const [input] = createMutate.mock.calls[0] as [Record<string, unknown>]
@@ -88,10 +99,11 @@ describe("UsersPanel create form (ADM-1)", () => {
 
 	it("unchecking a role removes it from the submitted set", () => {
 		render(<UsersPanel />)
+		openAddDialog()
 		fillForm()
 		const agent = screen.getByRole("checkbox", { name: "Customer Service Agent" })
 		fireEvent.click(agent)
 		fireEvent.click(agent)
-		expect(screen.getByRole("button", { name: /create user and send invitation/i })).toBeDisabled()
+		expect(screen.getByRole("button", { name: /send invitation/i })).toBeDisabled()
 	})
 })

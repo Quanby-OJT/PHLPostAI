@@ -30,6 +30,7 @@ jest.mock("@repo/db/schema", () => ({
 		createdAt: "conversations.createdAt",
 		status: "conversations.status",
 		channelCode: "conversations.channelCode",
+		legalHold: "conversations.legalHold",
 	},
 	messages: {
 		id: "messages.id",
@@ -87,6 +88,7 @@ describe("ConversationTranscriptsService", () => {
 			createdAt: new Date("2026-11-20T02:00:00Z"),
 			status: "resolved_by_ai",
 			channelCode: "web",
+			legalHold: true,
 		}
 		const messageRows = [
 			{
@@ -146,6 +148,7 @@ describe("ConversationTranscriptsService", () => {
 				})
 			)
 			expect(detail.id).toBe(CONVERSATION_ID)
+			expect(detail.legalHold).toBe(true)
 			expect(detail.messages).toHaveLength(2)
 		})
 
@@ -194,6 +197,7 @@ describe("ConversationTranscriptsService", () => {
 						createdAt: new Date("2026-11-20T02:00:00Z"),
 						status: "ai_active",
 						channelCode: "web",
+						legalHold: true,
 					},
 				],
 				[
@@ -216,6 +220,7 @@ describe("ConversationTranscriptsService", () => {
 				category: "tracking",
 				language: "en",
 				messageCount: 1,
+				legalHold: true,
 			})
 			expect(page.rows[0]?.preview).not.toContain("ana@example.com")
 		})
