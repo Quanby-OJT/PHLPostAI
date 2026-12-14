@@ -37,7 +37,8 @@ export function toAuditSearch(form: AuditFilterForm, page = 1): AuditSearch {
 
 /** Returns an error message when the date range is inverted, otherwise null. */
 export function validateAuditRange(form: AuditFilterForm): string | null {
-	if (form.from && form.to && form.from > form.to) return "The From date must be on or before the To date."
+	if (form.from && form.to && form.from > form.to)
+		return "The From date must be on or before the To date."
 	return null
 }
 
@@ -72,7 +73,10 @@ export function activeAuditChips(form: AuditFilterForm): AuditFilterChip[] {
 	if (form.action.trim()) chips.push({ key: "action", label: `Action: ${form.action.trim()}` })
 	if (form.target.trim()) chips.push({ key: "target", label: `Target: ${form.target.trim()}` })
 	if (form.outcome) {
-		chips.push({ key: "outcome", label: form.outcome === "denied" ? "Denied or refused" : "Recorded" })
+		chips.push({
+			key: "outcome",
+			label: form.outcome === "denied" ? "Denied or refused" : "Recorded",
+		})
 	}
 	if (form.from || form.to) {
 		chips.push({ key: "range", label: `${form.from || "…"} to ${form.to || "…"}` })
@@ -80,7 +84,10 @@ export function activeAuditChips(form: AuditFilterForm): AuditFilterChip[] {
 	return chips
 }
 
-export function removeAuditChip(form: AuditFilterForm, key: AuditFilterChip["key"]): AuditFilterForm {
+export function removeAuditChip(
+	form: AuditFilterForm,
+	key: AuditFilterChip["key"]
+): AuditFilterForm {
 	if (key === "range") return { ...form, from: "", to: "" }
 	return { ...form, [key]: "" }
 }
@@ -89,7 +96,11 @@ export function removeAuditChip(form: AuditFilterForm, key: AuditFilterChip["key
 export function formatDayTime(value: Date | string): { day: string; time: string } {
 	const date = new Date(value)
 	return {
-		day: date.toLocaleDateString("en-US", { timeZone: "Asia/Manila", month: "short", day: "numeric" }),
+		day: date.toLocaleDateString("en-US", {
+			timeZone: "Asia/Manila",
+			month: "short",
+			day: "numeric",
+		}),
 		time: date.toLocaleTimeString("en-US", {
 			timeZone: "Asia/Manila",
 			hour: "numeric",
@@ -102,16 +113,89 @@ export function shortId(value: string): string {
 	return value.length > 14 ? `${value.slice(0, 8)}…${value.slice(-4)}` : value
 }
 
-/** Pretty-printed JSON lines, each flagged when it is missing from the other side. */
+interface JsonLine {
+	text: string
+	/** Where the line sits in the document, so equal text in another place is not a match. */
+	path: string
+	/** "leaf" lines carry a value; "open" and "close" lines are the brackets of an object or array. */
+	kind: "leaf" | "open" | "close"
+	/** The JSON of a leaf value, or the container type ("{" or "[") for its brackets. */
+	value: string
+}
+
+/** Pretty-prints like JSON.stringify(value, null, 2) and records each line's path in the document. */
+function jsonLines(value: unknown): JsonLine[] {
+	if (value === undefined) return [{ text: "—", path: "[]", kind: "leaf", value: "—" }]
+	const out: JsonLine[] = []
+	const walk = (
+		node: unknown,
+		path: (string | number)[],
+		indent: string,
+		label: string,
+		comma: string
+	) => {
+		const key = JSON.stringify(path)
+		if (node !== null && typeof node === "object") {
+			const isArray = Array.isArray(node)
+			const entries: [string | number, unknown][] = isArray
+				? node.map((item, index) => [index, item])
+				: Object.entries(node as Record<string, unknown>)
+			const [open, close] = isArray ? ["[", "]"] : ["{", "}"]
+			if (entries.length === 0) {
+				out.push({
+					text: `${indent}${label}${open}${close}${comma}`,
+					path: key,
+					kind: "leaf",
+					value: open + close,
+				})
+				return
+			}
+			out.push({ text: `${indent}${label}${open}`, path: key, kind: "open", value: open })
+			entries.forEach(([childKey, child], index) => {
+				const childLabel = isArray ? "" : `${JSON.stringify(childKey)}: `
+				walk(
+					child,
+					[...path, childKey],
+					`${indent}  `,
+					childLabel,
+					index < entries.length - 1 ? "," : ""
+				)
+			})
+			out.push({ text: `${indent}${close}${comma}`, path: key, kind: "close", value: open })
+			return
+		}
+		out.push({
+			text: `${indent}${label}${JSON.stringify(node) ?? "null"}${comma}`,
+			path: key,
+			kind: "leaf",
+			value: JSON.stringify(node) ?? "null",
+		})
+	}
+	walk(value, [], "", "", "")
+	return out
+}
+
+/**
+ * Pretty-printed JSON lines, each flagged when its own entry differs from the other side.
+ * Lines are matched by their path, not by their text, so `"days": 30` under one key is not
+ * treated as unchanged because the same text appears under another key.
+ */
 export function diffLines(
 	before: unknown,
 	after: unknown
 ): { before: { text: string; changed: boolean }[]; after: { text: string; changed: boolean }[] } {
-	const lines = (value: unknown) => (JSON.stringify(value, null, 2) ?? "—").split("\n")
-	const b = lines(before)
-	const a = lines(after)
-	return {
-		before: b.map(text => ({ text, changed: !a.includes(text) })),
-		after: a.map(text => ({ text, changed: !b.includes(text) })),
+	const b = jsonLines(before)
+	const a = jsonLines(after)
+	const flag = (lines: JsonLine[], other: JsonLine[]) => {
+		const otherByPath = new Map<string, JsonLine>()
+		for (const line of other) if (line.kind !== "close") otherByPath.set(line.path, line)
+		return lines.map(line => {
+			const match = otherByPath.get(line.path)
+			// A bracket line is unchanged when the other side has the same kind of container there.
+			const changed =
+				!match || match.value !== line.value || (line.kind === "leaf") !== (match.kind === "leaf")
+			return { text: line.text, changed }
+		})
 	}
+	return { before: flag(b, a), after: flag(a, b) }
 }
