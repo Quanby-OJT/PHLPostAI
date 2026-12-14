@@ -80,4 +80,54 @@ describe("diffLines", () => {
 			'"on": false',
 		])
 	})
+
+	it("matches lines by position, so equal text under another key does not hide a change", async () => {
+		const { diffLines } = await import("./audit-filters")
+		// The retention update from the audit log: only some values moved, but "days": 30 and
+		// "action": "anonymize" also appear under other keys.
+		const before = {
+			conversations: { days: 90, action: "anonymize" },
+			scam_submissions: { days: 30, action: "delete" },
+			escalation_contacts: { days: 30, action: "anonymize" },
+		}
+		const after = {
+			conversations: { days: 30, action: "anonymize" },
+			scam_submissions: { days: 90, action: "anonymize" },
+			escalation_contacts: { days: 180, action: "anonymize" },
+		}
+		const result = diffLines(before, after)
+		const changed = (lines: { text: string; changed: boolean }[]) =>
+			lines.filter(line => line.changed).map(line => line.text.trim())
+		expect(changed(result.before)).toEqual([
+			'"days": 90,',
+			'"days": 30,',
+			'"action": "delete"',
+			'"days": 30,',
+		])
+		expect(changed(result.after)).toEqual([
+			'"days": 30,',
+			'"days": 90,',
+			'"action": "anonymize"',
+			'"days": 180,',
+		])
+	})
+
+	it("flags added and removed keys and leaves brackets alone", async () => {
+		const { diffLines } = await import("./audit-filters")
+		const result = diffLines({ a: 1 }, { a: 1, b: [1, 2] })
+		expect(result.before.every(line => !line.changed)).toBe(true)
+		expect(result.after.filter(line => line.changed).map(line => line.text.trim())).toEqual([
+			'"b": [',
+			"1,",
+			"2",
+			"]",
+		])
+	})
+
+	it("shows a dash for a missing side and flags the other side", async () => {
+		const { diffLines } = await import("./audit-filters")
+		const result = diffLines(undefined, { a: 1 })
+		expect(result.before).toEqual([{ text: "—", changed: true }])
+		expect(result.after.every(line => line.changed)).toBe(true)
+	})
 })

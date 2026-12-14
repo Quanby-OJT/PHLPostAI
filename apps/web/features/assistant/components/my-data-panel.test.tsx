@@ -55,6 +55,31 @@ describe("MyDataPanel (ADM-7)", () => {
 		await waitFor(() => expect(downloadMyData).toHaveBeenCalledWith("session-token"))
 	})
 
+	it("opens a new session once when the stored one is gone (data was anonymized)", async () => {
+		issueSessionReference
+			.mockRejectedValueOnce(new ApiError(401, "Request failed (401)"))
+			.mockResolvedValueOnce({ reference: "NEW1-REF2-CODE" })
+		const refreshSessionToken = vi.fn().mockResolvedValue("fresh-token")
+		const onReferenceIssued = vi.fn()
+
+		render(
+			<MyDataPanel
+				getSessionToken={async () => "stale-token"}
+				refreshSessionToken={refreshSessionToken}
+				onReferenceIssued={onReferenceIssued}
+				onClose={() => {}}
+			/>
+		)
+
+		expect(await screen.findByText("NEW1-REF2-CODE")).toBeInTheDocument()
+		expect(refreshSessionToken).toHaveBeenCalledTimes(1)
+		expect(issueSessionReference).toHaveBeenLastCalledWith("fresh-token")
+		expect(onReferenceIssued).toHaveBeenCalledWith({
+			token: "fresh-token",
+			reference: "NEW1-REF2-CODE",
+		})
+	})
+
 	it("shows the failure instead of a reference when issuing fails", async () => {
 		issueSessionReference.mockRejectedValue(new Error("Invalid or expired customer session"))
 

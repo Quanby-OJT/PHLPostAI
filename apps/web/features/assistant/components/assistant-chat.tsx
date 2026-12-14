@@ -760,6 +760,11 @@ export function AssistantChat() {
 			{accepted && myDataOpen ? (
 				<MyDataPanel
 					getSessionToken={ensureSession}
+					refreshSessionToken={async () => {
+						const token = await ensureSession(true)
+						setConversationId(undefined)
+						return token
+					}}
 					onClose={() => setMyDataOpen(false)}
 					cachedReference={myDataReference}
 					onReferenceIssued={setMyDataReference}

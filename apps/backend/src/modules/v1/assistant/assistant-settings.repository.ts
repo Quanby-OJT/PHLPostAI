@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { eq } from "drizzle-orm"
+import { eq, sql } from "drizzle-orm"
 
 import { agentPresence, assistantSettings } from "@repo/db/schema"
 
@@ -18,7 +18,11 @@ export class AssistantSettingsRepository {
 		presenceDefaultChange?: { from: number; to: number }
 	) {
 		await db.transaction(async tx => {
-			for (const { key, value } of entries) {
+			for (const entry of entries) {
+				const { key } = entry
+				// `value` is NOT NULL jsonb. A JavaScript null would be sent as SQL NULL and fail,
+				// so it is stored as the JSON value null ("not set", e.g. a retention period turned Off).
+				const value = entry.value === null ? sql`'null'::jsonb` : entry.value
 				await tx.insert(assistantSettings).values({ key, value, updatedBy }).onConflictDoUpdate({
 					target: assistantSettings.key,
 					set: { value, updatedBy },
