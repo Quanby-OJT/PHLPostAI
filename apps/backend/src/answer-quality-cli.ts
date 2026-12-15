@@ -14,6 +14,7 @@ import { compareQualityRuns } from "./modules/v1/eval/answer-quality-gate"
 import { AnswerQualityService } from "./modules/v1/eval/answer-quality.service"
 import { EvalRunsService } from "./modules/v1/eval/eval-runs.service"
 import { safetyGateExitCode } from "./modules/v1/eval/safety-assertions"
+import { supportsSharedEvaluationEnvironment } from "./modules/v1/eval/safety-environment"
 import {
 	requireSafetyEnvironment,
 	SafetyEvaluationService,
@@ -49,8 +50,22 @@ async function main() {
 			"Use ci <report>, local <report> [candidate id], safety <report path>, or drafts <file>"
 		)
 	const profile = mode === "ci" ? "evl1" : "evl1-local"
-	if (process.env.EVL1_MODE !== profile)
-		throw new Error("Evaluation sandbox mode does not match the command")
+	if (mode === "ci") {
+		if (
+			!supportsSharedEvaluationEnvironment({
+				nodeEnv: env.NODE_ENV,
+				databaseUrl: env.DATABASE_URL,
+				ragServiceUrl: env.RAG_SERVICE_URL,
+				trackingConnector: env.TRACKING_CONNECTOR,
+			})
+		) {
+			throw new Error(
+				"CI evaluation requires the non-production shared Supabase database, local RAG service, and mock tracking"
+			)
+		}
+	} else if (process.env.EVL1_MODE !== profile) {
+		throw new Error("Local evaluation mode must be explicitly configured")
+	}
 	if (mode === "ci" && (candidateId || !/^[a-f0-9]{40}$/.test(process.env.GIT_SHA ?? ""))) {
 		throw new Error("CI must execute the checked-out candidate")
 	}

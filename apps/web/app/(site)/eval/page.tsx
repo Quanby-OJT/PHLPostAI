@@ -54,7 +54,7 @@ export default async function EvalPage() {
 						</a>
 					</nav>
 					<AnswerQualityPanel localFixtures={env.EVL1_LOCAL_UI ?? false} />
-					<SafetyEvaluationPanel isolated={env.EVL2_MODE === "isolated"} />
+					<SafetyEvaluationPanel />
 					<RunsPanel />
 				</div>
 			) : null}

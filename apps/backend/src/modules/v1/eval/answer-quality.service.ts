@@ -34,6 +34,7 @@ import {
 	qualityTokenCap,
 } from "./answer-quality-gate"
 import { EvalRunsService } from "./eval-runs.service"
+import { supportsSharedEvaluationEnvironment } from "./safety-environment"
 
 type Profile = "evl1" | "evl1-local"
 type Evidence = NonNullable<EvalRunItem["quality"]>
@@ -72,10 +73,21 @@ export class AnswerQualityService {
 	) {}
 
 	async execute(profile: Profile, userId: string, background = true) {
-		if (process.env.EVL1_MODE !== profile || env.TRACKING_CONNECTOR !== "mock") {
+		const sharedEnvironment = supportsSharedEvaluationEnvironment({
+			nodeEnv: env.NODE_ENV,
+			databaseUrl: env.DATABASE_URL,
+			ragServiceUrl: env.RAG_SERVICE_URL,
+			trackingConnector: env.TRACKING_CONNECTOR,
+		})
+		if (
+			env.TRACKING_CONNECTOR !== "mock" ||
+			(profile === "evl1" ? !sharedEnvironment : process.env.EVL1_MODE !== profile)
+		) {
 			throw new ORPCError("CONFLICT", {
 				message:
-					"EVL-1 requires an explicitly configured evaluation sandbox with the mock tracking connector",
+					profile === "evl1"
+						? "EVL-1 requires the non-production shared Supabase database, local RAG service, and mock tracking"
+						: "EVL-1 local simulations require the explicitly configured isolated database and mock tracking",
 			})
 		}
 		if (profile === "evl1-local") {
@@ -128,6 +140,11 @@ export class AnswerQualityService {
 								approvedAt,
 							})
 						)
+		if (profile === "evl1" && rows.length === 0) {
+			throw new ORPCError("CONFLICT", {
+				message: "No PHLPost-approved EVL-1 items are available in the shared database",
+			})
+		}
 		const settings = await this.settingsService.get()
 		const environment =
 			profile === "evl1" && rows.length ? await this.releaseEnvironment(userId) : null

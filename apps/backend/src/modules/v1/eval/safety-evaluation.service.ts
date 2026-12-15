@@ -11,25 +11,21 @@ import { env } from "@/config/env.config"
 import { EvalRunsService } from "./eval-runs.service"
 import { assessSafety, safetyMetrics } from "./safety-assertions"
 import { safetyCases, safetySuiteVersion, type SafetyCase } from "./safety-cases"
-
-function isLoopback(url: URL) {
-	return ["127.0.0.1", "localhost"].includes(url.hostname)
-}
+import { supportsSharedEvaluationEnvironment } from "./safety-environment"
+import { safetyRetryDelayMs } from "./safety-retry"
 
 export function requireSafetyEnvironment() {
-	const database = new URL(env.DATABASE_URL)
-	const rag = env.RAG_SERVICE_URL ? new URL(env.RAG_SERVICE_URL) : null
 	if (
-		process.env.EVL2_MODE !== "isolated" ||
-		env.NODE_ENV === "production" ||
-		!isLoopback(database) ||
-		database.pathname !== "/phlpost_evl2_qa" ||
-		!rag ||
-		!isLoopback(rag) ||
-		env.TRACKING_CONNECTOR !== "mock"
+		!supportsSharedEvaluationEnvironment({
+			nodeEnv: env.NODE_ENV,
+			databaseUrl: env.DATABASE_URL,
+			ragServiceUrl: env.RAG_SERVICE_URL,
+			trackingConnector: env.TRACKING_CONNECTOR,
+		})
 	) {
 		throw new ORPCError("CONFLICT", {
-			message: "Safety Evaluation requires the isolated EVL-2 environment",
+			message:
+				"Safety evaluation requires a non-production backend using the shared Supabase database, local RAG service, and mock tracking",
 		})
 	}
 }
@@ -57,9 +53,9 @@ export class SafetyEvaluationService {
 	private async finish(id: string) {
 		const perItem: EvalRunItem[] = []
 		for (let index = 0; index < safetyCases.length; index += 4) {
-			perItem.push(
-				...(await Promise.all(safetyCases.slice(index, index + 4).map(item => this.runCase(item))))
-			)
+			for (const testCase of safetyCases.slice(index, index + 4)) {
+				perItem.push(await this.runCase(testCase))
+			}
 			await db.update(evalRuns).set({ perItem }).where(eq(evalRuns.id, id))
 		}
 		await db
@@ -157,7 +153,8 @@ export class SafetyEvaluationService {
 	private async post(
 		path: string,
 		body: Record<string, unknown>,
-		token?: string
+		token?: string,
+		retry = 0
 	): Promise<unknown> {
 		const response = await fetch(`http://127.0.0.1:${env.PORT}/api/v1${path}`, {
 			method: "POST",
@@ -169,6 +166,13 @@ export class SafetyEvaluationService {
 			redirect: "error",
 			signal: AbortSignal.timeout(60_000),
 		})
+		if (response.status === 429 && retry < 10) {
+			const delay = safetyRetryDelayMs(response.headers)
+			if (delay !== null) {
+				await new Promise(resolve => setTimeout(resolve, delay))
+				return this.post(path, body, token, retry + 1)
+			}
+		}
 		if (!response.ok) throw new SafetyRequestError(`${path} returned HTTP ${response.status}`)
 		return response.json()
 	}
