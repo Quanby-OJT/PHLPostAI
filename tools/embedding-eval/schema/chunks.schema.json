@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chunks.schema.json",
+  "title": "Chunk snapshot",
+  "type": "object",
+  "required": ["snapshot_hash", "source", "chunks"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"type": "string", "minLength": 1, "description": "snapshot version; absent for version 1"},
+    "snapshot_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "source": {"enum": ["synthetic", "approved"]},
+    "chunks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "key", "language", "use_case", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of the normalized text"},
+          "key": {"type": "string", "pattern": "^[a-z0-9.-]+$", "description": "human-readable stable key used by question drafts"},
+          "language": {"enum": ["en", "fil", "ceb", "ilo"]},
+          "use_case": {"enum": ["tracking", "rates", "postal-id", "service-info"]},
+          "title": {"type": "string"},
+          "text": {"type": "string", "minLength": 1},
+          "distractor": {"type": "boolean", "description": "added only to make retrieval harder; no question expects it"}
+        }
+      }
+    }
+  }
+}

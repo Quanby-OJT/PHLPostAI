@@ -1,0 +1,81 @@
+{
+  "version": "sample",
+  "content_hash": "b4d3aa9c7d1a0390e9521717b4a586d0db7279975048914c75e9502ce16170e9",
+  "chunk_snapshot_hash": "6950b2fa24d6e0f72af1c5f98599c4982916133226720e998bd87ec41d9210e4",
+  "questions": [
+    {
+      "id": "en-tracking-001",
+      "question": "How do I track my package?",
+      "language": "en",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "5c9c40066c3f58c31426fe874f194329fa0cd0fac901ba74ffce6ea3808d32e9"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-rates-008",
+      "question": "Magkano ang shipping fee ng letter na less than 20 grams?",
+      "language": "fil",
+      "use_case": "rates",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "55c0351c1658a99e9f16402d11f31ffb8520b77a899bc0a69e1095d7f27f898c",
+        "18bf716c43edef8e8eb29b007b79bb23c90f5453f5d3bd1c1a7f1013fab3cf40"
+      ],
+      "chunk_languages": [
+        "en",
+        "fil"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-postal-id-008",
+      "question": "Pwede ba mag-apply og Postal ID bisan walay birth certificate?",
+      "language": "ceb",
+      "use_case": "postal-id",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "57480d84e2a2d5589cf723f61ec0b7a7f640b47804913b82fd0a21da61a93aa9",
+        "9c72811a0f3da58e42798d56037d3e5dd9838127b9aec23743f50cfec32c9a7d"
+      ],
+      "chunk_languages": [
+        "en",
+        "ceb"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-service-info-008",
+      "question": "Legit kadi ti text nga adda link para iti redelivery fee?",
+      "language": "ilo",
+      "use_case": "service-info",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "3a195aa587f470032924542ed05cf67109fcdbd3c2654c8516778e638e38546a",
+        "4e3689d41cb31f91c3b45f892b7cb70d848d0be2ec1fa2fede9833bd979ec8cc"
+      ],
+      "chunk_languages": [
+        "en",
+        "ilo"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    }
+  ]
+}

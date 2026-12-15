@@ -1,0 +1,251 @@
+# Synthetic stand-in knowledge base for the retrieval evaluation.
+# Everything here is INVENTED for testing retrieval. Fees, hours and durations are
+# placeholders, not PHLPost facts. Replace with approved knowledge-base text when
+# it is available, then rebuild chunks and dataset.
+# Each section becomes one chunk; its id is the sha256 of its normalized text.
+source: synthetic
+articles:
+  # ---------------- tracking ----------------
+  - key: track-how
+    use_case: tracking
+    language: en
+    title: How to track an item
+    sections:
+      - text: >
+          To track an item, enter the tracking number from your acceptance receipt on the
+          Track and Trace page of the website. The tracking number is printed under the
+          barcode on the receipt. A newly posted item can take up to 24 hours to show its
+          first status after acceptance at the counter.
+      - key: fil
+        language: fil
+        text: >
+          Para masubaybayan ang iyong padala, ilagay ang tracking number mula sa resibo sa
+          Track and Trace page ng website. Nakalimbag ang tracking number sa ilalim ng barcode
+          ng resibo. Maaaring umabot ng 24 oras bago lumabas ang unang status ng bagong
+          hulog na padala.
+      - key: ceb
+        language: ceb
+        text: >
+          Aron ma-track ang imong padala, isulod ang tracking number gikan sa imong resibo sa
+          Track and Trace page sa website. Ang tracking number naka-imprinta ubos sa barcode
+          sa resibo. Mahimong moabot og 24 ka oras una makita ang unang status sa bag-ong
+          gipadala.
+      - key: ilo
+        language: ilo
+        text: >
+          Tapno ma-track ti padalam, isurat ti tracking number manipud iti resibom iti Track
+          and Trace page ti website. Naimaldit ti tracking number iti baba ti barcode ti
+          resibo. Mabalin nga agpaut iti 24 nga oras sakbay nga agparang ti umuna a status
+          ti baro a naipatulod.
+  - key: track-status
+    use_case: tracking
+    language: en
+    title: What tracking statuses mean
+    sections:
+      - text: >
+          Tracking statuses: Accepted means the counter received your item. In transit means
+          it is moving between sorting centers. Arrived at delivery office means it reached
+          the post office that serves your address, and delivery usually follows within one
+          to three working days. Out for delivery means a letter carrier has the item today.
+          Delivered means it was handed over or left at the address.
+  - key: track-no-update
+    use_case: tracking
+    language: en
+    title: Tracking has not updated
+    sections:
+      - text: >
+          If tracking shows no new status for seven days for a domestic item, or fourteen days
+          for an international item, file a tracing inquiry. Bring your acceptance receipt to
+          the post office where you posted it, or submit the inquiry form on the website with
+          the tracking number. You will get a reference number for follow-up.
+  - key: track-customs
+    use_case: tracking
+    language: en
+    title: Items held at customs
+    sections:
+      - text: >
+          An international item marked Held at customs is waiting for customs examination or
+          payment of duties and taxes. You will receive a notice. Bring the notice and one valid
+          ID to the post office named on it, pay any assessed duties, and claim the item. Items
+          not claimed within thirty days are returned to sender.
+
+  # ---------------- rates ----------------
+  - key: rates-letter
+    use_case: rates
+    language: en
+    title: Letter rates
+    sections:
+      - text: >
+          Ordinary domestic letters up to 20 grams cost PHP 15 within Metro Manila and PHP 20
+          to other provinces. Each additional 20 grams adds PHP 10. Postage stamps are sold at
+          every post office counter.
+      - key: fil
+        language: fil
+        text: >
+          Ang ordinaryong sulat sa loob ng bansa na hanggang 20 gramo ay PHP 15 sa loob ng
+          Metro Manila at PHP 20 papunta sa ibang probinsya. Bawat dagdag na 20 gramo ay may
+          dagdag na PHP 10. May mabibiling selyo sa bawat post office.
+      - key: ceb
+        language: ceb
+        text: >
+          Ang ordinaryong sulat sulod sa nasud nga hangtod 20 gramo kay PHP 15 sulod sa Metro
+          Manila ug PHP 20 padulong sa ubang probinsya. Matag dugang nga 20 gramo naay dugang
+          nga PHP 10. Naay mapalit nga selyo sa matag post office.
+      - key: ilo
+        language: ilo
+        text: >
+          Ti ordinario a surat iti uneg ti pagilian nga agingga iti 20 gramo ket PHP 15 iti uneg
+          ti Metro Manila ken PHP 20 nga agturong iti sabali a probinsia. Tunggal nayon a 20
+          gramo ket adda nayon a PHP 10. Adda magatang a selio iti tunggal post office.
+  - key: rates-parcel
+    use_case: rates
+    language: en
+    title: Domestic parcel rates
+    sections:
+      - text: >
+          Domestic parcel rates depend on weight and destination zone. The first kilogram costs
+          PHP 120 within Luzon, PHP 160 to the Visayas and PHP 180 to Mindanao. Each additional
+          kilogram costs PHP 40. Use the online rate calculator for an exact amount.
+  - key: rates-intl
+    use_case: rates
+    language: en
+    title: International rates
+    sections:
+      - text: >
+          International rates depend on the destination country zone and the service. EMS is
+          the fastest tracked service abroad; a 500 gram EMS item to the United States starts
+          at PHP 1,400. Check the international rate calculator on the website for current
+          prices to every country.
+  - key: rates-registered
+    use_case: rates
+    language: en
+    title: Registered mail and express fees
+    sections:
+      - text: >
+          Registered mail adds a fee of PHP 50 to the postage and gives you a receipt and proof
+          of delivery. Express delivery adds PHP 100 for next-day delivery between major cities.
+          Both fees are charged on top of the regular letter or parcel rate.
+
+  # ---------------- postal-id ----------------
+  - key: pid-apply
+    use_case: postal-id
+    language: en
+    title: Applying for a Postal ID
+    sections:
+      - text: >
+          To apply for a Postal ID, fill in the application form, bring one primary proof of
+          identity such as a birth certificate or passport, and one proof of address such as a
+          utility bill. Apply in person at a Postal ID capture site, where your photo and
+          fingerprints are taken. If you have no birth certificate, two secondary IDs may be
+          accepted instead.
+      - key: fil
+        language: fil
+        text: >
+          Para mag-apply ng Postal ID, punan ang application form, magdala ng isang pangunahing
+          patunay ng pagkakakilanlan gaya ng birth certificate o pasaporte, at isang patunay ng
+          tirahan gaya ng bill ng kuryente. Personal na mag-apply sa Postal ID capture site,
+          kung saan kukunan ang iyong larawan at fingerprint. Kung wala kang birth certificate,
+          maaaring tanggapin ang dalawang secondary ID.
+      - key: ceb
+        language: ceb
+        text: >
+          Aron mag-apply og Postal ID, sulati ang application form, pagdala og usa ka nag-unang
+          pamatuod sa pagkatawo sama sa birth certificate o pasaporte, ug usa ka pamatuod sa
+          puy-anan sama sa bayranan sa kuryente. Personal nga mag-apply sa Postal ID capture
+          site, diin kuhaan ang imong litrato ug fingerprint. Kung wala kay birth certificate,
+          mahimong dawaton ang duha ka secondary ID.
+      - key: ilo
+        language: ilo
+        text: >
+          Tapno agapply iti Postal ID, punnuen ti application form, agitugot iti maysa a
+          kangrunaan a pammaneknek ti kinasiasino kas iti birth certificate wenno pasaporte, ken
+          maysa a pammaneknek ti pagnaedan kas iti bayadan iti kuryente. Personal nga agapply
+          iti Postal ID capture site, a pangalaanda iti ladawam ken fingerprint. No awan ti
+          birth certificate-mo, mabalin nga awaten ti dua a secondary ID.
+  - key: pid-fee
+    use_case: postal-id
+    language: en
+    title: Postal ID fee and processing time
+    sections:
+      - text: >
+          The Postal ID fee is PHP 500, including delivery of the card to your address.
+          Processing takes about two to three weeks after your photo and fingerprints are
+          captured. The card is delivered by mail to the address on your application.
+  - key: pid-renew
+    use_case: postal-id
+    language: en
+    title: Renewing or replacing a Postal ID
+    sections:
+      - text: >
+          You can renew a Postal ID up to three months before it expires by applying again with
+          your old card and paying the fee. If your Postal ID is lost, bring an affidavit of
+          loss and one primary proof of identity to a capture site to get a replacement.
+  - key: pid-validity
+    use_case: postal-id
+    language: en
+    title: Postal ID validity
+    sections:
+      - text: >
+          A Postal ID is valid for three years from the date of issue for Filipino citizens.
+          It is a government-issued photo ID and is accepted by banks and government offices
+          as a valid proof of identity.
+
+  # ---------------- service-info ----------------
+  - key: svc-hours
+    use_case: service-info
+    language: en
+    title: Post office hours
+    sections:
+      - text: >
+          Most post offices are open Monday to Friday from 8:00 in the morning to 5:00 in the
+          afternoon. Selected main offices also open on Saturday from 8:00 to 12:00 noon. Post
+          offices are closed on Sundays and public holidays.
+  - key: svc-pobox
+    use_case: service-info
+    language: en
+    title: Renting a PO box
+    sections:
+      - text: >
+          To rent a PO box, ask at the post office counter for an available box, fill in the
+          rental form and present one valid ID. The annual rental fee is PHP 800 for a small box
+          and PHP 1,200 for a large box, paid at the start of each calendar year.
+  - key: svc-prohibited
+    use_case: service-info
+    language: en
+    title: Prohibited items
+    sections:
+      - text: >
+          Do not send cash, coins, jewelry, flammable liquids, aerosols, explosives, firearms,
+          illegal drugs or perishable food by post. Items found to contain prohibited articles
+          are held and may be confiscated. Use a money remittance service to send money.
+  - key: svc-scam
+    use_case: service-info
+    language: en
+    title: Delivery-fee scam messages
+    sections:
+      - text: >
+          The post office never asks you to pay a delivery, redelivery or release fee through a
+          link in a text message or email. Messages like that are scams. Do not click the link
+          or give card details. Check your item only on the official Track and Trace page, and
+          pay fees only at a post office counter.
+      - key: fil
+        language: fil
+        text: >
+          Hindi kailanman humihingi ang post office ng bayad para sa delivery, redelivery o
+          pag-release ng padala sa pamamagitan ng link sa text o email. Scam ang ganitong mensahe.
+          Huwag i-click ang link o ibigay ang detalye ng card. Tingnan lamang ang padala sa
+          opisyal na Track and Trace page, at magbayad lamang sa counter ng post office.
+      - key: ceb
+        language: ceb
+        text: >
+          Ang post office dili gayud mangayo og bayad para sa delivery, redelivery o pag-release
+          sa padala pinaagi sa link sa text o email. Scam ang ingon niini nga mensahe. Ayaw i-click
+          ang link o ihatag ang detalye sa card. Susiha lamang ang padala sa opisyal nga Track and
+          Trace page, ug pagbayad lamang sa counter sa post office.
+      - key: ilo
+        language: ilo
+        text: >
+          Saan a pulos nga agkiddaw ti post office iti bayad para iti delivery, redelivery wenno
+          pannakairelease ti padala babaen ti link iti text wenno email. Scam dagiti kasta a
+          mensahe. Dika i-click ti link wenno ited ti detalye ti card. Kitaen laeng ti padala iti
+          opisial a Track and Trace page, ken agbayad laeng iti counter ti post office.

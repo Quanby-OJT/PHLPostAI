@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "note": "Known samples for the label-mapping check. Written by the model, not reviewed by native speakers; a mapping failure on ceb or ilo may be a bad sample, so read the observed labels before changing the map.",
+  "samples": {
+    "en": [
+      "How do I apply for a Postal ID at the post office?",
+      "Please bring your birth certificate and one proof of address.",
+      "The annual rental fee for a small PO box is paid at the start of the year.",
+      "You can send a letter to another country at the counter.",
+      "Where can I pick up the parcel that was held for me?",
+      "Registered mail is delivered only to the person named on the envelope."
+    ],
+    "fil": [
+      "Paano ako mag-aaplay para sa Postal ID sa post office?",
+      "Magdala po kayo ng birth certificate at isang patunay ng tirahan.",
+      "Magkano ang taunang bayad sa pagrenta ng maliit na PO box?",
+      "Maaari ba akong magpadala ng sulat sa ibang bansa?",
+      "Saan ko makukuha ang padala na itinago para sa akin?",
+      "Ang rehistradong liham ay ibinibigay lamang sa taong nakasulat sa sobre."
+    ],
+    "ceb": [
+      "Unsaon nako pag-aplay para sa Postal ID sa post office?",
+      "Palihug dad-a ang imong birth certificate ug usa ka proof of address.",
+      "Pila ang bayad matag tuig alang sa gamay nga PO box?",
+      "Mahimo ba nako nga ipadala ang sulat paingon sa laing nasud?",
+      "Asa man ako makakuha sa pakete nga gitagoan alang kanako?",
+      "Ang narehistro nga sulat ihatud lamang sa tawo nga gisulat sa sobre."
+    ],
+    "ilo": [
+      "Kasano ti agaplay para iti Postal ID iti post office?",
+      "Mangiyeg kayo koma iti birth certificate ken maysa a pammaneknek ti pagtaengan.",
+      "Mano ti tinawen a bayad para iti babassit a PO box?",
+      "Mabalin kadi nga mangipatulod iti surat iti sabali a pagilian?",
+      "Papanno ko maala ti pakete a naidulin para kaniak?",
+      "Ti narehistro a surat maited laeng iti tao a naisurat iti sobre."
+    ]
+  }
+}

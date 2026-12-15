@@ -1,0 +1,507 @@
+diff --git a/apps/rag/app/config.py b/apps/rag/app/config.py
+index e2f0941..dc376d5 100644
+--- a/apps/rag/app/config.py
++++ b/apps/rag/app/config.py
+@@ -15,6 +15,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
+ # and query (RT-1) calls. The DB column dimension (vector(1536)) must match.
+ PINNED_EMBEDDING_MODEL = "text-embedding-3-large"
+ PINNED_EMBEDDING_DIMENSIONS = 1536
++# EVAL ONLY (add-e2e-embedder-eval): bge-m3 dense vectors (1024) zero-padded to 1536 so the
++# vector(1536) column and every check stay untouched. NOT the production migration.
++EVAL_BGE_M3_PADDED_MODEL = "BAAI/bge-m3+pad1536"
++EVAL_EMBEDDING_MODELS = (PINNED_EMBEDDING_MODEL, EVAL_BGE_M3_PADDED_MODEL)
+ 
+ # CE-0 — RAG_PROFILE presets. A profile only fills flags NOT set explicitly in
+ # the environment (explicit flag always wins). `baseline` is the current
+@@ -83,9 +87,12 @@ class Settings(BaseSettings):
+     langfuse_host: str = Field(alias="LANGFUSE_HOST", default="https://cloud.langfuse.com")
+ 
+     # --- Embedding constants (D1) — pinned; overriding to another value is invalid ---
+-    embedding_model: Literal["text-embedding-3-large"] = Field(
+-        alias="EMBEDDING_MODEL", default=PINNED_EMBEDDING_MODEL
+-    )
++    embedding_model: str = Field(alias="EMBEDDING_MODEL", default=PINNED_EMBEDDING_MODEL)
++    # EVAL ONLY: false sends the original question to retrieval instead of the English
++    # translation (default true = repo behaviour). Tracks add-e2e-embedder-eval.
++    eval_translate_query: bool = Field(alias="EVAL_TRANSLATE_QUERY", default=True)
++    # EVAL ONLY: reviewed hub commit of BAAI/bge-m3 (empty = latest; the run guide pins it).
++    eval_bge_revision: str | None = Field(alias="EVAL_BGE_REVISION", default=None)
+     embedding_dimensions: int = Field(
+         alias="EMBEDDING_DIMENSIONS", default=PINNED_EMBEDDING_DIMENSIONS
+     )
+@@ -396,6 +403,16 @@ class Settings(BaseSettings):
+             raise ValueError("NEO4J_PASSWORD is required when GRAPH_RAG_ENABLED=true")
+         return self
+ 
++    @model_validator(mode="after")
++    def _require_known_embedding_model(self) -> Self:
++        """The model is pinned (D1); the evaluation copy additionally allows padded bge-m3."""
++        if self.embedding_model not in EVAL_EMBEDDING_MODELS:
++            raise ValueError(
++                f"EMBEDDING_MODEL must be one of {list(EVAL_EMBEDDING_MODELS)}; "
++                f"got {self.embedding_model!r}"
++            )
++        return self
++
+     @model_validator(mode="after")
+     def _require_pinned_embedding_dimensions(self) -> Self:
+         """EMBEDDING_DIMENSIONS is pinned (D1) — any other value is invalid."""
+diff --git a/apps/rag/app/embeddings.py b/apps/rag/app/embeddings.py
+index 969ebec..f32d941 100644
+--- a/apps/rag/app/embeddings.py
++++ b/apps/rag/app/embeddings.py
+@@ -8,9 +8,11 @@ helper. RT-1's query path reuses this client so index and query embeddings can
+ never diverge.
+ """
+ 
++import asyncio
++import math
+ from typing import TYPE_CHECKING, Protocol
+ 
+-from app.config import Settings
++from app.config import EVAL_BGE_M3_PADDED_MODEL, Settings
+ from app.timeouts import with_hard_timeout
+ 
+ if TYPE_CHECKING:
+@@ -21,8 +23,32 @@ if TYPE_CHECKING:
+ MAX_EMBED_BATCH_SIZE = 2048
+ 
+ 
++BGE_M3_DIMENSIONS = 1024
++
++
++def pad_vector(vector: list[float], dimensions: int) -> list[float]:
++    """EVAL ONLY: zero-pad a vector on the right. Trailing zeros change neither dot
++    products nor norms, so cosine similarity and ranking equal the unpadded vectors'."""
++    if len(vector) > dimensions:
++        raise ValueError(f"cannot pad a {len(vector)}-dim vector down to {dimensions}")
++    if not all(math.isfinite(x) for x in vector):
++        raise ValueError("embedding contains non-finite values")
++    return [*vector, *([0.0] * (dimensions - len(vector)))]
++
++
++def normalize_vector(vector: list[float]) -> list[float]:
++    norm = math.sqrt(sum(x * x for x in vector))
++    if norm == 0:
++        raise ValueError("cannot normalise a zero vector")
++    return [x / norm for x in vector]
++
++
+ class EmbeddingsClient:
+-    """Thin batching wrapper over the OpenAI embeddings endpoint."""
++    """Thin batching wrapper over the OpenAI embeddings endpoint.
++
++    EVAL ONLY: with EMBEDDING_MODEL=BAAI/bge-m3+pad1536 the same client embeds locally with
++    bge-m3 (dense, normalised) and zero-pads to the pinned 1536 dimensions. Index and query
++    both go through embed_texts, so the two sides cannot diverge."""
+ 
+     def __init__(self, settings: Settings, client: "AsyncOpenAI | None" = None) -> None:
+         self._settings = settings
+@@ -37,9 +63,39 @@ class EmbeddingsClient:
+             self._client = AsyncOpenAI(api_key=self._settings.openai_api_key.get_secret_value())
+         return self._client
+ 
++    _bge_model = None
++
++    def _embed_bge_m3_padded(self, texts: list[str]) -> tuple[list[list[float]], int]:
++        if EmbeddingsClient._bge_model is None:
++            from FlagEmbedding import BGEM3FlagModel  # optional: see the evaluation run guide
++
++            revision = self._settings.eval_bge_revision
++            EmbeddingsClient._bge_model = (
++                BGEM3FlagModel("BAAI/bge-m3", use_fp16=False, revision=revision)
++                if revision
++                else BGEM3FlagModel("BAAI/bge-m3", use_fp16=False)
++            )
++        vectors: list[list[float]] = []
++        batches = 0
++        for start in range(0, len(texts), 16):
++            batch = texts[start : start + 16]
++            dense = EmbeddingsClient._bge_model.encode(
++                batch, batch_size=12, max_length=512, return_dense=True,
++                return_sparse=False, return_colbert_vecs=False,
++            )["dense_vecs"]
++            batches += 1
++            for row in dense:
++                vec = [float(x) for x in row]
++                if len(vec) != BGE_M3_DIMENSIONS:
++                    raise RuntimeError(f"bge-m3 returned a {len(vec)}-dim vector; expected 1024")
++                vectors.append(pad_vector(normalize_vector(vec), self.dimensions))
++        return vectors, batches
++
+     async def embed_texts(self, texts: list[str]) -> tuple[list[list[float]], int]:
+         """Embed all texts with the pinned (model, dimensions); returns
+         (vectors in input order, number of provider calls made)."""
++        if self.model == EVAL_BGE_M3_PADDED_MODEL:
++            return await asyncio.to_thread(self._embed_bge_m3_padded, texts)
+         vectors: list[list[float]] = []
+         batches = 0
+         for start in range(0, len(texts), MAX_EMBED_BATCH_SIZE):
+diff --git a/apps/rag/app/generation.py b/apps/rag/app/generation.py
+index d39835b..de2e9d5 100644
+--- a/apps/rag/app/generation.py
++++ b/apps/rag/app/generation.py
+@@ -285,6 +285,8 @@ class GenerationService:
+         # single-shot retrieve INSIDE the cache-miss branch only; None keeps
+         # the linear path byte-identical.
+         self._agentic = agentic
++        # EVAL ONLY (add-e2e-embedder-eval): what the translate-for-retrieval step did.
++        self._eval_translation: dict[str, Any] = {"applied": False, "usage": None, "model": None}
+         # CE-8: vision-capable client + image store (None when MULTIMODAL is
+         # off — the generation path is byte-identical). Vision cost is only
+         # ever spent when image-modality chunks actually reach the prompt.
+@@ -538,11 +540,11 @@ class GenerationService:
+             return None
+ 
+     async def _translate_for_retrieval(self, *, query: str, language: LanguageContext) -> str:
+-        if not language.needs_translation:
++        if not language.needs_translation or not self._settings.eval_translate_query:
+             return query
+         try:
+             client, _routing = await self._route(query=query, chunks=[])
+-            translated, _ = await client.complete(
++            translated, translation_usage = await client.complete(
+                 [
+                     {
+                         "role": "system",
+@@ -556,6 +558,11 @@ class GenerationService:
+                     {"role": "user", "content": query},
+                 ]
+             )
++            self._eval_translation = {
++                "applied": True,
++                "usage": translation_usage,
++                "model": getattr(client, "model", None),
++            }
+             return translated.strip().strip('"') or query
+         except Exception:
+             logger.warning("chat.query_translation_degraded", exc_info=True)
+@@ -670,6 +677,7 @@ class GenerationService:
+                 for m in prompt
+             ]
+         return {
++            "retrieval_query": retrieval_query,
+             "chunks": chunks,
+             "retrieved_record": retrieved_record,
+             "used_chunks": used_chunks,
+@@ -1123,6 +1131,20 @@ class GenerationService:
+             "cached": False,
+             "costUsd": cost_usd,
+             "latencyMs": latency_ms,
++            # EVAL ONLY: what this request really ran with, so a record can prove its arm.
++            "evalTrace": {
++                "embeddingModel": self._settings.embedding_model,
++                "translateQuery": self._settings.eval_translate_query,
++                "translationApplied": self._eval_translation["applied"],
++                "translationUsage": self._eval_translation["usage"],
++                "translationModel": self._eval_translation["model"],
++                "retrievalQuery": prep["retrieval_query"],
++                "ragProfile": self._settings.rag_profile,
++                "ragMode": self._settings.rag_mode,
++                "retrievalTopK": self._settings.retrieval_top_k,
++                "cacheEnabled": self._settings.cache_enabled,
++                "rerankEnabled": self._settings.rerank_enabled,
++            },
+         }
+         # CP-1: successful grounded answers become cache entries (the cache
+         # itself refuses I-don't-know/degraded payloads).
+diff --git a/apps/rag/app/retrieval.py b/apps/rag/app/retrieval.py
+index f0aa954..2849391 100644
+--- a/apps/rag/app/retrieval.py
++++ b/apps/rag/app/retrieval.py
+@@ -504,6 +504,7 @@ class RetrieveRequest(BaseModel):
+ @router.post("/retrieve", dependencies=[Depends(rate_limit("rate_limit_default"))])
+ async def retrieve_endpoint(
+     payload: RetrieveRequest,
++    request: Request,
+     retrieval: Annotated[RetrievalService, Depends(get_retrieval_service)],
+ ) -> dict[str, Any]:
+     """Run the real hybrid retrieval pipeline (EV-1 chunk picker, EV-2 harness).
+@@ -525,5 +526,11 @@ async def retrieve_endpoint(
+                 "score": chunk.get("rrf_score") or chunk.get("similarity"),
+             }
+             for chunk in chunks
+-        ]
++        ],
++        # EVAL ONLY: /retrieve never translates; the query goes to retrieval as sent.
++        "evalTrace": {
++            "embeddingModel": request.app.state.settings.embedding_model,
++            "translatesQuery": False,
++            "retrievalTopK": request.app.state.settings.retrieval_top_k,
++        },
+     }
+diff --git a/apps/rag/eval_e2e/__init__.py b/apps/rag/eval_e2e/__init__.py
+new file mode 100644
+index 0000000..678eb59
+--- /dev/null
++++ b/apps/rag/eval_e2e/__init__.py
+@@ -0,0 +1 @@
++"""Evaluation-only helpers for add-e2e-embedder-eval. Never imported by the service."""
+diff --git a/apps/rag/eval_e2e/load_corpus.py b/apps/rag/eval_e2e/load_corpus.py
+new file mode 100644
+index 0000000..d4e3dc2
+--- /dev/null
++++ b/apps/rag/eval_e2e/load_corpus.py
+@@ -0,0 +1,149 @@
++"""EVAL ONLY: load the retrieval-eval chunk snapshot (data/v2/chunks.json) into a throwaway database.
++
++Run from apps/rag with the arm's environment (DATABASE_URL, EMBEDDING_MODEL, OPENAI_API_KEY ...):
++
++    uv run python -m eval_e2e.load_corpus --chunks <path>/chunks.json --stamp <out>/corpus-<arm>.json
++
++One document per chunk, content embedded as-is by the repo's own EmbeddingsClient (so index and query
++use the same path). Refuses a database that already holds chunks unless --reset is given, and refuses
++anything but a local, throwaway database name (must contain "e2e").
++"""
++from __future__ import annotations
++
++import argparse
++import asyncio
++import hashlib
++import json
++import sys
++from pathlib import Path
++from urllib.parse import urlparse
++
++from app.config import get_settings
++from app.documents import DocumentsRepository
++from app.embeddings import EmbeddingsClient
++
++BATCH = 32
++
++
++def check_target(database_url: str) -> str:
++    parsed = urlparse(database_url)
++    name = parsed.path.lstrip("/")
++    if parsed.hostname not in ("localhost", "127.0.0.1", "::1") or "e2e" not in name:
++        raise SystemExit(f"refusing to load into {parsed.hostname}/{name}: need a local database whose name contains 'e2e'")
++    return name
++
++
++def resolved_bge_revision(pinned: str | None) -> str | None:
++    """The hub commit bge-m3 was loaded from: the pin, else the newest cached snapshot."""
++    if pinned:
++        return pinned
++    try:
++        from huggingface_hub import scan_cache_dir
++
++        for repo in scan_cache_dir().repos:
++            if repo.repo_id == "BAAI/bge-m3" and repo.repo_type == "model" and repo.revisions:
++                return max(repo.revisions, key=lambda r: r.last_modified).commit_hash
++    except Exception:
++        pass
++    return None
++
++
++async def approve(database_url: str, chunk: dict, document_id: str) -> None:
++    """Retrieval only sees chunks whose document is an approved version of an active Knowledge Article
++    (app.chunks.APPROVED_KNOWLEDGE_PREDICATE), so each chunk gets one article with one approved version."""
++    import asyncpg
++
++    conn = await asyncpg.connect(dsn=database_url)
++    try:
++        async with conn.transaction():
++            article_id = await conn.fetchval(
++                "INSERT INTO knowledge_articles (title, category, languages, status) "
++                "VALUES ($1, $2, $3::jsonb, 'active') RETURNING id",
++                chunk.get("title") or chunk["key"], chunk["use_case"], json.dumps([chunk["language"]]))
++            version_id = await conn.fetchval(
++                "INSERT INTO knowledge_article_versions (article_id, version, body, language, status, document_id, approved_at) "
++                "VALUES ($1, 1, $2, $3, 'approved', $4::uuid, now()) RETURNING id",
++                article_id, chunk["text"], chunk["language"], document_id)
++            await conn.execute("UPDATE knowledge_articles SET current_version_id = $2 WHERE id = $1", article_id, version_id)
++    finally:
++        await conn.close()
++
++
++async def load(chunks_path: Path, stamp_path: Path, reset: bool) -> None:
++    import asyncpg
++
++    settings = get_settings()
++    db_name = check_target(settings.database_url)
++    snapshot = json.loads(chunks_path.read_text(encoding="utf-8"))
++    chunks = snapshot["chunks"]
++    conn = await asyncpg.connect(dsn=settings.database_url)
++    try:
++        existing = await conn.fetchval("SELECT count(*) FROM chunks")
++        if existing and not reset:
++            raise SystemExit(f"{db_name} already holds {existing} chunks; use --reset to empty it first")
++        if reset:
++            await conn.execute("UPDATE knowledge_articles SET current_version_id = NULL")
++            await conn.execute("DELETE FROM knowledge_articles")  # versions go with them
++            await conn.execute("DELETE FROM chunks")
++            await conn.execute("DELETE FROM documents")
++    finally:
++        await conn.close()
++
++    embeddings = EmbeddingsClient(settings)
++    repo = DocumentsRepository(settings)
++    for start in range(0, len(chunks), BATCH):
++        batch = chunks[start : start + BATCH]
++        vectors, _ = await embeddings.embed_texts([c["text"] for c in batch])
++        for offset, (chunk, vector) in enumerate(zip(batch, vectors)):
++            if len(vector) != settings.embedding_dimensions:
++                raise SystemExit(f"{chunk['key']}: got {len(vector)} dimensions, need {settings.embedding_dimensions}")
++            document = await repo.upsert_document(
++                source_uri=f"e2e://{chunk['key']}",
++                doc_type="text",
++                content_hash=hashlib.sha256(f"e2e-doc:{chunk['id']}".encode()).hexdigest(),
++                status="processing",
++                metadata={"e2eKey": chunk["key"], "language": chunk["language"],
++                          "distractor": bool(chunk.get("distractor")), "snapshotHash": snapshot["snapshot_hash"]},
++                error=None,
++            )
++            indexed = await repo.index_chunks(
++                document_id=str(document["id"]),
++                chunks=[{
++                    "content": chunk["text"],
++                    "embedding": vector,
++                    "metadata": {"e2eKey": chunk["key"], "language": chunk["language"]},
++                    "content_hash": chunk["id"],  # the snapshot id: sha256 of the normalised text
++                    "chunk_index": start + offset,
++                    "embedding_model": embeddings.model,
++                }],
++            )
++            await approve(settings.database_url, chunk, str(indexed["id"]))
++        print(f"loaded {min(start + BATCH, len(chunks))}/{len(chunks)}", flush=True)
++
++    stamp = {
++        "database": db_name,
++        "embedding_model": settings.embedding_model,
++        "embedding_dimensions": settings.embedding_dimensions,
++        "padded": settings.embedding_model.endswith("+pad1536"),
++        "bge_revision": resolved_bge_revision(settings.eval_bge_revision) if settings.embedding_model.endswith("+pad1536") else None,
++        "chunk_snapshot_hash": snapshot["snapshot_hash"],
++        "chunk_snapshot_version": snapshot.get("version"),
++        "chunks_loaded": len(chunks),
++    }
++    stamp_path.parent.mkdir(parents=True, exist_ok=True)
++    stamp_path.write_text(json.dumps(stamp, indent=2) + "\n", encoding="utf-8")
++    print(f"done: {stamp_path}")
++
++
++def main(argv: list[str] | None = None) -> int:
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--chunks", type=Path, required=True)
++    ap.add_argument("--stamp", type=Path, required=True)
++    ap.add_argument("--reset", action="store_true")
++    a = ap.parse_args(argv)
++    asyncio.run(load(a.chunks, a.stamp, a.reset))
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/apps/rag/tests/test_e2e_embedder.py b/apps/rag/tests/test_e2e_embedder.py
+new file mode 100644
+index 0000000..49a7d26
+--- /dev/null
++++ b/apps/rag/tests/test_e2e_embedder.py
+@@ -0,0 +1,107 @@
++"""add-e2e-embedder-eval: padded bge-m3 and the translate-for-retrieval switch."""
++import math
++
++import pytest
++from pydantic import ValidationError
++
++from app.config import EVAL_BGE_M3_PADDED_MODEL, PINNED_EMBEDDING_DIMENSIONS, Settings
++from app.embeddings import normalize_vector, pad_vector
++from app.reply_language import LanguageContext
++from tests.conftest import REQUIRED_ENV
++from tests.test_generation import (
++    PRINCIPAL,
++    FakeChatClient,
++    make_chunk,
++    make_service,
++)
++
++
++def cosine(a, b):
++    return sum(x * y for x, y in zip(a, b)) / (
++        math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))
++    )
++
++
++def vec(seed, n=1024):
++    return [math.sin(seed * 7.1 + i * 0.37) + 0.1 * math.cos(i + seed) for i in range(n)]
++
++
++def test_padding_keeps_cosine_on_query_and_chunk_sides():
++    queries = [normalize_vector(vec(s)) for s in range(5)]
++    chunks = [normalize_vector(vec(s + 100)) for s in range(8)]
++    for q in queries:
++        pq = pad_vector(q, PINNED_EMBEDDING_DIMENSIONS)
++        assert len(pq) == PINNED_EMBEDDING_DIMENSIONS
++        for c in chunks:
++            pc = pad_vector(c, PINNED_EMBEDDING_DIMENSIONS)
++            assert cosine(pq, pc) == pytest.approx(cosine(q, c), abs=1e-12)
++
++
++def test_padding_refuses_shrinking_and_bad_values():
++    with pytest.raises(ValueError):
++        pad_vector([0.0] * 2000, PINNED_EMBEDDING_DIMENSIONS)
++    with pytest.raises(ValueError):
++        pad_vector([float("nan")] + [0.0] * 1023, PINNED_EMBEDDING_DIMENSIONS)
++    with pytest.raises(ValueError):
++        normalize_vector([0.0] * 1024)
++
++
++def test_config_allows_only_the_two_models(monkeypatch):
++    for key in ("EMBEDDING_MODEL", *REQUIRED_ENV):
++        monkeypatch.delenv(key, raising=False)
++    ok = Settings(_env_file=None, EMBEDDING_MODEL=EVAL_BGE_M3_PADDED_MODEL, **REQUIRED_ENV)
++    assert ok.embedding_model == EVAL_BGE_M3_PADDED_MODEL and ok.embedding_dimensions == 1536
++    with pytest.raises(ValidationError):
++        Settings(_env_file=None, EMBEDDING_MODEL="text-embedding-3-small", **REQUIRED_ENV)
++    with pytest.raises(ValidationError):  # dimensions stay pinned: bge-m3 is padded, never 1024
++        Settings(_env_file=None, EMBEDDING_MODEL=EVAL_BGE_M3_PADDED_MODEL, EMBEDDING_DIMENSIONS=1024,
++                 **REQUIRED_ENV)
++    assert Settings(_env_file=None, **REQUIRED_ENV).eval_translate_query is True
++
++
++class TranslatingClient(FakeChatClient):
++    async def complete(self, messages):
++        self.calls.append(messages)
++        if "Translate the PHLPost customer question" in messages[0]["content"]:
++            return "How much is the Postal ID fee?", {"promptTokens": 40, "completionTokens": 8, "totalTokens": 48}
++        return "The fee is PHP 500. [1]", {"promptTokens": 100, "completionTokens": 20, "totalTokens": 120}
++
++
++async def _run(settings, switch):
++    s = settings.model_copy(update={"eval_translate_query": switch})
++    client = TranslatingClient()
++    service, retrieval, _, _ = make_service(s, chunks=[make_chunk("The Postal ID fee is PHP 500.")], chat_client=client)
++    result = await service.answer(
++        query="Magkano ang bayad sa Postal ID?", k=None, principal=PRINCIPAL,
++        language=LanguageContext.build("fil", "fil"),
++    )
++    return result, retrieval, client
++
++
++async def test_translation_on_matches_repo_behaviour_and_is_traced(settings):
++    result, retrieval, client = await _run(settings, True)
++    trace = result["evalTrace"]
++    assert trace["translationApplied"] is True and trace["translateQuery"] is True
++    assert trace["retrievalQuery"] == "How much is the Postal ID fee?"
++    assert trace["translationUsage"]["totalTokens"] == 48
++    assert retrieval.calls[0]["query"] == "How much is the Postal ID fee?"
++    assert len(client.calls) == 2
++
++
++async def test_translation_off_sends_the_original_question(settings):
++    result, retrieval, client = await _run(settings, False)
++    trace = result["evalTrace"]
++    assert trace["translationApplied"] is False and trace["translateQuery"] is False
++    assert trace["retrievalQuery"] == "Magkano ang bayad sa Postal ID?"
++    assert retrieval.calls[0]["query"] == "Magkano ang bayad sa Postal ID?"
++    assert len(client.calls) == 1  # no translation call at all
++    assert trace["translationUsage"] is None
++    assert result["answer"] == "The fee is PHP 500. [1]"  # generation unchanged
++
++
++async def test_english_question_never_translates(settings):
++    s = settings.model_copy(update={"eval_translate_query": True})
++    service, retrieval, _, _ = make_service(s, chunks=[make_chunk("The Postal ID fee is PHP 500.")])
++    result = await service.answer(query="How much is the Postal ID fee?", k=None, principal=PRINCIPAL)
++    assert result["evalTrace"]["translationApplied"] is False
++    assert result["evalTrace"]["retrievalQuery"] == "How much is the Postal ID fee?"

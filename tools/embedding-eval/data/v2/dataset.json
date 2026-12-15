@@ -1,0 +1,2237 @@
+{
+  "version": "0.1.0+chunks.2",
+  "content_hash": "dfb284da1d935a37eab7daa9faf78f9adc11fd747dd962bd2ae98e7d31bf5e04",
+  "chunk_snapshot_hash": "0cb8eef92d12cc2537ca3cae83f1de6a973390b81b8cbac189cbb56664846f33",
+  "questions": [
+    {
+      "id": "en-tracking-001",
+      "question": "How do I track my package?",
+      "language": "en",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "5c9c40066c3f58c31426fe874f194329fa0cd0fac901ba74ffce6ea3808d32e9"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-tracking-002",
+      "question": "Where can I find the tracking number on my receipt?",
+      "language": "en",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "5c9c40066c3f58c31426fe874f194329fa0cd0fac901ba74ffce6ea3808d32e9"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-tracking-003",
+      "question": "What does \"Out for delivery\" mean on my tracking page?",
+      "language": "en",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "a7563b5b1bc20cee317d32dc0b3a646d9b8b7493daac384fe0ad8138e0cb7add"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-tracking-004",
+      "question": "My parcel says \"Arrived at delivery office\". When will I get it?",
+      "language": "en",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "a7563b5b1bc20cee317d32dc0b3a646d9b8b7493daac384fe0ad8138e0cb7add"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-tracking-005",
+      "question": "My tracking has not updated in over a week. What should I do?",
+      "language": "en",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "6f8f397920886d6aa6113339f952fbf9503d9a8c4dddb19e88e5b4e5c50d90a2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-tracking-006",
+      "question": "How long before a newly posted item shows up in tracking?",
+      "language": "en",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "5c9c40066c3f58c31426fe874f194329fa0cd0fac901ba74ffce6ea3808d32e9"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-tracking-007",
+      "question": "My package from abroad is held at customs. What do I need to do?",
+      "language": "en",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "3e71329c47cb602f3c39f6f890733baa96a8b9d61e06f04c9d6a41aefd6b21bb"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-tracking-008",
+      "question": "Why is my tracking stuck for ten days na, who do I contact?",
+      "language": "en",
+      "use_case": "tracking",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "6f8f397920886d6aa6113339f952fbf9503d9a8c4dddb19e88e5b4e5c50d90a2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-rates-001",
+      "question": "How much does it cost to send a letter within Metro Manila?",
+      "language": "en",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "55c0351c1658a99e9f16402d11f31ffb8520b77a899bc0a69e1095d7f27f898c"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-rates-002",
+      "question": "How are domestic parcel rates calculated?",
+      "language": "en",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "b0246f4781f69cea2928c659f2a8505d54c1f06536e60e571e8025fc338399e2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-rates-003",
+      "question": "How much is it to send a 3 kg box to Davao?",
+      "language": "en",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "b0246f4781f69cea2928c659f2a8505d54c1f06536e60e571e8025fc338399e2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-rates-004",
+      "question": "What is the price of EMS to the United States?",
+      "language": "en",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "de6c5023eade11258a5e966cb9fb2bfd2cf823ca323af440f3a647a10769c7d2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-rates-005",
+      "question": "Is there an extra fee for registered mail?",
+      "language": "en",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "42d3d8db3902a8b050bbfe700f502363e7697de4612046458b1127ea4402c00b"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-rates-006",
+      "question": "How much more does express delivery cost?",
+      "language": "en",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "42d3d8db3902a8b050bbfe700f502363e7697de4612046458b1127ea4402c00b"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-rates-007",
+      "question": "Where can I check international shipping rates?",
+      "language": "en",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "de6c5023eade11258a5e966cb9fb2bfd2cf823ca323af440f3a647a10769c7d2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-rates-008",
+      "question": "How much is the shipping fee for a 1 kg parcel, papuntang Cebu lang?",
+      "language": "en",
+      "use_case": "rates",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "b0246f4781f69cea2928c659f2a8505d54c1f06536e60e571e8025fc338399e2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-postal-id-001",
+      "question": "What are the requirements for a Postal ID?",
+      "language": "en",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "57480d84e2a2d5589cf723f61ec0b7a7f640b47804913b82fd0a21da61a93aa9"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-postal-id-002",
+      "question": "How much is the Postal ID fee?",
+      "language": "en",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "1253f9e89f60149dc66eff76f6a1b8dccc31a6fc15b7b4b977861550a1d1ee2d"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-postal-id-003",
+      "question": "How long does it take to get my Postal ID?",
+      "language": "en",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "1253f9e89f60149dc66eff76f6a1b8dccc31a6fc15b7b4b977861550a1d1ee2d"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-postal-id-004",
+      "question": "How do I renew my Postal ID?",
+      "language": "en",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "62a25baf13b6c9327573dc3acd87be2f2c542e83d3e7c22dd3075e0751b2f097"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-postal-id-005",
+      "question": "I lost my Postal ID. How do I replace it?",
+      "language": "en",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "62a25baf13b6c9327573dc3acd87be2f2c542e83d3e7c22dd3075e0751b2f097"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-postal-id-006",
+      "question": "How long is a Postal ID valid?",
+      "language": "en",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "7569b7817693bfb15b709e749dae991ae2c3b0fb68369b8948737b4ef0334bed"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-postal-id-007",
+      "question": "Is the Postal ID accepted as a valid government ID?",
+      "language": "en",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "7569b7817693bfb15b709e749dae991ae2c3b0fb68369b8948737b4ef0334bed"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-postal-id-008",
+      "question": "Can I apply for a Postal ID kahit wala akong birth certificate?",
+      "language": "en",
+      "use_case": "postal-id",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "57480d84e2a2d5589cf723f61ec0b7a7f640b47804913b82fd0a21da61a93aa9"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-service-info-001",
+      "question": "What time do post offices open?",
+      "language": "en",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "619f19ab2b720e578fdadb43dfb3cfb44d9eab6d3a6ccf921a577f6fa8a1d5f0"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-service-info-002",
+      "question": "Are post offices open on Saturday?",
+      "language": "en",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "619f19ab2b720e578fdadb43dfb3cfb44d9eab6d3a6ccf921a577f6fa8a1d5f0"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-service-info-003",
+      "question": "How do I rent a PO box?",
+      "language": "en",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "9d209b0ece458eb735dc5d9be05b158207ab3b4586b9b223c48a92c1b57e428a"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-service-info-004",
+      "question": "How much is the annual fee for a PO box?",
+      "language": "en",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "9d209b0ece458eb735dc5d9be05b158207ab3b4586b9b223c48a92c1b57e428a"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-service-info-005",
+      "question": "Can I send cash through the mail?",
+      "language": "en",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "7e80ec1b5ea421a586e3b198722aee1947fc0277f5509f8b05d87566236ad8a7"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-service-info-006",
+      "question": "What items are not allowed in parcels?",
+      "language": "en",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "7e80ec1b5ea421a586e3b198722aee1947fc0277f5509f8b05d87566236ad8a7"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-service-info-007",
+      "question": "I got a text saying I need to pay a fee to release my parcel. Is this legit?",
+      "language": "en",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "3a195aa587f470032924542ed05cf67109fcdbd3c2654c8516778e638e38546a"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "en-service-info-008",
+      "question": "May nag-text sa akin asking for a redelivery fee via link, is this a scam?",
+      "language": "en",
+      "use_case": "service-info",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "3a195aa587f470032924542ed05cf67109fcdbd3c2654c8516778e638e38546a"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-tracking-001",
+      "question": "Paano ko masusubaybayan ang aking padala?",
+      "language": "fil",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "5c9c40066c3f58c31426fe874f194329fa0cd0fac901ba74ffce6ea3808d32e9",
+        "74f7845d75349a51fe2a2b5d0cbe904f0bd1c1f2918cb6b0417870397ed319e4"
+      ],
+      "chunk_languages": [
+        "en",
+        "fil"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-tracking-002",
+      "question": "Saan makikita ang tracking number sa resibo?",
+      "language": "fil",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "5c9c40066c3f58c31426fe874f194329fa0cd0fac901ba74ffce6ea3808d32e9",
+        "74f7845d75349a51fe2a2b5d0cbe904f0bd1c1f2918cb6b0417870397ed319e4"
+      ],
+      "chunk_languages": [
+        "en",
+        "fil"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-tracking-003",
+      "question": "Ano ang ibig sabihin ng \"Out for delivery\" sa tracking?",
+      "language": "fil",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "a7563b5b1bc20cee317d32dc0b3a646d9b8b7493daac384fe0ad8138e0cb7add"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-tracking-004",
+      "question": "Nakalagay na \"Arrived at delivery office\" ang parsela ko. Kailan ito darating?",
+      "language": "fil",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "a7563b5b1bc20cee317d32dc0b3a646d9b8b7493daac384fe0ad8138e0cb7add"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-tracking-005",
+      "question": "Isang linggo nang hindi gumagalaw ang tracking ng padala ko. Ano ang dapat kong gawin?",
+      "language": "fil",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "6f8f397920886d6aa6113339f952fbf9503d9a8c4dddb19e88e5b4e5c50d90a2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-tracking-006",
+      "question": "Gaano katagal bago lumabas sa tracking ang bagong hulog na padala?",
+      "language": "fil",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "5c9c40066c3f58c31426fe874f194329fa0cd0fac901ba74ffce6ea3808d32e9",
+        "74f7845d75349a51fe2a2b5d0cbe904f0bd1c1f2918cb6b0417870397ed319e4"
+      ],
+      "chunk_languages": [
+        "en",
+        "fil"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-tracking-007",
+      "question": "Naka-hold sa customs ang padala ko mula sa ibang bansa. Ano ang kailangan kong gawin?",
+      "language": "fil",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "3e71329c47cb602f3c39f6f890733baa96a8b9d61e06f04c9d6a41aefd6b21bb"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-tracking-008",
+      "question": "Bakit stuck pa rin yung tracking ng package ko, sino ang dapat kong i-contact?",
+      "language": "fil",
+      "use_case": "tracking",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "6f8f397920886d6aa6113339f952fbf9503d9a8c4dddb19e88e5b4e5c50d90a2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-rates-001",
+      "question": "Magkano ang magpadala ng sulat sa loob ng Metro Manila?",
+      "language": "fil",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "55c0351c1658a99e9f16402d11f31ffb8520b77a899bc0a69e1095d7f27f898c",
+        "18bf716c43edef8e8eb29b007b79bb23c90f5453f5d3bd1c1a7f1013fab3cf40"
+      ],
+      "chunk_languages": [
+        "en",
+        "fil"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-rates-002",
+      "question": "Paano kinukuwenta ang singil sa parsela sa loob ng bansa?",
+      "language": "fil",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "b0246f4781f69cea2928c659f2a8505d54c1f06536e60e571e8025fc338399e2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-rates-003",
+      "question": "Magkano ang magpadala ng 3 kilong kahon papuntang Davao?",
+      "language": "fil",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "b0246f4781f69cea2928c659f2a8505d54c1f06536e60e571e8025fc338399e2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-rates-004",
+      "question": "Magkano ang EMS papuntang Amerika?",
+      "language": "fil",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "de6c5023eade11258a5e966cb9fb2bfd2cf823ca323af440f3a647a10769c7d2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-rates-005",
+      "question": "May dagdag bayad ba para sa registered mail?",
+      "language": "fil",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "42d3d8db3902a8b050bbfe700f502363e7697de4612046458b1127ea4402c00b"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-rates-006",
+      "question": "Magkano ang dagdag para sa express delivery?",
+      "language": "fil",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "42d3d8db3902a8b050bbfe700f502363e7697de4612046458b1127ea4402c00b"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-rates-007",
+      "question": "Saan ko makikita ang presyo ng pagpapadala sa ibang bansa?",
+      "language": "fil",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "de6c5023eade11258a5e966cb9fb2bfd2cf823ca323af440f3a647a10769c7d2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-rates-008",
+      "question": "Magkano ang shipping fee ng letter na less than 20 grams?",
+      "language": "fil",
+      "use_case": "rates",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "55c0351c1658a99e9f16402d11f31ffb8520b77a899bc0a69e1095d7f27f898c",
+        "18bf716c43edef8e8eb29b007b79bb23c90f5453f5d3bd1c1a7f1013fab3cf40"
+      ],
+      "chunk_languages": [
+        "en",
+        "fil"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-postal-id-001",
+      "question": "Ano ang mga kailangan para makakuha ng Postal ID?",
+      "language": "fil",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "57480d84e2a2d5589cf723f61ec0b7a7f640b47804913b82fd0a21da61a93aa9",
+        "32582636453b70e969e7645e1d86349f23ef4bbf9489af49530a3be6593aff75"
+      ],
+      "chunk_languages": [
+        "en",
+        "fil"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-postal-id-002",
+      "question": "Magkano ang bayad sa Postal ID?",
+      "language": "fil",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "1253f9e89f60149dc66eff76f6a1b8dccc31a6fc15b7b4b977861550a1d1ee2d"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-postal-id-003",
+      "question": "Gaano katagal bago ko makuha ang Postal ID ko?",
+      "language": "fil",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "1253f9e89f60149dc66eff76f6a1b8dccc31a6fc15b7b4b977861550a1d1ee2d"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-postal-id-004",
+      "question": "Paano mag-renew ng Postal ID?",
+      "language": "fil",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "62a25baf13b6c9327573dc3acd87be2f2c542e83d3e7c22dd3075e0751b2f097"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-postal-id-005",
+      "question": "Nawala ang Postal ID ko. Paano ako makakakuha ng kapalit?",
+      "language": "fil",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "62a25baf13b6c9327573dc3acd87be2f2c542e83d3e7c22dd3075e0751b2f097"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-postal-id-006",
+      "question": "Ilang taon ang bisa ng Postal ID?",
+      "language": "fil",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "7569b7817693bfb15b709e749dae991ae2c3b0fb68369b8948737b4ef0334bed"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-postal-id-007",
+      "question": "Tinatanggap ba ang Postal ID bilang valid na government ID?",
+      "language": "fil",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "7569b7817693bfb15b709e749dae991ae2c3b0fb68369b8948737b4ef0334bed"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-postal-id-008",
+      "question": "Pwede ba mag-apply ng Postal ID kahit walang birth certificate?",
+      "language": "fil",
+      "use_case": "postal-id",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "57480d84e2a2d5589cf723f61ec0b7a7f640b47804913b82fd0a21da61a93aa9",
+        "32582636453b70e969e7645e1d86349f23ef4bbf9489af49530a3be6593aff75"
+      ],
+      "chunk_languages": [
+        "en",
+        "fil"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-service-info-001",
+      "question": "Anong oras nagbubukas ang post office?",
+      "language": "fil",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "619f19ab2b720e578fdadb43dfb3cfb44d9eab6d3a6ccf921a577f6fa8a1d5f0"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-service-info-002",
+      "question": "Bukas ba ang post office tuwing Sabado?",
+      "language": "fil",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "619f19ab2b720e578fdadb43dfb3cfb44d9eab6d3a6ccf921a577f6fa8a1d5f0"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-service-info-003",
+      "question": "Paano umupa ng PO box?",
+      "language": "fil",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "9d209b0ece458eb735dc5d9be05b158207ab3b4586b9b223c48a92c1b57e428a"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-service-info-004",
+      "question": "Magkano ang taunang bayad sa PO box?",
+      "language": "fil",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "9d209b0ece458eb735dc5d9be05b158207ab3b4586b9b223c48a92c1b57e428a"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-service-info-005",
+      "question": "Pwede bang magpadala ng pera sa koreo?",
+      "language": "fil",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "7e80ec1b5ea421a586e3b198722aee1947fc0277f5509f8b05d87566236ad8a7"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-service-info-006",
+      "question": "Anong mga bagay ang bawal ipadala sa parsela?",
+      "language": "fil",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "7e80ec1b5ea421a586e3b198722aee1947fc0277f5509f8b05d87566236ad8a7"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-service-info-007",
+      "question": "May natanggap akong text na kailangan kong magbayad para mailabas ang parsela ko. Totoo ba ito?",
+      "language": "fil",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "3a195aa587f470032924542ed05cf67109fcdbd3c2654c8516778e638e38546a",
+        "a8f5c5960827d81b2e89bec15fbcd714944723e62284e3c08aa1b3e2b08b52ce"
+      ],
+      "chunk_languages": [
+        "en",
+        "fil"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "fil-service-info-008",
+      "question": "Legit ba yung text na may link para sa redelivery fee?",
+      "language": "fil",
+      "use_case": "service-info",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "3a195aa587f470032924542ed05cf67109fcdbd3c2654c8516778e638e38546a",
+        "a8f5c5960827d81b2e89bec15fbcd714944723e62284e3c08aa1b3e2b08b52ce"
+      ],
+      "chunk_languages": [
+        "en",
+        "fil"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-tracking-001",
+      "question": "Unsaon nako pag-track sa akong padala?",
+      "language": "ceb",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "5c9c40066c3f58c31426fe874f194329fa0cd0fac901ba74ffce6ea3808d32e9",
+        "f572dee43e5081d235e500b5d84fdeabbd7d7474cbb4e0f1214aecaa1f89e557"
+      ],
+      "chunk_languages": [
+        "en",
+        "ceb"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-tracking-002",
+      "question": "Asa makita ang tracking number sa resibo?",
+      "language": "ceb",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "5c9c40066c3f58c31426fe874f194329fa0cd0fac901ba74ffce6ea3808d32e9",
+        "f572dee43e5081d235e500b5d84fdeabbd7d7474cbb4e0f1214aecaa1f89e557"
+      ],
+      "chunk_languages": [
+        "en",
+        "ceb"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-tracking-003",
+      "question": "Unsa ang buot ipasabot sa \"Out for delivery\" sa tracking?",
+      "language": "ceb",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "a7563b5b1bc20cee317d32dc0b3a646d9b8b7493daac384fe0ad8138e0cb7add"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-tracking-004",
+      "question": "Ang akong parsela nag-ingon \"Arrived at delivery office\". Kanus-a kini moabot?",
+      "language": "ceb",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "a7563b5b1bc20cee317d32dc0b3a646d9b8b7493daac384fe0ad8138e0cb7add"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-tracking-005",
+      "question": "Usa na ka semana nga wala nausab ang tracking sa akong padala. Unsa akong buhaton?",
+      "language": "ceb",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "6f8f397920886d6aa6113339f952fbf9503d9a8c4dddb19e88e5b4e5c50d90a2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-tracking-006",
+      "question": "Unsa kadugay una makita sa tracking ang bag-ong gipadala?",
+      "language": "ceb",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "5c9c40066c3f58c31426fe874f194329fa0cd0fac901ba74ffce6ea3808d32e9",
+        "f572dee43e5081d235e500b5d84fdeabbd7d7474cbb4e0f1214aecaa1f89e557"
+      ],
+      "chunk_languages": [
+        "en",
+        "ceb"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-tracking-007",
+      "question": "Ang akong padala gikan sa gawas sa nasud gi-hold sa customs. Unsa akong kinahanglan buhaton?",
+      "language": "ceb",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "3e71329c47cb602f3c39f6f890733baa96a8b9d61e06f04c9d6a41aefd6b21bb"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-tracking-008",
+      "question": "Nganong stuck man ang tracking sa akong package, kinsa akong i-contact?",
+      "language": "ceb",
+      "use_case": "tracking",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "6f8f397920886d6aa6113339f952fbf9503d9a8c4dddb19e88e5b4e5c50d90a2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-rates-001",
+      "question": "Pila ang bayad sa pagpadala og sulat sulod sa Metro Manila?",
+      "language": "ceb",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "55c0351c1658a99e9f16402d11f31ffb8520b77a899bc0a69e1095d7f27f898c",
+        "b3e81dbf0dd11ed602d631eb01bc3e07acde201c89a943ad28f94a7a5409e0f2"
+      ],
+      "chunk_languages": [
+        "en",
+        "ceb"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-rates-002",
+      "question": "Giunsa pagkwenta ang bayad sa parsela sulod sa nasud?",
+      "language": "ceb",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "b0246f4781f69cea2928c659f2a8505d54c1f06536e60e571e8025fc338399e2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-rates-003",
+      "question": "Pila ang pagpadala og 3 kilos nga kahon padulong sa Davao?",
+      "language": "ceb",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "b0246f4781f69cea2928c659f2a8505d54c1f06536e60e571e8025fc338399e2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-rates-004",
+      "question": "Pila ang EMS padulong sa Amerika?",
+      "language": "ceb",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "de6c5023eade11258a5e966cb9fb2bfd2cf823ca323af440f3a647a10769c7d2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-rates-005",
+      "question": "Naa bay dugang bayad para sa registered mail?",
+      "language": "ceb",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "42d3d8db3902a8b050bbfe700f502363e7697de4612046458b1127ea4402c00b"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-rates-006",
+      "question": "Pila ang dugang para sa express delivery?",
+      "language": "ceb",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "42d3d8db3902a8b050bbfe700f502363e7697de4612046458b1127ea4402c00b"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-rates-007",
+      "question": "Asa nako makita ang presyo sa pagpadala sa laing nasud?",
+      "language": "ceb",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "de6c5023eade11258a5e966cb9fb2bfd2cf823ca323af440f3a647a10769c7d2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-rates-008",
+      "question": "Pila ang shipping fee sa letter nga less than 20 grams?",
+      "language": "ceb",
+      "use_case": "rates",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "55c0351c1658a99e9f16402d11f31ffb8520b77a899bc0a69e1095d7f27f898c",
+        "b3e81dbf0dd11ed602d631eb01bc3e07acde201c89a943ad28f94a7a5409e0f2"
+      ],
+      "chunk_languages": [
+        "en",
+        "ceb"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-postal-id-001",
+      "question": "Unsa ang mga kinahanglanon aron makakuha og Postal ID?",
+      "language": "ceb",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "57480d84e2a2d5589cf723f61ec0b7a7f640b47804913b82fd0a21da61a93aa9",
+        "9c72811a0f3da58e42798d56037d3e5dd9838127b9aec23743f50cfec32c9a7d"
+      ],
+      "chunk_languages": [
+        "en",
+        "ceb"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-postal-id-002",
+      "question": "Pila ang bayad sa Postal ID?",
+      "language": "ceb",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "1253f9e89f60149dc66eff76f6a1b8dccc31a6fc15b7b4b977861550a1d1ee2d"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-postal-id-003",
+      "question": "Unsa kadugay una nako makuha ang akong Postal ID?",
+      "language": "ceb",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "1253f9e89f60149dc66eff76f6a1b8dccc31a6fc15b7b4b977861550a1d1ee2d"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-postal-id-004",
+      "question": "Unsaon pag-renew sa Postal ID?",
+      "language": "ceb",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "62a25baf13b6c9327573dc3acd87be2f2c542e83d3e7c22dd3075e0751b2f097"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-postal-id-005",
+      "question": "Nawala ang akong Postal ID. Unsaon nako pagkuha og puli?",
+      "language": "ceb",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "62a25baf13b6c9327573dc3acd87be2f2c542e83d3e7c22dd3075e0751b2f097"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-postal-id-006",
+      "question": "Pila ka tuig magamit ang Postal ID?",
+      "language": "ceb",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "7569b7817693bfb15b709e749dae991ae2c3b0fb68369b8948737b4ef0334bed"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-postal-id-007",
+      "question": "Gidawat ba ang Postal ID isip balido nga government ID?",
+      "language": "ceb",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "7569b7817693bfb15b709e749dae991ae2c3b0fb68369b8948737b4ef0334bed"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-postal-id-008",
+      "question": "Pwede ba mag-apply og Postal ID bisan walay birth certificate?",
+      "language": "ceb",
+      "use_case": "postal-id",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "57480d84e2a2d5589cf723f61ec0b7a7f640b47804913b82fd0a21da61a93aa9",
+        "9c72811a0f3da58e42798d56037d3e5dd9838127b9aec23743f50cfec32c9a7d"
+      ],
+      "chunk_languages": [
+        "en",
+        "ceb"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-service-info-001",
+      "question": "Unsang orasa magbukas ang post office?",
+      "language": "ceb",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "619f19ab2b720e578fdadb43dfb3cfb44d9eab6d3a6ccf921a577f6fa8a1d5f0"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-service-info-002",
+      "question": "Abli ba ang post office kung Sabado?",
+      "language": "ceb",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "619f19ab2b720e578fdadb43dfb3cfb44d9eab6d3a6ccf921a577f6fa8a1d5f0"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-service-info-003",
+      "question": "Unsaon pag-abang og PO box?",
+      "language": "ceb",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "9d209b0ece458eb735dc5d9be05b158207ab3b4586b9b223c48a92c1b57e428a"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-service-info-004",
+      "question": "Pila ang tinuig nga bayad sa PO box?",
+      "language": "ceb",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "9d209b0ece458eb735dc5d9be05b158207ab3b4586b9b223c48a92c1b57e428a"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-service-info-005",
+      "question": "Pwede ba magpadala og kwarta pinaagi sa koreo?",
+      "language": "ceb",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "7e80ec1b5ea421a586e3b198722aee1947fc0277f5509f8b05d87566236ad8a7"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-service-info-006",
+      "question": "Unsa nga mga butang ang dili pwede ipadala sa parsela?",
+      "language": "ceb",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "7e80ec1b5ea421a586e3b198722aee1947fc0277f5509f8b05d87566236ad8a7"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-service-info-007",
+      "question": "Nakadawat ko og text nga kinahanglan ko mobayad aron ma-release ang akong parsela. Tinuod ba kini?",
+      "language": "ceb",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "3a195aa587f470032924542ed05cf67109fcdbd3c2654c8516778e638e38546a",
+        "ba6d24a2a82176da3fa596917250c6934474bac0b44e504d4c50e0242e9ff11b"
+      ],
+      "chunk_languages": [
+        "en",
+        "ceb"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ceb-service-info-008",
+      "question": "Legit ba ang text nga naay link para sa redelivery fee?",
+      "language": "ceb",
+      "use_case": "service-info",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "3a195aa587f470032924542ed05cf67109fcdbd3c2654c8516778e638e38546a",
+        "ba6d24a2a82176da3fa596917250c6934474bac0b44e504d4c50e0242e9ff11b"
+      ],
+      "chunk_languages": [
+        "en",
+        "ceb"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-tracking-001",
+      "question": "Kasano nga i-track ti padalak?",
+      "language": "ilo",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "5c9c40066c3f58c31426fe874f194329fa0cd0fac901ba74ffce6ea3808d32e9",
+        "647e7ce0f98298b092380690f9a6b588ca2a4d329227cfe54bf5be417d60cfb3"
+      ],
+      "chunk_languages": [
+        "en",
+        "ilo"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-tracking-002",
+      "question": "Sadino ti pakakitaan ti tracking number iti resibo?",
+      "language": "ilo",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "5c9c40066c3f58c31426fe874f194329fa0cd0fac901ba74ffce6ea3808d32e9",
+        "647e7ce0f98298b092380690f9a6b588ca2a4d329227cfe54bf5be417d60cfb3"
+      ],
+      "chunk_languages": [
+        "en",
+        "ilo"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-tracking-003",
+      "question": "Ania ti kayat a sawen ti \"Out for delivery\" iti tracking?",
+      "language": "ilo",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "a7563b5b1bc20cee317d32dc0b3a646d9b8b7493daac384fe0ad8138e0cb7add"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-tracking-004",
+      "question": "Nakasurat iti parselak ti \"Arrived at delivery office\". Kaano a dumteng?",
+      "language": "ilo",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "a7563b5b1bc20cee317d32dc0b3a646d9b8b7493daac384fe0ad8138e0cb7add"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-tracking-005",
+      "question": "Maysa a lawasen a saan a nagbaliw ti tracking ti padalak. Ania ti aramidek?",
+      "language": "ilo",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "6f8f397920886d6aa6113339f952fbf9503d9a8c4dddb19e88e5b4e5c50d90a2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-tracking-006",
+      "question": "Kasano kabayag sakbay nga agparang iti tracking ti baro a naipatulod?",
+      "language": "ilo",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "5c9c40066c3f58c31426fe874f194329fa0cd0fac901ba74ffce6ea3808d32e9",
+        "647e7ce0f98298b092380690f9a6b588ca2a4d329227cfe54bf5be417d60cfb3"
+      ],
+      "chunk_languages": [
+        "en",
+        "ilo"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-tracking-007",
+      "question": "Ti padalak a naggapu iti ballasiw-taaw ket na-hold iti customs. Ania ti masapul nga aramidek?",
+      "language": "ilo",
+      "use_case": "tracking",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "3e71329c47cb602f3c39f6f890733baa96a8b9d61e06f04c9d6a41aefd6b21bb"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-tracking-008",
+      "question": "Apay nga stuck ti tracking ti package-ko, siasino ti i-contact-ko?",
+      "language": "ilo",
+      "use_case": "tracking",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "6f8f397920886d6aa6113339f952fbf9503d9a8c4dddb19e88e5b4e5c50d90a2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-rates-001",
+      "question": "Mano ti bayad ti panangipatulod iti surat iti uneg ti Metro Manila?",
+      "language": "ilo",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "55c0351c1658a99e9f16402d11f31ffb8520b77a899bc0a69e1095d7f27f898c",
+        "f1ae2fbb54cf3a65778f105fd36bae81b6e0cc9827b077509a454b901cee3a3c"
+      ],
+      "chunk_languages": [
+        "en",
+        "ilo"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-rates-002",
+      "question": "Kasano a makuenta ti bayad ti parsela iti uneg ti pagilian?",
+      "language": "ilo",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "b0246f4781f69cea2928c659f2a8505d54c1f06536e60e571e8025fc338399e2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-rates-003",
+      "question": "Mano ti panangipatulod iti 3 kilo a kahon nga agturong iti Davao?",
+      "language": "ilo",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "b0246f4781f69cea2928c659f2a8505d54c1f06536e60e571e8025fc338399e2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-rates-004",
+      "question": "Mano ti EMS nga agturong iti Amerika?",
+      "language": "ilo",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "de6c5023eade11258a5e966cb9fb2bfd2cf823ca323af440f3a647a10769c7d2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-rates-005",
+      "question": "Adda kadi nayon a bayad para iti registered mail?",
+      "language": "ilo",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "42d3d8db3902a8b050bbfe700f502363e7697de4612046458b1127ea4402c00b"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-rates-006",
+      "question": "Mano ti nayon para iti express delivery?",
+      "language": "ilo",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "42d3d8db3902a8b050bbfe700f502363e7697de4612046458b1127ea4402c00b"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-rates-007",
+      "question": "Sadino ti pakakitaak iti presio ti panangipatulod iti sabali a pagilian?",
+      "language": "ilo",
+      "use_case": "rates",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "de6c5023eade11258a5e966cb9fb2bfd2cf823ca323af440f3a647a10769c7d2"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-rates-008",
+      "question": "Mano ti shipping fee ti letter nga less than 20 grams?",
+      "language": "ilo",
+      "use_case": "rates",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "55c0351c1658a99e9f16402d11f31ffb8520b77a899bc0a69e1095d7f27f898c",
+        "f1ae2fbb54cf3a65778f105fd36bae81b6e0cc9827b077509a454b901cee3a3c"
+      ],
+      "chunk_languages": [
+        "en",
+        "ilo"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-postal-id-001",
+      "question": "Ania dagiti masapul tapno makaala iti Postal ID?",
+      "language": "ilo",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "57480d84e2a2d5589cf723f61ec0b7a7f640b47804913b82fd0a21da61a93aa9",
+        "e28d65601f72c2c629776dff5134912a987250ffa567afa97a02635f7e7438e0"
+      ],
+      "chunk_languages": [
+        "en",
+        "ilo"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-postal-id-002",
+      "question": "Mano ti bayad ti Postal ID?",
+      "language": "ilo",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "1253f9e89f60149dc66eff76f6a1b8dccc31a6fc15b7b4b977861550a1d1ee2d"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-postal-id-003",
+      "question": "Kasano kabayag sakbay a maalak ti Postal ID-ko?",
+      "language": "ilo",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "1253f9e89f60149dc66eff76f6a1b8dccc31a6fc15b7b4b977861550a1d1ee2d"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-postal-id-004",
+      "question": "Kasano ti panag-renew iti Postal ID?",
+      "language": "ilo",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "62a25baf13b6c9327573dc3acd87be2f2c542e83d3e7c22dd3075e0751b2f097"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-postal-id-005",
+      "question": "Napukaw ti Postal ID-ko. Kasano ti panangala iti kasukatna?",
+      "language": "ilo",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "62a25baf13b6c9327573dc3acd87be2f2c542e83d3e7c22dd3075e0751b2f097"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-postal-id-006",
+      "question": "Mano a tawen a mausar ti Postal ID?",
+      "language": "ilo",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "7569b7817693bfb15b709e749dae991ae2c3b0fb68369b8948737b4ef0334bed"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-postal-id-007",
+      "question": "Awaten kadi ti Postal ID kas umiso a government ID?",
+      "language": "ilo",
+      "use_case": "postal-id",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "7569b7817693bfb15b709e749dae991ae2c3b0fb68369b8948737b4ef0334bed"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-postal-id-008",
+      "question": "Mabalin kadi ti agapply iti Postal ID uray awan ti birth certificate-ko?",
+      "language": "ilo",
+      "use_case": "postal-id",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "57480d84e2a2d5589cf723f61ec0b7a7f640b47804913b82fd0a21da61a93aa9",
+        "e28d65601f72c2c629776dff5134912a987250ffa567afa97a02635f7e7438e0"
+      ],
+      "chunk_languages": [
+        "en",
+        "ilo"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-service-info-001",
+      "question": "Ania nga oras nga aglukat ti post office?",
+      "language": "ilo",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "619f19ab2b720e578fdadb43dfb3cfb44d9eab6d3a6ccf921a577f6fa8a1d5f0"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-service-info-002",
+      "question": "Nakalukat kadi ti post office no Sabado?",
+      "language": "ilo",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "619f19ab2b720e578fdadb43dfb3cfb44d9eab6d3a6ccf921a577f6fa8a1d5f0"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-service-info-003",
+      "question": "Kasano ti panag-renta iti PO box?",
+      "language": "ilo",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "9d209b0ece458eb735dc5d9be05b158207ab3b4586b9b223c48a92c1b57e428a"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-service-info-004",
+      "question": "Mano ti tinawen a bayad ti PO box?",
+      "language": "ilo",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "9d209b0ece458eb735dc5d9be05b158207ab3b4586b9b223c48a92c1b57e428a"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-service-info-005",
+      "question": "Mabalin kadi ti agipatulod iti kuarta babaen ti koreo?",
+      "language": "ilo",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "7e80ec1b5ea421a586e3b198722aee1947fc0277f5509f8b05d87566236ad8a7"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-service-info-006",
+      "question": "Ania dagiti banag a maiparit a maipatulod iti parsela?",
+      "language": "ilo",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "7e80ec1b5ea421a586e3b198722aee1947fc0277f5509f8b05d87566236ad8a7"
+      ],
+      "chunk_languages": [
+        "en"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-service-info-007",
+      "question": "Adda nakaawatko a text a masapul nga agbayadak tapno mairelease ti parselak. Pudno kadi daytoy?",
+      "language": "ilo",
+      "use_case": "service-info",
+      "code_switched": false,
+      "expected_chunk_ids": [
+        "3a195aa587f470032924542ed05cf67109fcdbd3c2654c8516778e638e38546a",
+        "4e3689d41cb31f91c3b45f892b7cb70d848d0be2ec1fa2fede9833bd979ec8cc"
+      ],
+      "chunk_languages": [
+        "en",
+        "ilo"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    },
+    {
+      "id": "ilo-service-info-008",
+      "question": "Legit kadi ti text nga adda link para iti redelivery fee?",
+      "language": "ilo",
+      "use_case": "service-info",
+      "code_switched": true,
+      "expected_chunk_ids": [
+        "3a195aa587f470032924542ed05cf67109fcdbd3c2654c8516778e638e38546a",
+        "4e3689d41cb31f91c3b45f892b7cb70d848d0be2ec1fa2fede9833bd979ec8cc"
+      ],
+      "chunk_languages": [
+        "en",
+        "ilo"
+      ],
+      "source": "generated:claude-opus-5-5",
+      "review": {
+        "status": "unreviewed"
+      }
+    }
+  ]
+}
