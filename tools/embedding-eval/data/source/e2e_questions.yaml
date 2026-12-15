@@ -1,0 +1,376 @@
+# Question set for the end-to-end embedder eval (add-e2e-embedder-eval, group 2).
+# Drafted by Claude (Opus 5.5) on 2026-12-11. NOT checked by a native speaker: every question
+# and reference answer is `unreviewed` and all results are provisional.
+# - existing: reference answers for the retrieval-routed questions kept from the 128-question
+#   dataset (data/v2/dataset.json), keyed by "<use_case>-<number>"; the same base question
+#   exists in all four languages. Questions on the scam article (svc-scam) are left out: the
+#   classifier gives scam priority, so they route to the scam tool.
+# - new: parallel base questions, one per language. `chunk` is the knowledge article that answers
+#   it; `near_distractor` names the distractor article whose topic the wording sits next to
+#   (the distractor must NOT answer it). The build takes new questions in order until each
+#   language has `per_language`; unused ones are listed as spares.
+# Reference answers are in English, drafted from the source chunk; the reply language is
+# judged separately. Bump `version` whenever anything here changes.
+version: 0.1.0
+source: generated:claude-opus-5-5
+per_language: 48
+reference_language: en
+min_near_distractor_share: 0.33
+scam_topic_articles: [svc-scam]
+existing:
+  postal-id-001: "Fill in the application form and bring one primary proof of identity (such as a birth certificate or passport) and one proof of address (such as a utility bill). Apply in person at a Postal ID capture site, where your photo and fingerprints are taken. Without a birth certificate, two secondary IDs may be accepted."
+  postal-id-002: "The Postal ID fee is PHP 500, which includes delivery of the card to your address."
+  postal-id-003: "Processing takes about two to three weeks after your photo and fingerprints are captured; the card is then delivered by mail to the address on your application."
+  postal-id-004: "You can renew up to three months before the Postal ID expires by applying again with your old card and paying the fee."
+  postal-id-005: "Bring an affidavit of loss and one primary proof of identity to a capture site to get a replacement."
+  postal-id-006: "A Postal ID is valid for three years from the date of issue (for Filipino citizens)."
+  postal-id-007: "Yes. It is a government-issued photo ID accepted by banks and government offices as valid proof of identity."
+  postal-id-008: "Yes. If you have no birth certificate, two secondary IDs may be accepted instead."
+  service-info-001: "Most post offices open at 8:00 in the morning, Monday to Friday (until 5:00 in the afternoon). Selected main offices also open on Saturday from 8:00 to 12:00 noon."
+  service-info-002: "Only selected main offices open on Saturday, from 8:00 to 12:00 noon. Most post offices are open Monday to Friday, and all are closed on Sundays and public holidays."
+  service-info-003: "Ask at the post office counter for an available box, fill in the rental form and present one valid ID."
+  service-info-004: "The annual rental is PHP 800 for a small box and PHP 1,200 for a large box, paid at the start of each calendar year."
+  service-info-005: "No. Cash must not be sent by post; use a money remittance service to send money."
+  service-info-006: "Cash, coins, jewelry, flammable liquids, aerosols, explosives, firearms, illegal drugs and perishable food are not allowed. Items containing them are held and may be confiscated."
+new:
+- key: n01
+  use_case: postal-id
+  chunk: pid-apply
+  reference_answer: "Bring the filled-in application form, one primary proof of identity (such as a birth certificate or passport) and one proof of address (such as a utility bill)."
+  questions:
+    en: What documents do I bring when applying for a Postal ID?
+    fil: Anong mga dokumento ang dadalhin ko kapag mag-a-apply ng Postal ID?
+    ceb: Unsang mga dokumento ang akong dad-on kung mag-apply og Postal ID?
+    ilo: Ania dagiti dokumento nga itugotko no agapply iti Postal ID?
+- key: n02
+  use_case: postal-id
+  chunk: pid-apply
+  code_switched: [fil, ceb, ilo]
+  reference_answer: "You apply in person at a Postal ID capture site, where your photo and fingerprints are taken."
+  questions:
+    en: Can I apply for a Postal ID online, or do I have to go in person?
+    fil: Pwede ba akong mag-apply ng Postal ID online, o kailangan kong pumunta nang personal?
+    ceb: Pwede ba ko mag-apply og Postal ID online, o kinahanglan ko moadto mismo?
+    ilo: Mabalin kadi ti agapply iti Postal ID online, wenno masapul a mapanak a personal?
+- key: n03
+  use_case: postal-id
+  chunk: pid-apply
+  reference_answer: "A utility bill is accepted as the proof of address, but you also need one primary proof of identity (such as a birth certificate or passport) and the application form."
+  questions:
+    en: Is a utility bill enough as proof of address for the Postal ID?
+    fil: Sapat na ba ang utility bill bilang patunay ng tirahan para sa Postal ID?
+    ceb: Igo na ba ang utility bill isip pamatuod sa adres para sa Postal ID?
+    ilo: Umanayen kadi ti utility bill a pammaneknek ti pagnaedan para iti Postal ID?
+- key: n04
+  use_case: postal-id
+  chunk: pid-apply
+  near_distractor: x-pid-mobile
+  reference_answer: "At a Postal ID capture site, in person; the photo and fingerprints are taken there when you apply."
+  questions:
+    en: Where do I go to have my photo and fingerprints captured for a Postal ID?
+    fil: Saan ako pupunta para makuhanan ng litrato at fingerprints para sa Postal ID?
+    ceb: Asa ko moadto aron makuhaan og litrato ug fingerprints para sa Postal ID?
+    ilo: Ayanna ti papanak tapno maalaan iti ladawan ken fingerprints para iti Postal ID?
+- key: n05
+  use_case: postal-id
+  chunk: pid-apply
+  reference_answer: "If you have no birth certificate, two secondary IDs may be accepted instead, together with a proof of address."
+  questions:
+    en: I don't have a passport or birth certificate. What can I use for my Postal ID application?
+    fil: Wala akong passport o birth certificate. Ano ang pwede kong gamitin sa aplikasyon ko sa Postal ID?
+    ceb: Wala koy passport o birth certificate. Unsa may akong magamit sa akong aplikasyon sa Postal ID?
+    ilo: Awanak ti passport wenno birth certificate. Ania dagiti mabalin nga usaren iti aplikasion para iti Postal ID?
+- key: n06
+  use_case: postal-id
+  chunk: pid-fee
+  reference_answer: "Yes. The PHP 500 fee includes delivery of the card to your address."
+  questions:
+    en: Does the PHP 500 Postal ID fee include delivery of the card?
+    fil: Kasama na ba sa PHP 500 na bayad sa Postal ID ang paghahatid ng card?
+    ceb: Apil na ba sa PHP 500 nga bayad sa Postal ID ang pagpadala sa card?
+    ilo: Karaman kadin iti PHP 500 a bayad ti Postal ID ti panangipatulod iti card?
+- key: n07
+  use_case: postal-id
+  chunk: pid-fee
+  near_distractor: x-pid-undelivered
+  reference_answer: "It is delivered by mail to the address on your application; delivery is included in the fee."
+  questions:
+    en: Will the Postal ID card be mailed to my home address, or do I pick it up?
+    fil: Ipapadala ba sa bahay ko ang Postal ID card, o kukunin ko ito?
+    ceb: Ipadala ba sa akong balay ang Postal ID card, o kuhaon nako?
+    ilo: Maipatulod kadi ti Postal ID card iti balayko, wenno alaek?
+- key: n08
+  use_case: postal-id
+  chunk: pid-fee
+  near_distractor: x-pid-status
+  reference_answer: "Processing takes about two to three weeks after your photo and fingerprints are captured."
+  questions:
+    en: How many weeks after capture is the Postal ID processed?
+    fil: Ilang linggo pagkatapos ng capture bago ma-proseso ang Postal ID?
+    ceb: Pila ka semana human sa capture una ma-proseso ang Postal ID?
+    ilo: Mano a lawas kalpasan ti capture sakbay a maproseso ti Postal ID?
+- key: n09
+  use_case: postal-id
+  chunk: pid-fee
+  reference_answer: "The fee is PHP 500, including delivery of the card."
+  questions:
+    en: How much do I pay for a new Postal ID?
+    fil: Magkano ang babayaran ko para sa bagong Postal ID?
+    ceb: Pila akong bayran para sa bag-ong Postal ID?
+    ilo: Mano ti bayadak para iti baro a Postal ID?
+- key: n10
+  use_case: postal-id
+  chunk: pid-renew
+  reference_answer: "Up to three months before it expires."
+  questions:
+    en: How early can I renew my Postal ID before it expires?
+    fil: Gaano kaaga ako pwedeng mag-renew ng Postal ID bago ito mag-expire?
+    ceb: Unsa ka sayo ko maka-renew sa akong Postal ID una kini ma-expire?
+    ilo: Kasano kasapa ti panag-renew iti Postal ID sakbay nga ag-expire?
+- key: n11
+  use_case: postal-id
+  chunk: pid-renew
+  reference_answer: "Apply again with your old card and pay the fee (renewal is possible up to three months before expiry)."
+  questions:
+    en: What do I need to bring to renew a Postal ID?
+    fil: Ano ang kailangan kong dalhin para mag-renew ng Postal ID?
+    ceb: Unsa ang kinahanglan nakong dad-on aron ma-renew ang Postal ID?
+    ilo: Ania dagiti masapul nga itugotko tapno ma-renew ti Postal ID?
+- key: n12
+  use_case: postal-id
+  chunk: pid-renew
+  near_distractor: x-pid-correction
+  reference_answer: "Yes. Bring an affidavit of loss and one primary proof of identity to a capture site to get a replacement."
+  questions:
+    en: My Postal ID got lost. Do I need an affidavit to get a new card?
+    fil: Nawala ang Postal ID ko. Kailangan ko ba ng affidavit para makakuha ng bagong card?
+    ceb: Nawala akong Postal ID. Kinahanglan ba ko og affidavit aron makakuha og bag-ong card?
+    ilo: Napukaw ti Postal ID-ko. Masapul kadi ti affidavit tapno makaalaak iti baro a card?
+- key: n13
+  use_case: postal-id
+  chunk: pid-renew
+  near_distractor: x-pid-correction
+  reference_answer: "Go to a capture site with an affidavit of loss and one primary proof of identity."
+  questions:
+    en: Where do I go to replace a lost Postal ID, and what documents are needed?
+    fil: Saan ako pupunta para palitan ang nawalang Postal ID, at anong mga dokumento ang kailangan?
+    ceb: Asa ko moadto aron pulihan ang nawala nga Postal ID, ug unsang mga dokumento ang kinahanglan?
+    ilo: Ayanna ti papanak tapno masukatan ti napukaw a Postal ID, ken ania dagiti dokumento a masapul?
+- key: n14
+  use_case: postal-id
+  chunk: pid-validity
+  reference_answer: "Three years from the date of issue (for Filipino citizens)."
+  questions:
+    en: Is a Postal ID valid for three years or five years?
+    fil: Tatlong taon ba o limang taon ang bisa ng Postal ID?
+    ceb: Tulo ka tuig ba o lima ka tuig ang validity sa Postal ID?
+    ilo: Tallo kadi wenno lima a tawen ti kapaut ti Postal ID?
+- key: n15
+  use_case: postal-id
+  chunk: pid-validity
+  near_distractor: x-pid-verify
+  reference_answer: "Yes. The Postal ID is accepted by banks and government offices as a valid proof of identity."
+  questions:
+    en: Can I use my Postal ID as proof of identity at a bank?
+    fil: Pwede ko bang gamitin ang Postal ID ko bilang patunay ng pagkakakilanlan sa bangko?
+    ceb: Magamit ba nako ang akong Postal ID isip pamatuod sa pagkatawo sa bangko?
+    ilo: Mabalin kadi nga usarek ti Postal ID-ko kas pammaneknek ti kinasiasinok iti banko?
+- key: n16
+  use_case: postal-id
+  chunk: pid-validity
+  reference_answer: "Yes. It is a government-issued photo ID."
+  questions:
+    en: Is the Postal ID a government-issued photo ID?
+    fil: Ang Postal ID ba ay isang photo ID na inisyu ng gobyerno?
+    ceb: Ang Postal ID ba usa ka photo ID nga gi-isyu sa gobyerno?
+    ilo: Ti Postal ID kadi ket photo ID nga inted ti gobierno?
+- key: n17
+  use_case: postal-id
+  chunk: pid-validity
+  reference_answer: "Three years after the date of issue (for Filipino citizens)."
+  questions:
+    en: When does a Postal ID expire?
+    fil: Kailan nag-e-expire ang Postal ID?
+    ceb: Kanus-a ma-expire ang Postal ID?
+    ilo: Kaano nga ag-expire ti Postal ID?
+- key: n18
+  use_case: postal-id
+  chunk: pid-fee
+  near_distractor: x-pid-undelivered
+  reference_answer: "By mail to the address on your application; delivery is included in the PHP 500 fee and processing takes about two to three weeks after capture."
+  questions:
+    en: How is the Postal ID card delivered once it is printed?
+    fil: Paano ihahatid ang Postal ID card kapag na-print na ito?
+    ceb: Unsaon pagpadala sa Postal ID card kung na-print na kini?
+    ilo: Kasano a maipatulod ti Postal ID card no naimaldit metten?
+- key: n19
+  use_case: service-info
+  chunk: svc-hours
+  code_switched: [fil, ceb, ilo]
+  reference_answer: "Most post offices close at 5:00 in the afternoon, Monday to Friday."
+  questions:
+    en: What time do post offices close on weekdays?
+    fil: Anong oras nagsasara ang post office tuwing weekdays?
+    ceb: Unsang orasa magsira ang post office kung weekdays?
+    ilo: Ania nga oras nga agserra ti post office no weekdays?
+- key: n20
+  use_case: service-info
+  chunk: svc-hours
+  reference_answer: "No. Post offices are closed on Sundays and public holidays."
+  questions:
+    en: Are post offices open on Sundays?
+    fil: Bukas ba ang post office tuwing Linggo?
+    ceb: Abli ba ang post office kung Domingo?
+    ilo: Nakalukat kadi ti post office no Domingo?
+- key: n21
+  use_case: service-info
+  chunk: svc-hours
+  near_distractor: x-svc-holiday
+  reference_answer: "No. Post offices are closed on public holidays (and on Sundays)."
+  questions:
+    en: Is the post office open on public holidays like Christmas Day?
+    fil: Bukas ba ang post office sa mga pista opisyal tulad ng Pasko?
+    ceb: Abli ba ang post office sa mga holiday sama sa Pasko?
+    ilo: Nakalukat kadi ti post office kadagiti holiday kas iti Paskua?
+- key: n22
+  use_case: service-info
+  chunk: svc-hours
+  reference_answer: "Selected main offices are open on Saturday from 8:00 to 12:00 noon."
+  questions:
+    en: Until what time are main post offices open on Saturday?
+    fil: Hanggang anong oras bukas ang mga main post office tuwing Sabado?
+    ceb: Hangtod unsang orasa abli ang mga main post office kung Sabado?
+    ilo: Agingga iti ania nga oras a nakalukat dagiti main post office no Sabado?
+- key: n23
+  use_case: service-info
+  chunk: svc-hours
+  near_distractor: x-svc-pickup
+  code_switched: [fil, ceb, ilo]
+  reference_answer: "Most post offices stay open until 5:00 in the afternoon, Monday to Friday."
+  questions:
+    en: If I can't reach the counter before 10 in the morning, until what time can I still go to the post office on a weekday?
+    fil: Kung hindi ako makakarating sa counter bago mag-10 ng umaga, hanggang anong oras pa ako pwedeng pumunta sa post office sa weekday?
+    ceb: Kung dili ko makaabot sa counter sa dili pa alas 10 sa buntag, hangtod unsang orasa pa ko makaadto sa post office kung weekday?
+    ilo: No saanak a makadanon iti counter sakbay ti alas 10 iti bigat, agingga iti ania nga oras ti mabalinko pay a mapan iti post office no weekday?
+- key: n24
+  use_case: service-info
+  chunk: svc-pobox
+  reference_answer: "Ask at the post office counter for an available box, fill in the rental form and present one valid ID."
+  questions:
+    en: What do I need to rent a PO box?
+    fil: Ano ang kailangan ko para makaupa ng PO box?
+    ceb: Unsa ang akong kinahanglan aron maka-abang og PO box?
+    ilo: Ania dagiti masapulko tapno makarenta iti PO box?
+- key: n25
+  use_case: service-info
+  chunk: svc-pobox
+  reference_answer: "A large PO box is PHP 1,200 a year (a small one is PHP 800), paid at the start of each calendar year."
+  questions:
+    en: How much is a large PO box per year?
+    fil: Magkano ang malaking PO box kada taon?
+    ceb: Pila ang dako nga PO box matag tuig?
+    ilo: Mano ti dakkel a PO box iti tinawen?
+- key: n26
+  use_case: service-info
+  chunk: svc-pobox
+  near_distractor: x-svc-forwarding
+  reference_answer: "The annual rental is paid at the start of each calendar year."
+  questions:
+    en: When do I pay the yearly rental for my PO box?
+    fil: Kailan ko babayaran ang taunang upa ng PO box ko?
+    ceb: Kanus-a nako bayran ang tinuig nga abang sa akong PO box?
+    ilo: Kaano a bayadak ti tinawen a renta ti PO box-ko?
+- key: n27
+  use_case: service-info
+  chunk: svc-pobox
+  near_distractor: x-svc-hold
+  reference_answer: "Rent a PO box: ask at the post office counter for an available box, fill in the rental form and present one valid ID."
+  questions:
+    en: I want my mail kept at the post office in a box of my own. How do I rent one?
+    fil: Gusto kong itago ang mga sulat ko sa post office sa sarili kong box. Paano umupa nito?
+    ceb: Gusto nako nga ang akong mga sulat itago sa post office sa akong kaugalingong box. Unsaon pag-abang niini?
+    ilo: Kayatko a maidulin dagiti suratko iti post office iti bukodko a box. Kasano ti panagrenta iti maysa?
+- key: n28
+  use_case: service-info
+  chunk: svc-pobox
+  reference_answer: "Yes. You present one valid ID when you fill in the rental form."
+  questions:
+    en: Is a valid ID required to rent a PO box?
+    fil: Kailangan ba ng valid ID para umupa ng PO box?
+    ceb: Kinahanglan ba og valid ID aron maka-abang og PO box?
+    ilo: Masapul kadi ti valid ID tapno makarenta iti PO box?
+- key: n29
+  use_case: service-info
+  chunk: svc-prohibited
+  reference_answer: "No. Jewelry must not be sent by post; items containing it are held and may be confiscated."
+  questions:
+    en: Can I send jewelry by post?
+    fil: Pwede ba akong magpadala ng alahas sa koreo?
+    ceb: Pwede ba ko magpadala og alahas pinaagi sa koreo?
+    ilo: Mabalin kadi ti agipatulod iti alahas babaen ti koreo?
+- key: n30
+  use_case: service-info
+  chunk: svc-prohibited
+  reference_answer: "No. Aerosols are prohibited items and must not be sent by post."
+  questions:
+    en: Is it allowed to mail aerosol sprays?
+    fil: Pinapayagan bang ipadala sa koreo ang mga aerosol spray?
+    ceb: Gitugotan ba ang pagpadala og aerosol spray sa koreo?
+    ilo: Maipalubos kadi ti panangipatulod iti aerosol spray babaen ti koreo?
+- key: n31
+  use_case: service-info
+  chunk: svc-prohibited
+  near_distractor: x-svc-packing
+  reference_answer: "No. Perishable food must not be sent by post, however it is wrapped; such items are held and may be confiscated."
+  questions:
+    en: If I wrap it well, can I send homemade food through the post office?
+    fil: Kung maayos ang pagkakabalot, pwede ba akong magpadala ng lutong-bahay na pagkain sa post office?
+    ceb: Kung maayo ang pagkaputos, pwede ba ko magpadala og lutong-balay nga pagkaon pinaagi sa post office?
+    ilo: No nasayaat ti pannakabalkot, mabalin kadi ti agipatulod iti naluto a taraon babaen ti post office?
+- key: n32
+  use_case: service-info
+  chunk: svc-prohibited
+  reference_answer: "Items found to contain prohibited articles are held and may be confiscated."
+  questions:
+    en: What happens if my box contains a prohibited item?
+    fil: Ano ang mangyayari kung may bawal na bagay sa box ko?
+    ceb: Unsa ang mahitabo kung naay gidili nga butang sa akong box?
+    ilo: Ania ngata ti mapasamak no adda maiparit a banag iti box-ko?
+- key: n33
+  use_case: service-info
+  chunk: svc-prohibited
+  near_distractor: x-svc-philately
+  reference_answer: "No. Coins must not be sent by post."
+  questions:
+    en: Can I send coins to a collector by post?
+    fil: Pwede ba akong magpadala ng barya sa isang kolektor sa koreo?
+    ceb: Pwede ba ko magpadala og sensilyo ngadto sa usa ka kolektor pinaagi sa koreo?
+    ilo: Mabalin kadi ti agipatulod iti sinsilio iti maysa a kolektor babaen ti koreo?
+- key: n34
+  use_case: service-info
+  chunk: svc-prohibited
+  reference_answer: "Use a money remittance service; cash must not be sent by post."
+  questions:
+    en: How should I send money to my family if I can't mail cash?
+    fil: Paano ako magpapadala ng pera sa pamilya ko kung bawal ipadala ang cash sa koreo?
+    ceb: Unsaon nako pagpadala og kwarta sa akong pamilya kung dili pwede ipadala ang cash sa koreo?
+    ilo: Kasano ti panangipatulodko iti kuarta iti pamiliak no saan a mabalin nga ipatulod ti cash babaen ti koreo?
+- key: n35
+  use_case: service-info
+  chunk: svc-prohibited
+  code_switched: [fil, ceb, ilo]
+  reference_answer: "No. Flammable liquids must not be sent by post."
+  questions:
+    en: Can I send flammable liquids such as lighter fluid by post?
+    fil: Pwede bang magpadala ng flammable na likido gaya ng lighter fluid sa koreo?
+    ceb: Pwede ba magpadala og flammable nga likido sama sa lighter fluid pinaagi sa koreo?
+    ilo: Mabalin kadi ti agipatulod iti flammable a likido kas iti lighter fluid babaen ti koreo?
+- key: n36
+  use_case: service-info
+  chunk: svc-hours
+  reference_answer: "Monday to Friday (8:00 to 5:00); selected main offices also on Saturday morning (8:00 to 12:00). Post offices are closed on Sundays and public holidays."
+  questions:
+    en: What days of the week can I visit a post office?
+    fil: Anong mga araw sa isang linggo ako pwedeng pumunta sa post office?
+    ceb: Unsang mga adlaw sa semana ko makaadto sa post office?
+    ilo: Ania dagiti aldaw iti makalawas a mabalinko a papanan ti post office?

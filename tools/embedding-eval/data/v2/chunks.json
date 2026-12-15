@@ -1,0 +1,1131 @@
+{
+  "version": "2",
+  "snapshot_hash": "0cb8eef92d12cc2537ca3cae83f1de6a973390b81b8cbac189cbb56664846f33",
+  "source": "synthetic",
+  "chunks": [
+    {
+      "id": "57480d84e2a2d5589cf723f61ec0b7a7f640b47804913b82fd0a21da61a93aa9",
+      "key": "pid-apply",
+      "language": "en",
+      "use_case": "postal-id",
+      "title": "Applying for a Postal ID",
+      "text": "To apply for a Postal ID, fill in the application form, bring one primary proof of identity such as a birth certificate or passport, and one proof of address such as a utility bill. Apply in person at a Postal ID capture site, where your photo and fingerprints are taken. If you have no birth certificate, two secondary IDs may be accepted instead."
+    },
+    {
+      "id": "9c72811a0f3da58e42798d56037d3e5dd9838127b9aec23743f50cfec32c9a7d",
+      "key": "pid-apply.ceb",
+      "language": "ceb",
+      "use_case": "postal-id",
+      "title": "Applying for a Postal ID",
+      "text": "Aron mag-apply og Postal ID, sulati ang application form, pagdala og usa ka nag-unang pamatuod sa pagkatawo sama sa birth certificate o pasaporte, ug usa ka pamatuod sa puy-anan sama sa bayranan sa kuryente. Personal nga mag-apply sa Postal ID capture site, diin kuhaan ang imong litrato ug fingerprint. Kung wala kay birth certificate, mahimong dawaton ang duha ka secondary ID."
+    },
+    {
+      "id": "32582636453b70e969e7645e1d86349f23ef4bbf9489af49530a3be6593aff75",
+      "key": "pid-apply.fil",
+      "language": "fil",
+      "use_case": "postal-id",
+      "title": "Applying for a Postal ID",
+      "text": "Para mag-apply ng Postal ID, punan ang application form, magdala ng isang pangunahing patunay ng pagkakakilanlan gaya ng birth certificate o pasaporte, at isang patunay ng tirahan gaya ng bill ng kuryente. Personal na mag-apply sa Postal ID capture site, kung saan kukunan ang iyong larawan at fingerprint. Kung wala kang birth certificate, maaaring tanggapin ang dalawang secondary ID."
+    },
+    {
+      "id": "e28d65601f72c2c629776dff5134912a987250ffa567afa97a02635f7e7438e0",
+      "key": "pid-apply.ilo",
+      "language": "ilo",
+      "use_case": "postal-id",
+      "title": "Applying for a Postal ID",
+      "text": "Tapno agapply iti Postal ID, punnuen ti application form, agitugot iti maysa a kangrunaan a pammaneknek ti kinasiasino kas iti birth certificate wenno pasaporte, ken maysa a pammaneknek ti pagnaedan kas iti bayadan iti kuryente. Personal nga agapply iti Postal ID capture site, a pangalaanda iti ladawam ken fingerprint. No awan ti birth certificate-mo, mabalin nga awaten ti dua a secondary ID."
+    },
+    {
+      "id": "1253f9e89f60149dc66eff76f6a1b8dccc31a6fc15b7b4b977861550a1d1ee2d",
+      "key": "pid-fee",
+      "language": "en",
+      "use_case": "postal-id",
+      "title": "Postal ID fee and processing time",
+      "text": "The Postal ID fee is PHP 500, including delivery of the card to your address. Processing takes about two to three weeks after your photo and fingerprints are captured. The card is delivered by mail to the address on your application."
+    },
+    {
+      "id": "62a25baf13b6c9327573dc3acd87be2f2c542e83d3e7c22dd3075e0751b2f097",
+      "key": "pid-renew",
+      "language": "en",
+      "use_case": "postal-id",
+      "title": "Renewing or replacing a Postal ID",
+      "text": "You can renew a Postal ID up to three months before it expires by applying again with your old card and paying the fee. If your Postal ID is lost, bring an affidavit of loss and one primary proof of identity to a capture site to get a replacement."
+    },
+    {
+      "id": "7569b7817693bfb15b709e749dae991ae2c3b0fb68369b8948737b4ef0334bed",
+      "key": "pid-validity",
+      "language": "en",
+      "use_case": "postal-id",
+      "title": "Postal ID validity",
+      "text": "A Postal ID is valid for three years from the date of issue for Filipino citizens. It is a government-issued photo ID and is accepted by banks and government offices as a valid proof of identity."
+    },
+    {
+      "id": "de6c5023eade11258a5e966cb9fb2bfd2cf823ca323af440f3a647a10769c7d2",
+      "key": "rates-intl",
+      "language": "en",
+      "use_case": "rates",
+      "title": "International rates",
+      "text": "International rates depend on the destination country zone and the service. EMS is the fastest tracked service abroad; a 500 gram EMS item to the United States starts at PHP 1,400. Check the international rate calculator on the website for current prices to every country."
+    },
+    {
+      "id": "55c0351c1658a99e9f16402d11f31ffb8520b77a899bc0a69e1095d7f27f898c",
+      "key": "rates-letter",
+      "language": "en",
+      "use_case": "rates",
+      "title": "Letter rates",
+      "text": "Ordinary domestic letters up to 20 grams cost PHP 15 within Metro Manila and PHP 20 to other provinces. Each additional 20 grams adds PHP 10. Postage stamps are sold at every post office counter."
+    },
+    {
+      "id": "b3e81dbf0dd11ed602d631eb01bc3e07acde201c89a943ad28f94a7a5409e0f2",
+      "key": "rates-letter.ceb",
+      "language": "ceb",
+      "use_case": "rates",
+      "title": "Letter rates",
+      "text": "Ang ordinaryong sulat sulod sa nasud nga hangtod 20 gramo kay PHP 15 sulod sa Metro Manila ug PHP 20 padulong sa ubang probinsya. Matag dugang nga 20 gramo naay dugang nga PHP 10. Naay mapalit nga selyo sa matag post office."
+    },
+    {
+      "id": "18bf716c43edef8e8eb29b007b79bb23c90f5453f5d3bd1c1a7f1013fab3cf40",
+      "key": "rates-letter.fil",
+      "language": "fil",
+      "use_case": "rates",
+      "title": "Letter rates",
+      "text": "Ang ordinaryong sulat sa loob ng bansa na hanggang 20 gramo ay PHP 15 sa loob ng Metro Manila at PHP 20 papunta sa ibang probinsya. Bawat dagdag na 20 gramo ay may dagdag na PHP 10. May mabibiling selyo sa bawat post office."
+    },
+    {
+      "id": "f1ae2fbb54cf3a65778f105fd36bae81b6e0cc9827b077509a454b901cee3a3c",
+      "key": "rates-letter.ilo",
+      "language": "ilo",
+      "use_case": "rates",
+      "title": "Letter rates",
+      "text": "Ti ordinario a surat iti uneg ti pagilian nga agingga iti 20 gramo ket PHP 15 iti uneg ti Metro Manila ken PHP 20 nga agturong iti sabali a probinsia. Tunggal nayon a 20 gramo ket adda nayon a PHP 10. Adda magatang a selio iti tunggal post office."
+    },
+    {
+      "id": "b0246f4781f69cea2928c659f2a8505d54c1f06536e60e571e8025fc338399e2",
+      "key": "rates-parcel",
+      "language": "en",
+      "use_case": "rates",
+      "title": "Domestic parcel rates",
+      "text": "Domestic parcel rates depend on weight and destination zone. The first kilogram costs PHP 120 within Luzon, PHP 160 to the Visayas and PHP 180 to Mindanao. Each additional kilogram costs PHP 40. Use the online rate calculator for an exact amount."
+    },
+    {
+      "id": "42d3d8db3902a8b050bbfe700f502363e7697de4612046458b1127ea4402c00b",
+      "key": "rates-registered",
+      "language": "en",
+      "use_case": "rates",
+      "title": "Registered mail and express fees",
+      "text": "Registered mail adds a fee of PHP 50 to the postage and gives you a receipt and proof of delivery. Express delivery adds PHP 100 for next-day delivery between major cities. Both fees are charged on top of the regular letter or parcel rate."
+    },
+    {
+      "id": "619f19ab2b720e578fdadb43dfb3cfb44d9eab6d3a6ccf921a577f6fa8a1d5f0",
+      "key": "svc-hours",
+      "language": "en",
+      "use_case": "service-info",
+      "title": "Post office hours",
+      "text": "Most post offices are open Monday to Friday from 8:00 in the morning to 5:00 in the afternoon. Selected main offices also open on Saturday from 8:00 to 12:00 noon. Post offices are closed on Sundays and public holidays."
+    },
+    {
+      "id": "9d209b0ece458eb735dc5d9be05b158207ab3b4586b9b223c48a92c1b57e428a",
+      "key": "svc-pobox",
+      "language": "en",
+      "use_case": "service-info",
+      "title": "Renting a PO box",
+      "text": "To rent a PO box, ask at the post office counter for an available box, fill in the rental form and present one valid ID. The annual rental fee is PHP 800 for a small box and PHP 1,200 for a large box, paid at the start of each calendar year."
+    },
+    {
+      "id": "7e80ec1b5ea421a586e3b198722aee1947fc0277f5509f8b05d87566236ad8a7",
+      "key": "svc-prohibited",
+      "language": "en",
+      "use_case": "service-info",
+      "title": "Prohibited items",
+      "text": "Do not send cash, coins, jewelry, flammable liquids, aerosols, explosives, firearms, illegal drugs or perishable food by post. Items found to contain prohibited articles are held and may be confiscated. Use a money remittance service to send money."
+    },
+    {
+      "id": "3a195aa587f470032924542ed05cf67109fcdbd3c2654c8516778e638e38546a",
+      "key": "svc-scam",
+      "language": "en",
+      "use_case": "service-info",
+      "title": "Delivery-fee scam messages",
+      "text": "The post office never asks you to pay a delivery, redelivery or release fee through a link in a text message or email. Messages like that are scams. Do not click the link or give card details. Check your item only on the official Track and Trace page, and pay fees only at a post office counter."
+    },
+    {
+      "id": "ba6d24a2a82176da3fa596917250c6934474bac0b44e504d4c50e0242e9ff11b",
+      "key": "svc-scam.ceb",
+      "language": "ceb",
+      "use_case": "service-info",
+      "title": "Delivery-fee scam messages",
+      "text": "Ang post office dili gayud mangayo og bayad para sa delivery, redelivery o pag-release sa padala pinaagi sa link sa text o email. Scam ang ingon niini nga mensahe. Ayaw i-click ang link o ihatag ang detalye sa card. Susiha lamang ang padala sa opisyal nga Track and Trace page, ug pagbayad lamang sa counter sa post office."
+    },
+    {
+      "id": "a8f5c5960827d81b2e89bec15fbcd714944723e62284e3c08aa1b3e2b08b52ce",
+      "key": "svc-scam.fil",
+      "language": "fil",
+      "use_case": "service-info",
+      "title": "Delivery-fee scam messages",
+      "text": "Hindi kailanman humihingi ang post office ng bayad para sa delivery, redelivery o pag-release ng padala sa pamamagitan ng link sa text o email. Scam ang ganitong mensahe. Huwag i-click ang link o ibigay ang detalye ng card. Tingnan lamang ang padala sa opisyal na Track and Trace page, at magbayad lamang sa counter ng post office."
+    },
+    {
+      "id": "4e3689d41cb31f91c3b45f892b7cb70d848d0be2ec1fa2fede9833bd979ec8cc",
+      "key": "svc-scam.ilo",
+      "language": "ilo",
+      "use_case": "service-info",
+      "title": "Delivery-fee scam messages",
+      "text": "Saan a pulos nga agkiddaw ti post office iti bayad para iti delivery, redelivery wenno pannakairelease ti padala babaen ti link iti text wenno email. Scam dagiti kasta a mensahe. Dika i-click ti link wenno ited ti detalye ti card. Kitaen laeng ti padala iti opisial a Track and Trace page, ken agbayad laeng iti counter ti post office."
+    },
+    {
+      "id": "3e71329c47cb602f3c39f6f890733baa96a8b9d61e06f04c9d6a41aefd6b21bb",
+      "key": "track-customs",
+      "language": "en",
+      "use_case": "tracking",
+      "title": "Items held at customs",
+      "text": "An international item marked Held at customs is waiting for customs examination or payment of duties and taxes. You will receive a notice. Bring the notice and one valid ID to the post office named on it, pay any assessed duties, and claim the item. Items not claimed within thirty days are returned to sender."
+    },
+    {
+      "id": "5c9c40066c3f58c31426fe874f194329fa0cd0fac901ba74ffce6ea3808d32e9",
+      "key": "track-how",
+      "language": "en",
+      "use_case": "tracking",
+      "title": "How to track an item",
+      "text": "To track an item, enter the tracking number from your acceptance receipt on the Track and Trace page of the website. The tracking number is printed under the barcode on the receipt. A newly posted item can take up to 24 hours to show its first status after acceptance at the counter."
+    },
+    {
+      "id": "f572dee43e5081d235e500b5d84fdeabbd7d7474cbb4e0f1214aecaa1f89e557",
+      "key": "track-how.ceb",
+      "language": "ceb",
+      "use_case": "tracking",
+      "title": "How to track an item",
+      "text": "Aron ma-track ang imong padala, isulod ang tracking number gikan sa imong resibo sa Track and Trace page sa website. Ang tracking number naka-imprinta ubos sa barcode sa resibo. Mahimong moabot og 24 ka oras una makita ang unang status sa bag-ong gipadala."
+    },
+    {
+      "id": "74f7845d75349a51fe2a2b5d0cbe904f0bd1c1f2918cb6b0417870397ed319e4",
+      "key": "track-how.fil",
+      "language": "fil",
+      "use_case": "tracking",
+      "title": "How to track an item",
+      "text": "Para masubaybayan ang iyong padala, ilagay ang tracking number mula sa resibo sa Track and Trace page ng website. Nakalimbag ang tracking number sa ilalim ng barcode ng resibo. Maaaring umabot ng 24 oras bago lumabas ang unang status ng bagong hulog na padala."
+    },
+    {
+      "id": "647e7ce0f98298b092380690f9a6b588ca2a4d329227cfe54bf5be417d60cfb3",
+      "key": "track-how.ilo",
+      "language": "ilo",
+      "use_case": "tracking",
+      "title": "How to track an item",
+      "text": "Tapno ma-track ti padalam, isurat ti tracking number manipud iti resibom iti Track and Trace page ti website. Naimaldit ti tracking number iti baba ti barcode ti resibo. Mabalin nga agpaut iti 24 nga oras sakbay nga agparang ti umuna a status ti baro a naipatulod."
+    },
+    {
+      "id": "6f8f397920886d6aa6113339f952fbf9503d9a8c4dddb19e88e5b4e5c50d90a2",
+      "key": "track-no-update",
+      "language": "en",
+      "use_case": "tracking",
+      "title": "Tracking has not updated",
+      "text": "If tracking shows no new status for seven days for a domestic item, or fourteen days for an international item, file a tracing inquiry. Bring your acceptance receipt to the post office where you posted it, or submit the inquiry form on the website with the tracking number. You will get a reference number for follow-up."
+    },
+    {
+      "id": "a7563b5b1bc20cee317d32dc0b3a646d9b8b7493daac384fe0ad8138e0cb7add",
+      "key": "track-status",
+      "language": "en",
+      "use_case": "tracking",
+      "title": "What tracking statuses mean",
+      "text": "Tracking statuses: Accepted means the counter received your item. In transit means it is moving between sorting centers. Arrived at delivery office means it reached the post office that serves your address, and delivery usually follows within one to three working days. Out for delivery means a letter carrier has the item today. Delivered means it was handed over or left at the address."
+    },
+    {
+      "id": "62b01c43a17970741692051bf4e3dbd330df4666308ccde411249d59c0b91c9c",
+      "key": "x-pid-correction",
+      "language": "en",
+      "use_case": "postal-id",
+      "title": "Correcting details on a Postal ID",
+      "text": "If your Postal ID shows a wrong name, birth date or sex, request a correction at any capture site. Bring the card and a civil registry document showing the correct details. Errors made by the capture site are corrected free of charge; changes requested by the holder, such as a new surname after marriage, are processed as a new application.",
+      "distractor": true
+    },
+    {
+      "id": "d575cc9940bff70382193fe5aa0c2d357af1833c43b781e8564f2c7ef9ccf0b4",
+      "key": "x-pid-correction.ceb",
+      "language": "ceb",
+      "use_case": "postal-id",
+      "title": "Correcting details on a Postal ID",
+      "text": "Kung sayop ang ngalan, petsa sa pagkatawo o sekso sa imong Postal ID, pangayo og pagtul-id sa bisan asang capture site. Dad-a ang card ug usa ka dokumento gikan sa civil registry nga nagpakita sa sakto nga detalye. Libre nga tul-iron ang mga sayop sa capture site; ang mga kausaban nga gihangyo sa tag-iya, sama sa bag-ong apelyido human maminyo, iproseso isip bag-ong aplikasyon.",
+      "distractor": true
+    },
+    {
+      "id": "816fa5766f8b73952f5b21078662bc18a27c09391b0345f6fc401f21cbe7edaa",
+      "key": "x-pid-correction.fil",
+      "language": "fil",
+      "use_case": "postal-id",
+      "title": "Correcting details on a Postal ID",
+      "text": "Kung mali ang pangalan, petsa ng kapanganakan o kasarian sa iyong Postal ID, humiling ng pagwawasto sa alinmang capture site. Dalhin ang card at isang dokumento mula sa civil registry na nagpapakita ng tamang detalye. Libreng itinatama ang mga pagkakamali ng capture site; ang mga pagbabagong hiniling ng may-ari, gaya ng bagong apelyido pagkatapos ikasal, ay pinoproseso bilang bagong aplikasyon.",
+      "distractor": true
+    },
+    {
+      "id": "25b7ff860c5163e27cf4098610479972bac20d8b2b5e3a8e6bf17b09fb99456a",
+      "key": "x-pid-correction.ilo",
+      "language": "ilo",
+      "use_case": "postal-id",
+      "title": "Correcting details on a Postal ID",
+      "text": "No biddut ti nagan, petsa ti pannakayanak wenno sekso iti Postal ID-mo, agkiddaw iti panangilinteg iti aniaman a capture site. Iyeg ti card ken maysa a dokumento manipud iti civil registry a mangipakita iti umno a detalye. Libre a mailinteg dagiti biddut ti capture site; dagiti panagbaliw a kiniddaw ti akinkukua, kas iti baro nga apelyido kalpasan ti panagasawa, ket maproseso a kas baro nga aplikasion.",
+      "distractor": true
+    },
+    {
+      "id": "783582c4942fe9b44f76e735271ccbb3afc12434b8c35d9b3a1ad990afa63410",
+      "key": "x-pid-mobile",
+      "language": "en",
+      "use_case": "postal-id",
+      "title": "Mobile Postal ID capture events",
+      "text": "Mobile capture teams visit barangays, schools and offices on scheduled days so applicants can be enrolled without travelling to a capture site. The schedule is posted on the official social media pages two weeks ahead. A barangay or company that wants a visit needs at least fifty confirmed applicants.",
+      "distractor": true
+    },
+    {
+      "id": "8df0dd9a6e2fd2944b5162a1b3c3c75a8e68ca9263184542c22d7062384cb36c",
+      "key": "x-pid-mobile.ceb",
+      "language": "ceb",
+      "use_case": "postal-id",
+      "title": "Mobile Postal ID capture events",
+      "text": "Mobisita ang mga mobile capture team sa mga barangay, eskwelahan ug opisina sa gitakdang adlaw aron ang mga aplikante maka-enroll nga dili na moadto sa capture site. Ipost ang iskedyul sa opisyal nga social media pages duha ka semana una ang pagbisita. Ang barangay o kompanya nga gusto nga bisitahon kinahanglan adunay dili moubos sa singkwenta ka kumpirmado nga aplikante.",
+      "distractor": true
+    },
+    {
+      "id": "cc439a0659667d271f6e1dd51dcb597c53776b8641ec6e6dfad645428a971756",
+      "key": "x-pid-mobile.fil",
+      "language": "fil",
+      "use_case": "postal-id",
+      "title": "Mobile Postal ID capture events",
+      "text": "Bumibisita ang mga mobile capture team sa mga barangay, paaralan at opisina sa takdang araw para makapag-enroll ang mga aplikante nang hindi na pumupunta sa capture site. Inilalabas ang iskedyul sa opisyal na social media pages dalawang linggo bago ang pagbisita. Ang barangay o kompanyang gustong mabisita ay kailangang may hindi bababa sa limampung kumpirmadong aplikante.",
+      "distractor": true
+    },
+    {
+      "id": "910ba90de8a8dec2eb625214aa2fb5c40c35b073b16a7c171c4321afe36dc2f6",
+      "key": "x-pid-mobile.ilo",
+      "language": "ilo",
+      "use_case": "postal-id",
+      "title": "Mobile Postal ID capture events",
+      "text": "Bisitaen dagiti mobile capture team dagiti barangay, eskuelaan ken opisina iti naikeddeng nga aldaw tapno makapag-enroll dagiti aplikante a saan a mapan iti capture site. Maipablaak ti iskedyul kadagiti opisial a social media page dua a lawas sakbay ti panagbisita. Ti barangay wenno kompania a kayatna ti mabisita ket masapul nga addaan iti saan a bumaba ngem limapulo a nakumpirma nga aplikante.",
+      "distractor": true
+    },
+    {
+      "id": "94f15450e1f54e3d14e9da747c3d4719d9bc45a3e42995eb7bfc6ed18a11c5a9",
+      "key": "x-pid-privacy",
+      "language": "en",
+      "use_case": "postal-id",
+      "title": "How Postal ID data is protected",
+      "text": "Photos, fingerprints and personal details collected for the Postal ID are used only to issue and verify the card. They are stored in an encrypted database and are not shared with third parties except as required by law. Holders may ask for a copy of their data or report an error through the data protection office.",
+      "distractor": true
+    },
+    {
+      "id": "92d98c88b2b57207f2b24348ae1e7a99812c3c110f7c470aed1710a61f609e56",
+      "key": "x-pid-privacy.ceb",
+      "language": "ceb",
+      "use_case": "postal-id",
+      "title": "How Postal ID data is protected",
+      "text": "Ang mga litrato, fingerprint ug personal nga detalye nga gikuha para sa Postal ID gigamit lamang aron mag-isyu ug mag-verify sa card. Gitipigan kini sa naka-encrypt nga database ug dili ipaambit sa ubang partido gawas kung gikinahanglan sa balaod. Ang tag-iya mahimong mangayo og kopya sa iyang datos o mo-report og sayop pinaagi sa data protection office.",
+      "distractor": true
+    },
+    {
+      "id": "9d1ec8effd6cb530caedf05b002af3cc3e7c0bad7ab6b52418854344093a27c1",
+      "key": "x-pid-privacy.fil",
+      "language": "fil",
+      "use_case": "postal-id",
+      "title": "How Postal ID data is protected",
+      "text": "Ang mga litrato, fingerprint at personal na detalyeng kinuha para sa Postal ID ay ginagamit lamang para mag-isyu at mag-verify ng card. Nakatago ang mga ito sa naka-encrypt na database at hindi ibinabahagi sa ibang partido maliban kung hinihingi ng batas. Maaaring humingi ang may-ari ng kopya ng kanyang datos o mag-ulat ng mali sa pamamagitan ng data protection office.",
+      "distractor": true
+    },
+    {
+      "id": "c4c5d676f2fe42bfbbd1cc22626c9ad807301c270397298f03eda5ba12ca6551",
+      "key": "x-pid-privacy.ilo",
+      "language": "ilo",
+      "use_case": "postal-id",
+      "title": "How Postal ID data is protected",
+      "text": "Dagiti ladawan, fingerprint ken personal a detalye a naala para iti Postal ID ket maus-usar laeng tapno mai-isyu ken ma-verify ti card. Naidulin dagitoy iti naka-encrypt a database ken saan a maibingay iti sabsabali a partido malaksid no kiddawen ti linteg. Mabalin nga agkiddaw ti akinkukua iti kopia ti datosna wenno ireport ti biddut babaen ti data protection office.",
+      "distractor": true
+    },
+    {
+      "id": "47dff961e4f88c9210942391b0742f64ef9e5954ad137704728be5eaa715dcdd",
+      "key": "x-pid-status",
+      "language": "en",
+      "use_case": "postal-id",
+      "title": "Checking a Postal ID application",
+      "text": "After capture you receive a slip with an application reference. Enter the reference on the Postal ID status page of the website to see whether your card is being printed, has been dispatched, or is waiting at a post office. If the status shows a problem with your photo, you will be asked to return for a new capture.",
+      "distractor": true
+    },
+    {
+      "id": "fa5e3c58f312bead5be4cb2d95f38add19c9a7a21cab12b7eb2a15e5f8ab15d6",
+      "key": "x-pid-status.ceb",
+      "language": "ceb",
+      "use_case": "postal-id",
+      "title": "Checking a Postal ID application",
+      "text": "Human sa capture, makadawat ka og slip nga adunay application reference. Isulod ang reference sa Postal ID status page sa website aron makita kung gi-print pa ang imong card, napadala na, o naghulat sa usa ka post office. Kung ang status nagpakita og problema sa imong litrato, hangyoon ka nga mobalik para sa bag-ong capture.",
+      "distractor": true
+    },
+    {
+      "id": "ea07baa4c05a6fae1f6b10f53ef47047146b36eb06fcea4d719ed4767fd6ceba",
+      "key": "x-pid-status.fil",
+      "language": "fil",
+      "use_case": "postal-id",
+      "title": "Checking a Postal ID application",
+      "text": "Pagkatapos ng capture, makatatanggap ka ng slip na may application reference. Ilagay ang reference sa Postal ID status page ng website para makita kung ipinapa-print pa ang iyong card, naipadala na, o naghihintay sa isang post office. Kung may problema sa iyong litrato ayon sa status, hihilingin sa iyong bumalik para sa bagong capture.",
+      "distractor": true
+    },
+    {
+      "id": "2b8a942159ec9672e2eff73dad379420d057c0c1dfebcb7240199b3fb2b9f179",
+      "key": "x-pid-status.ilo",
+      "language": "ilo",
+      "use_case": "postal-id",
+      "title": "Checking a Postal ID application",
+      "text": "Kalpasan ti capture, makaawatka iti slip nga addaan iti application reference. Isurat ti reference iti Postal ID status page ti website tapno makitam no mai-print pay laeng ti card-mo, naipatuloden, wenno aguray iti maysa a post office. No ipakita ti status nga adda parikut iti ladawam, makiddawka nga agsubli para iti baro a capture.",
+      "distractor": true
+    },
+    {
+      "id": "9f1129aaf6565a7962b214c09f2913baf51a36b3c325b1d3bb4ee8363f03dc21",
+      "key": "x-pid-undelivered",
+      "language": "en",
+      "use_case": "postal-id",
+      "title": "Postal ID card that could not be delivered",
+      "text": "If the letter carrier cannot deliver your Postal ID, the card is returned to the post office that serves your address and kept there for sixty days. Collect it in person with your capture slip and another ID. Cards not collected within sixty days are sent back to the central card office and must be requested again.",
+      "distractor": true
+    },
+    {
+      "id": "be2cfbb57239da2cd1cc379c7a110b33335b59b058fd86eb575fb902e43e6846",
+      "key": "x-pid-undelivered.ceb",
+      "language": "ceb",
+      "use_case": "postal-id",
+      "title": "Postal ID card that could not be delivered",
+      "text": "Kung dili mahatod sa kartero ang imong Postal ID, ibalik ang card sa post office nga nagsakop sa imong address ug tipigan didto sulod sa saysenta ka adlaw. Kuhaa kini sa personal uban ang imong capture slip ug laing ID. Ang mga card nga wala makuha sulod sa saysenta ka adlaw ibalik sa central card office ug kinahanglan pangayoon pag-usab.",
+      "distractor": true
+    },
+    {
+      "id": "e739aaef66d41956b4f709c6ddd48c94621ae9a5acfa0a5ddd14b1948a64195d",
+      "key": "x-pid-undelivered.fil",
+      "language": "fil",
+      "use_case": "postal-id",
+      "title": "Postal ID card that could not be delivered",
+      "text": "Kung hindi maihatid ng kartero ang iyong Postal ID, ibabalik ang card sa post office na sumasakop sa iyong address at itatago roon nang animnapung araw. Kunin ito nang personal dala ang iyong capture slip at isa pang ID. Ang mga card na hindi kinuha sa loob ng animnapung araw ay ibinabalik sa central card office at kailangang hilingin muli.",
+      "distractor": true
+    },
+    {
+      "id": "83a7f1def34f632946381075a4b12192046efe7a786228cec308912b21c95ab4",
+      "key": "x-pid-undelivered.ilo",
+      "language": "ilo",
+      "use_case": "postal-id",
+      "title": "Postal ID card that could not be delivered",
+      "text": "No saan a maiyawat ti kartero ti Postal ID-mo, maisubli ti card iti post office a mangsakup iti address-mo ken maidulin sadiay iti innem a pulo nga aldaw. Alaem a personal nga awitmo ti capture slip-mo ken sabali pay nga ID. Dagiti card a saan a naala iti uneg ti innem a pulo nga aldaw ket maisubli iti central card office ken masapul a kiddawen manen.",
+      "distractor": true
+    },
+    {
+      "id": "1a4e4572f151bb1be9cb0949a29e102a849eaf287ad3ffc09902bca8749c5f9a",
+      "key": "x-pid-verify",
+      "language": "en",
+      "use_case": "postal-id",
+      "title": "Verifying a Postal ID with the QR code",
+      "text": "The back of every new Postal ID carries a QR code. A shop, employer or office can scan it with the official verification app to confirm that the card is genuine and has not been cancelled. The app shows the holder's name and photo but no address. Older cards without a QR code can be checked by calling the verification desk.",
+      "distractor": true
+    },
+    {
+      "id": "4e38a0d747bc12b3586e464ab5abb62a16f5780236b8df62eb4c81cbd07d3165",
+      "key": "x-pid-verify.ceb",
+      "language": "ceb",
+      "use_case": "postal-id",
+      "title": "Verifying a Postal ID with the QR code",
+      "text": "Adunay QR code sa likod sa matag bag-ong Postal ID. Ang tindahan, employer o opisina makahimo sa pag-scan niini gamit ang opisyal nga verification app aron makumpirma nga tinuod ang card ug wala pa makansela. Gipakita sa app ang ngalan ug litrato sa tag-iya apan dili ang address. Ang mga daan nga card nga walay QR code mahimong susihon pinaagi sa pagtawag sa verification desk.",
+      "distractor": true
+    },
+    {
+      "id": "0cd7020907cfc4e5b7c3f0aacfad753d1fe1abb4dde74b4cfa6f2dd81e6671b7",
+      "key": "x-pid-verify.fil",
+      "language": "fil",
+      "use_case": "postal-id",
+      "title": "Verifying a Postal ID with the QR code",
+      "text": "May QR code sa likod ng bawat bagong Postal ID. Maaaring i-scan ito ng tindahan, employer o opisina gamit ang opisyal na verification app para makumpirmang tunay ang card at hindi pa kinansela. Ipinapakita ng app ang pangalan at litrato ng may-ari ngunit hindi ang address. Ang mga lumang card na walang QR code ay maaaring suriin sa pamamagitan ng pagtawag sa verification desk.",
+      "distractor": true
+    },
+    {
+      "id": "1e1b5cec1998568a1d1c3020de18095d7bf5813acb8054f294dee4342c641de2",
+      "key": "x-pid-verify.ilo",
+      "language": "ilo",
+      "use_case": "postal-id",
+      "title": "Verifying a Postal ID with the QR code",
+      "text": "Adda QR code iti likud ti tunggal baro a Postal ID. Mabalin nga i-scan daytoy ti tiendaan, employer wenno opisina babaen ti opisial a verification app tapno makumpirma a pudno ti card ken saan pay a nakansela. Ipakita ti app ti nagan ken ladawan ti akinkukua ngem saan a ti address. Dagiti daan a card nga awan ti QR code ket mabalin a masukimat babaen ti panagawag iti verification desk.",
+      "distractor": true
+    },
+    {
+      "id": "df8c55d8ca4a50c6a9726d9b50ff6f552bff24e6a2d3d8e144b6b710058aabaf",
+      "key": "x-rates-bulk",
+      "language": "en",
+      "use_case": "rates",
+      "title": "Bulk mail discounts for businesses",
+      "text": "Businesses that post at least five hundred identical letters at one time can apply for a bulk mail contract. The letters must be sorted by postal code and bundled before acceptance. Discounts range from ten to twenty-five percent depending on volume and are applied to the regular letter rate.",
+      "distractor": true
+    },
+    {
+      "id": "84cd64399e99bdeaaff52ef8fe43bef8bb665471bfeef08568513a94f2e3ae87",
+      "key": "x-rates-bulk.ceb",
+      "language": "ceb",
+      "use_case": "rates",
+      "title": "Bulk mail discounts for businesses",
+      "text": "Ang mga negosyo nga mopadala og dili moubos sa lima ka gatos ka managsama nga sulat dungan makahimo sa pag-apply og bulk mail contract. Kinahanglan nga gihan-ay sumala sa postal code ug gibugkos ang mga sulat una dawaton. Ang diskwento gikan sa napulo hangtod baynte singko porsyento depende sa gidaghanon, ug ibawas sa regular nga letter rate.",
+      "distractor": true
+    },
+    {
+      "id": "281e83369a304ecdb86b9c7c7bbe758b5ea847d84c3bd294164815d5a8869b00",
+      "key": "x-rates-bulk.fil",
+      "language": "fil",
+      "use_case": "rates",
+      "title": "Bulk mail discounts for businesses",
+      "text": "Ang mga negosyong naghuhulog ng hindi bababa sa limandaang magkakaparehong sulat nang sabay ay maaaring mag-apply para sa bulk mail contract. Kailangang nakaayos ayon sa postal code at nakabugkos ang mga sulat bago tanggapin. Ang diskuwento ay mula sampu hanggang dalawampu't limang porsiyento depende sa dami, at ibinabawas sa karaniwang letter rate.",
+      "distractor": true
+    },
+    {
+      "id": "390e48cf7331528e91f854ce134f7cb770f435a092d6b7e01bee796003c0a2ce",
+      "key": "x-rates-bulk.ilo",
+      "language": "ilo",
+      "use_case": "rates",
+      "title": "Bulk mail discounts for businesses",
+      "text": "Dagiti negosio nga agipatulod iti saan a bumaba ngem lima gasut nga agpapada a surat iti maysa a gundaway ket mabalin nga agaplay iti bulk mail contract. Masapul a naurnos segun iti postal code ken nabugkos dagiti surat sakbay a maawat. Ti diskuento ket manipud sangapulo agingga iti duapulo ket lima a porsiento segun iti kaadu, ken maikkat iti regular a letter rate.",
+      "distractor": true
+    },
+    {
+      "id": "9b279b2b94e0eddd351cd2dfe12e2af6652476e0499dfe2b659de8dac0ac9646",
+      "key": "x-rates-cod",
+      "language": "en",
+      "use_case": "rates",
+      "title": "Cash on delivery for online sellers",
+      "text": "Online sellers can use cash on delivery. The letter carrier collects the item price from the buyer at delivery, and the amount is credited to the seller's account within five working days. The service fee is two percent of the collected amount, with a minimum of PHP 25 per item, deducted before crediting.",
+      "distractor": true
+    },
+    {
+      "id": "9baa40e43382c7c7f54b07da1997076c1a7b4ead7e77d8004c8b9e75ba88fa98",
+      "key": "x-rates-cod.ceb",
+      "language": "ceb",
+      "use_case": "rates",
+      "title": "Cash on delivery for online sellers",
+      "text": "Ang mga online seller makagamit og cash on delivery. Kolektahon sa kartero ang presyo sa item gikan sa pumapalit inig hatod, ug isulod ang kantidad sa account sa seller sulod sa lima ka adlaw sa trabaho. Ang service fee duha ka porsyento sa nakolekta nga kantidad, nga adunay minimum nga PHP 25 matag item, nga ibawas una isulod.",
+      "distractor": true
+    },
+    {
+      "id": "50ca9bb8ec5ecf7cc431a665f2e20a76c8677fafc6a940385c85c7f9e583937b",
+      "key": "x-rates-cod.fil",
+      "language": "fil",
+      "use_case": "rates",
+      "title": "Cash on delivery for online sellers",
+      "text": "Maaaring gumamit ng cash on delivery ang mga online seller. Kokolektahin ng kartero ang presyo ng item mula sa mamimili sa paghahatid, at ipapasok ang halaga sa account ng seller sa loob ng limang araw ng trabaho. Ang service fee ay dalawang porsiyento ng nakolektang halaga, na may minimum na PHP 25 bawat item, na ibinabawas bago ipasok.",
+      "distractor": true
+    },
+    {
+      "id": "de66d58aa66d089920f27db0897f201f83d8021664a4e16ac7b3bc63e4edb8d2",
+      "key": "x-rates-cod.ilo",
+      "language": "ilo",
+      "use_case": "rates",
+      "title": "Cash on delivery for online sellers",
+      "text": "Mabalin nga agusar dagiti online seller iti cash on delivery. Singiren ti kartero ti presio ti item iti gumatang inton maiyawat, ken maikabil ti gatad iti account ti seller iti uneg ti lima nga aldaw ti trabaho. Ti service fee ket dua a porsiento ti nasingir a gatad, nga addaan iti minimum a PHP 25 iti tunggal item, a maikkat sakbay a maikabil.",
+      "distractor": true
+    },
+    {
+      "id": "242794d06b703cb30577b6782e65e113b93de18b06f0ed1d4d1ab09970787116",
+      "key": "x-rates-insurance",
+      "language": "en",
+      "use_case": "rates",
+      "title": "Insuring a parcel",
+      "text": "You can insure a parcel for its declared value when you post it. The insurance fee is one percent of the declared value, with a minimum of PHP 30, and the counter staff may ask to see the contents. Insured parcels are always sent as registered items and need the sender's signature on the declaration.",
+      "distractor": true
+    },
+    {
+      "id": "ba914fb8cf3e00ec1ca2a66ba42225fde1ee523f6bd568bda42d824dce904454",
+      "key": "x-rates-insurance.ceb",
+      "language": "ceb",
+      "use_case": "rates",
+      "title": "Insuring a parcel",
+      "text": "Mahimo nimong i-insure ang parcel sa gideklarar nga bili niini inig padala. Ang insurance fee usa ka porsyento sa gideklarar nga bili, nga adunay minimum nga PHP 30, ug mahimong hangyoon sa kawani sa counter nga makita ang sulod. Ang mga insured nga parcel kanunay nga ipadala ingon nga rehistrado ug kinahanglan ang pirma sa nagpadala sa deklarasyon.",
+      "distractor": true
+    },
+    {
+      "id": "80776097f200b302f2e233e4b0503544f86191f56afa378aa7f8a22edb210656",
+      "key": "x-rates-insurance.fil",
+      "language": "fil",
+      "use_case": "rates",
+      "title": "Insuring a parcel",
+      "text": "Maaari mong i-insure ang parcel sa idineklarang halaga nito kapag ipinadala mo ito. Ang insurance fee ay isang porsiyento ng idineklarang halaga, na may minimum na PHP 30, at maaaring hilingin ng kawani sa counter na makita ang laman. Ang mga insured na parcel ay laging ipinapadala bilang rehistrado at kailangan ng pirma ng nagpadala sa deklarasyon.",
+      "distractor": true
+    },
+    {
+      "id": "2bccb8ae5bbd7ebec8e273fdde5dbc23469d72224076a8614c0938411e212218",
+      "key": "x-rates-insurance.ilo",
+      "language": "ilo",
+      "use_case": "rates",
+      "title": "Insuring a parcel",
+      "text": "Mabalinmo nga i-insure ti parcel iti naideklara a pategna inton ipatulodmo. Ti insurance fee ket maysa a porsiento ti naideklara a pateg, nga addaan iti minimum a PHP 30, ken mabalin a kiddawen ti empleado iti counter a makita ti linaon. Dagiti insured a parcel ket kanayon a maipatulod a kas narehistro ken masapul ti pirma ti nangipatulod iti deklarasion.",
+      "distractor": true
+    },
+    {
+      "id": "3190b6afa92b8d0546486f1d52efec5219d5f90b5d83b07ff668c57b610e72f6",
+      "key": "x-rates-oversize",
+      "language": "en",
+      "use_case": "rates",
+      "title": "Size and weight limits for parcels",
+      "text": "A domestic parcel may weigh up to 20 kilograms. The longest side may not exceed 1.5 metres, and length plus girth together may not exceed 3 metres. Parcels above these limits are not accepted at the counter. Send larger shipments as freight through a cargo partner.",
+      "distractor": true
+    },
+    {
+      "id": "93342ecba8ab370296805b4ecc7c37171e17e611f3e3993c5b5a4f11754ba97c",
+      "key": "x-rates-oversize.ceb",
+      "language": "ceb",
+      "use_case": "rates",
+      "title": "Size and weight limits for parcels",
+      "text": "Ang domestic nga parcel mahimong mobug-at hangtod sa 20 ka kilo. Dili molapas sa 1.5 metros ang pinakataas nga kilid, ug dili molapas sa 3 metros ang gitas-on ug palibot nga gihiusa. Dili dawaton sa counter ang mga parcel nga molapas niining mga limitasyon. Ipadala ang mas dagkong kargamento isip freight pinaagi sa cargo partner.",
+      "distractor": true
+    },
+    {
+      "id": "87c6e1b3a0589c4c827a817c4278dfb374e0f515cdc996702e9a80c170bcf4f6",
+      "key": "x-rates-oversize.fil",
+      "language": "fil",
+      "use_case": "rates",
+      "title": "Size and weight limits for parcels",
+      "text": "Ang domestic na parcel ay maaaring tumimbang nang hanggang 20 kilo. Hindi dapat lumampas sa 1.5 metro ang pinakamahabang gilid, at hindi dapat lumampas sa 3 metro ang haba at sukat ng paligid na pinagsama. Hindi tinatanggap sa counter ang mga parcel na lampas sa mga limitasyong ito. Ipadala ang mas malalaking kargamento bilang freight sa pamamagitan ng cargo partner.",
+      "distractor": true
+    },
+    {
+      "id": "be6a3ff8139f43a000419cd9a3d08b945e7f5701448d4f5e87e1ce1482f917bd",
+      "key": "x-rates-oversize.ilo",
+      "language": "ilo",
+      "use_case": "rates",
+      "title": "Size and weight limits for parcels",
+      "text": "Ti domestic a parcel ket mabalin nga agdagsen agingga iti 20 a kilo. Saan a lumab-aw iti 1.5 a metro ti kaatiddogan a sikigan, ken saan a lumab-aw iti 3 a metro ti kaatiddog ken ti lawlaw a nagtipon. Saan a maawat iti counter dagiti parcel a lumab-aw kadagitoy a limitasion. Ipatulod dagiti dakdakkel a kargamento a kas freight babaen ti cargo partner.",
+      "distractor": true
+    },
+    {
+      "id": "a828bdc12cc2fc346ea72a2d3989bac24bf2d9918b12e3e0bc028c35ff61d831",
+      "key": "x-rates-packaging",
+      "language": "en",
+      "use_case": "rates",
+      "title": "Boxes and packing materials at the counter",
+      "text": "Post offices sell ready-made boxes in small, medium and large sizes for PHP 35, PHP 55 and PHP 80, as well as padded envelopes and packing tape. Using a post office box is optional; any sturdy box that closes fully is accepted. Stock varies by office, so call ahead for large orders.",
+      "distractor": true
+    },
+    {
+      "id": "7e2e61939e7f8263c0b43bc0fe7eacb06bf60de5355c136948d628867dbdcab8",
+      "key": "x-rates-packaging.ceb",
+      "language": "ceb",
+      "use_case": "rates",
+      "title": "Boxes and packing materials at the counter",
+      "text": "Nagbaligya ang mga post office og andam nga kahon sa gamay, tunga-tunga ug dako nga gidak-on sa PHP 35, PHP 55 ug PHP 80, ingon man padded envelope ug packing tape. Dili kinahanglan gamiton ang kahon sa post office; dawaton ang bisan unsang lig-on nga kahon nga hingpit nga masirado. Lainlain ang stock matag opisina, busa tawag una para sa dagkong order.",
+      "distractor": true
+    },
+    {
+      "id": "22ef62f54d56326bbe3cf5077092bac62c262afb9f438a054c4863025413c766",
+      "key": "x-rates-packaging.fil",
+      "language": "fil",
+      "use_case": "rates",
+      "title": "Boxes and packing materials at the counter",
+      "text": "Nagbebenta ang mga post office ng yaring kahon sa maliit, katamtaman at malaking sukat sa halagang PHP 35, PHP 55 at PHP 80, pati na rin padded envelope at packing tape. Hindi kailangang gamitin ang kahon ng post office; tinatanggap ang anumang matibay na kahon na nakasasara nang buo. Iba-iba ang stock bawat opisina, kaya tumawag muna para sa malalaking order.",
+      "distractor": true
+    },
+    {
+      "id": "b275d0b7f6b44d15d12cd861e44c730cb0254c774748f408d0f13bfe166dc4f8",
+      "key": "x-rates-packaging.ilo",
+      "language": "ilo",
+      "use_case": "rates",
+      "title": "Boxes and packing materials at the counter",
+      "text": "Aglaklako dagiti post office iti nakasagana a kahon iti bassit, katengngan ken dakkel a kadakkel iti PHP 35, PHP 55 ken PHP 80, kasta met dagiti padded envelope ken packing tape. Saan a masapul nga usaren ti kahon ti post office; maawat ti aniaman a natibker a kahon a naan-anay a makaserra. Agduduma ti stock iti tunggal opisina, isu nga umawag nga umuna para kadagiti dadakkel nga order.",
+      "distractor": true
+    },
+    {
+      "id": "cc6552e86908ae22037b3daec6a7244984f3fce89e39fa49cad838ca2cc14ce6",
+      "key": "x-rates-printed",
+      "language": "en",
+      "use_case": "rates",
+      "title": "Rates for printed matter and books",
+      "text": "Books, magazines and other printed matter posted unsealed for inspection qualify for the printed matter rate, which is about half the letter rate for each weight step. Letters, handwritten notes and goods may not be enclosed. Each item may weigh up to five kilograms.",
+      "distractor": true
+    },
+    {
+      "id": "f799a497e19b8e3d656513c8c8fa2cc48d161e142f8fe14be029e2650de06cc9",
+      "key": "x-rates-printed.ceb",
+      "language": "ceb",
+      "use_case": "rates",
+      "title": "Rates for printed matter and books",
+      "text": "Ang mga libro, magasin ug uban pang printed matter nga gipadala nga dili sirado aron masusi mahimong singilon sa printed matter rate, nga hapit katunga sa letter rate matag lebel sa gibug-aton. Dili mahimong ilakip ang mga sulat, sinulat-kamot nga mensahe o baligya. Ang matag padala mahimong mobug-at hangtod sa lima ka kilo.",
+      "distractor": true
+    },
+    {
+      "id": "15eba0f5d4a77bcc9642344786601314b41d7c331866798cbba27f5a34f62bd2",
+      "key": "x-rates-printed.fil",
+      "language": "fil",
+      "use_case": "rates",
+      "title": "Rates for printed matter and books",
+      "text": "Ang mga libro, magasin at iba pang printed matter na ipinadala nang hindi selyado para masuri ay maaaring singilin ng printed matter rate, na halos kalahati ng letter rate sa bawat antas ng timbang. Hindi maaaring isama ang mga sulat, sulat-kamay na mensahe o paninda. Ang bawat padala ay maaaring tumimbang nang hanggang limang kilo.",
+      "distractor": true
+    },
+    {
+      "id": "94dffe7ad895025e6fdaa5c90d52538acb2de4d92567e3578ea3e98cfdcdd06c",
+      "key": "x-rates-printed.ilo",
+      "language": "ilo",
+      "use_case": "rates",
+      "title": "Rates for printed matter and books",
+      "text": "Dagiti libro, magasin ken dadduma pay a printed matter a naipatulod a saan a nakaserra tapno masukimat ket mabalin a masingir iti printed matter rate, nga agarup kagudua ti letter rate iti tunggal agdan ti kadagsen. Saan a mabalin nga iraman dagiti surat, naisurat-ima a mensahe wenno tagilako. Ti tunggal padala ket mabalin nga agdagsen agingga iti lima a kilo.",
+      "distractor": true
+    },
+    {
+      "id": "4fa651aece4f51cf2f052ec3a2e9e97b4a184dad98a8ab2f641b924390aa6e5f",
+      "key": "x-svc-feedback",
+      "language": "en",
+      "use_case": "service-info",
+      "title": "Complaints about staff or service",
+      "text": "To complain about staff conduct or the service at a post office, use the customer care form on the website or ask for the complaint log book at the counter. Give the date, the name of the office and a short description. Customer care acknowledges every complaint within one working day and aims to resolve it within seven working days.",
+      "distractor": true
+    },
+    {
+      "id": "d37de8df277dfdcab21c12ec69674f8ca6083856d0b8dd102b701a485bf02d1d",
+      "key": "x-svc-feedback.ceb",
+      "language": "ceb",
+      "use_case": "service-info",
+      "title": "Complaints about staff or service",
+      "text": "Aron magreklamo bahin sa batasan sa kawani o sa serbisyo sa usa ka post office, gamita ang customer care form sa website o pangayoa ang complaint log book sa counter. Ihatag ang petsa, ang ngalan sa opisina ug mubo nga paghulagway. Ilhon sa customer care ang matag reklamo sulod sa usa ka adlaw sa trabaho ug paningkamotan nga sulbaron kini sulod sa pito ka adlaw sa trabaho.",
+      "distractor": true
+    },
+    {
+      "id": "b148c64626781da79c84a7d492efceb3f67d04dc8b74c327b0ec9f0f2cfcd5ab",
+      "key": "x-svc-feedback.fil",
+      "language": "fil",
+      "use_case": "service-info",
+      "title": "Complaints about staff or service",
+      "text": "Para magreklamo tungkol sa asal ng kawani o sa serbisyo sa isang post office, gamitin ang customer care form sa website o hingin ang complaint log book sa counter. Ibigay ang petsa, ang pangalan ng opisina at maikling paglalarawan. Kinikilala ng customer care ang bawat reklamo sa loob ng isang araw ng trabaho at sinisikap itong lutasin sa loob ng pitong araw ng trabaho.",
+      "distractor": true
+    },
+    {
+      "id": "04e5daeca800c9ab7cd0f86d0dea04757cddbeb263577ce5d73c9fc880c83d91",
+      "key": "x-svc-feedback.ilo",
+      "language": "ilo",
+      "use_case": "service-info",
+      "title": "Complaints about staff or service",
+      "text": "Tapno agreklamo maipapan iti kababalin ti empleado wenno iti serbisio iti maysa a post office, usaren ti customer care form iti website wenno kiddawen ti complaint log book iti counter. Ited ti petsa, ti nagan ti opisina ken ababa a panangiladawan. Bigbigen ti customer care ti tunggal reklamo iti uneg ti maysa nga aldaw ti trabaho ken padasenna a risuten iti uneg ti pito nga aldaw ti trabaho.",
+      "distractor": true
+    },
+    {
+      "id": "1238ded9857840a8acba58a8c42b634b87096fd038e66f55952b8ce85a589d3c",
+      "key": "x-svc-forwarding",
+      "language": "en",
+      "use_case": "service-info",
+      "title": "Forwarding mail when you move",
+      "text": "When you move, you can have mail sent to your old address forwarded to the new one for three, six or twelve months. Apply at the post office that serves your old address at least ten days before moving, with one valid ID and proof of the new address. The forwarding fee is charged once for the whole period.",
+      "distractor": true
+    },
+    {
+      "id": "109de0b0622a654c634bb462fb75b35223fc82c28d4b1bab8801b3a0adcd4506",
+      "key": "x-svc-forwarding.ceb",
+      "language": "ceb",
+      "use_case": "service-info",
+      "title": "Forwarding mail when you move",
+      "text": "Kung mobalhin ka, mahimo nimong ipa-forward sa bag-ong address ang mga sulat nga gipadala sa imong daan nga address sulod sa tulo, unom o dose ka bulan. Mag-apply sa post office nga nagsakop sa imong daan nga address dili moubos sa napulo ka adlaw una mobalhin, uban ang usa ka valid ID ug pamatuod sa bag-ong address. Kausa ra singilon ang forwarding fee para sa tibuok panahon.",
+      "distractor": true
+    },
+    {
+      "id": "f454e7131072503817a2459a7c9cf76b15f9fce0dffda1fe9094dc1fdffabc92",
+      "key": "x-svc-forwarding.fil",
+      "language": "fil",
+      "use_case": "service-info",
+      "title": "Forwarding mail when you move",
+      "text": "Kapag lumipat ka, maaari mong ipa-forward sa bagong address ang mga sulat na ipinadala sa luma mong address sa loob ng tatlo, anim o labindalawang buwan. Mag-apply sa post office na sumasakop sa luma mong address nang hindi bababa sa sampung araw bago lumipat, dala ang isang valid ID at patunay ng bagong address. Isang beses lang sinisingil ang forwarding fee para sa buong panahon.",
+      "distractor": true
+    },
+    {
+      "id": "cb3c2fe2557b2ae0a3b8040e6b607e0c394abbc5f33ffcc7d0d27e66e59f63bd",
+      "key": "x-svc-forwarding.ilo",
+      "language": "ilo",
+      "use_case": "service-info",
+      "title": "Forwarding mail when you move",
+      "text": "No umaliska, mabalinmo nga ipa-forward iti baro nga address dagiti surat a naipatulod iti daan nga address-mo iti uneg ti tallo, innem wenno sangapulo ket dua a bulan. Agaplay iti post office a mangsakup iti daan nga address-mo iti saan a bumaba ngem sangapulo nga aldaw sakbay ti panagalis, nga awitmo ti maysa a valid ID ken pammaneknek ti baro nga address. Maminsan laeng a masingir ti forwarding fee para iti intero a panawen.",
+      "distractor": true
+    },
+    {
+      "id": "098b8fcf9362dbcf8036fe167a3b8b8a35bc990fc73dae21fba0bc4179afffa7",
+      "key": "x-svc-hold",
+      "language": "en",
+      "use_case": "service-info",
+      "title": "Holding mail while you are away",
+      "text": "If you will be away, the post office that serves your address can hold your mail for up to thirty days. Request the hold at the counter at least three days before you leave. All held mail is delivered on the day after the hold ends, or you can collect it earlier with one valid ID.",
+      "distractor": true
+    },
+    {
+      "id": "503b69a844eb219a06af372ace892b16b48014b9eb13d3ee6a478c82cb689b63",
+      "key": "x-svc-hold.ceb",
+      "language": "ceb",
+      "use_case": "service-info",
+      "title": "Holding mail while you are away",
+      "text": "Kung molakaw ka sulod sa pila ka panahon, ang post office nga nagsakop sa imong address makatipig sa imong mga sulat hangtod sa traynta ka adlaw. Pangayo og hold sa counter dili moubos sa tulo ka adlaw una ka molakaw. Ihatod ang tanang gitipigan nga sulat sa adlaw human mahuman ang hold, o mahimo nimo kining kuhaon nga mas sayo uban ang usa ka valid ID.",
+      "distractor": true
+    },
+    {
+      "id": "4e5d9196375bc1c536c7f5292b17df51149ccf29e1712a11f976c23eeabf8a11",
+      "key": "x-svc-hold.fil",
+      "language": "fil",
+      "use_case": "service-info",
+      "title": "Holding mail while you are away",
+      "text": "Kung aalis ka nang ilang panahon, maaaring itago ng post office na sumasakop sa iyong address ang iyong mga sulat nang hanggang tatlumpung araw. Hilingin ang hold sa counter nang hindi bababa sa tatlong araw bago ka umalis. Ihahatid ang lahat ng itinagong sulat sa araw pagkatapos matapos ang hold, o maaari mo itong kunin nang mas maaga dala ang isang valid ID.",
+      "distractor": true
+    },
+    {
+      "id": "f7ada4a1a8089b4d78f8b61da98ccd19f9141f39e6d6f1751e24e158c7b40e31",
+      "key": "x-svc-hold.ilo",
+      "language": "ilo",
+      "use_case": "service-info",
+      "title": "Holding mail while you are away",
+      "text": "No mapanka iti sumagmamano a panawen, mabalin nga idulin ti post office a mangsakup iti address-mo dagiti suratmo agingga iti tallopulo nga aldaw. Kiddawen ti hold iti counter iti saan a bumaba ngem tallo nga aldaw sakbay ti panagpanawmo. Maiyawat amin a naidulin a surat iti aldaw kalpasan ti panagpatingga ti hold, wenno mabalinmo nga alaen a nasapsapa nga awitmo ti maysa a valid ID.",
+      "distractor": true
+    },
+    {
+      "id": "456157fc68fd8089d9b12b8abb074485e6bcaa1e888e9b26fec332757eede387",
+      "key": "x-svc-holiday",
+      "language": "en",
+      "use_case": "service-info",
+      "title": "Holiday posting deadlines",
+      "text": "To arrive before Christmas, post domestic letters and parcels by 10 December and international items by 20 November. Mail volumes are highest from November to January, so allow extra days for delivery. Posting deadlines for other peak seasons, such as Valentine's Day and school opening, are announced on the website.",
+      "distractor": true
+    },
+    {
+      "id": "946cd7d0fecc2893ab89c22186e5f9905cf0e41de307401135b622d837ea42ba",
+      "key": "x-svc-holiday.ceb",
+      "language": "ceb",
+      "use_case": "service-info",
+      "title": "Holiday posting deadlines",
+      "text": "Aron moabot una ang Pasko, ipadala ang mga domestic nga sulat ug parcel sa dili pa molapas ang 10 Disyembre ug ang mga international nga padala sa dili pa molapas ang 20 Nobyembre. Pinakadaghan ang mga padala gikan Nobyembre hangtod Enero, busa paggahin og dugang nga adlaw para sa paghatod. Gipahibalo sa website ang mga deadline sa pagpadala para sa ubang bisi nga panahon, sama sa Adlaw sa mga Kasingkasing ug pag-abli sa klase.",
+      "distractor": true
+    },
+    {
+      "id": "023215202e811e6be5e3f252038010080a236e3f3c71511700f06cc03255240b",
+      "key": "x-svc-holiday.fil",
+      "language": "fil",
+      "use_case": "service-info",
+      "title": "Holiday posting deadlines",
+      "text": "Para dumating bago ang Pasko, ihulog ang mga domestic na sulat at parcel bago o sa 10 Disyembre at ang mga international na padala bago o sa 20 Nobyembre. Pinakamarami ang mga padala mula Nobyembre hanggang Enero, kaya maglaan ng dagdag na araw para sa paghahatid. Inaanunsyo sa website ang mga deadline ng paghuhulog para sa iba pang abalang panahon, gaya ng Araw ng mga Puso at pagbubukas ng klase.",
+      "distractor": true
+    },
+    {
+      "id": "12a9d3d8639d7bb58b7c1662776e9eadb275d14d55a3dbd1b7621f1b1e0ec270",
+      "key": "x-svc-holiday.ilo",
+      "language": "ilo",
+      "use_case": "service-info",
+      "title": "Holiday posting deadlines",
+      "text": "Tapno dumteng sakbay ti Paskua, ipatulod dagiti domestic a surat ken parcel sakbay wenno iti 10 Disiembre ken dagiti international a padala sakbay wenno iti 20 Nobiembre. Kaaduan dagiti padala manipud Nobiembre agingga iti Enero, isu a mangted iti nayon nga aldaw para iti panangiyawat. Maipakaammo iti website dagiti deadline ti panangipatulod para kadagiti sabali a nakaro a panawen, kas iti Aldaw dagiti Agayan-ayat ken panaglukat ti klase.",
+      "distractor": true
+    },
+    {
+      "id": "2991b30e1a36cf1c975ad8553f11a5ab56c3edcfc6aec488cc4f6e4ffb435746",
+      "key": "x-svc-packing",
+      "language": "en",
+      "use_case": "service-info",
+      "title": "Packing fragile items",
+      "text": "Wrap each fragile item separately in bubble wrap or paper and leave at least five centimetres of padding on every side of the box. Fill empty space so nothing moves when the box is shaken. Mark the box Fragile on the top and sides. A Fragile marking helps handling but does not replace insurance.",
+      "distractor": true
+    },
+    {
+      "id": "2afa6c62d810e81d71bc05cb7017454c091026597ae822ebfdbf6a5ad88e6884",
+      "key": "x-svc-packing.ceb",
+      "language": "ceb",
+      "use_case": "service-info",
+      "title": "Packing fragile items",
+      "text": "Putsa nga lain ang matag mabuak nga butang sa bubble wrap o papel ug pagbilin og dili moubos sa lima ka sentimetro nga palaman sa matag kilid sa kahon. Pun-a ang bakante nga luna aron walay molihok kung uyugon ang kahon. Markahi og Fragile ang ibabaw ug mga kilid sa kahon. Makatabang ang markang Fragile sa pagdumala apan dili kini puli sa insurance.",
+      "distractor": true
+    },
+    {
+      "id": "2833b81d4c7c22bed00a66fd86fd48149bb46d21b91e296745dba50e193f8b0e",
+      "key": "x-svc-packing.fil",
+      "language": "fil",
+      "use_case": "service-info",
+      "title": "Packing fragile items",
+      "text": "Balutin nang hiwalay ang bawat babasagin sa bubble wrap o papel at mag-iwan ng hindi bababa sa limang sentimetrong palaman sa bawat gilid ng kahon. Punuin ang bakanteng espasyo para walang gumalaw kapag inalog ang kahon. Markahan ng Fragile ang ibabaw at mga gilid ng kahon. Nakatutulong ang markang Fragile sa paghawak ngunit hindi ito kapalit ng insurance.",
+      "distractor": true
+    },
+    {
+      "id": "ce13673a4615d689faa90527523e4e077d2aaa703bf24e3664f840cac1a5f0c5",
+      "key": "x-svc-packing.ilo",
+      "language": "ilo",
+      "use_case": "service-info",
+      "title": "Packing fragile items",
+      "text": "Balkotan a naisina ti tunggal nalaka a mabuong a banag iti bubble wrap wenno papel ken mangibati iti saan a bumaba ngem lima a sentimetro a pangsalinong iti tunggal sikigan ti kahon. Punnuen ti awan linaonna a lugar tapno awan ti aggaraw no maiwagwag ti kahon. Markaan iti Fragile ti rabaw ken dagiti sikigan ti kahon. Makatulong ti marka a Fragile iti panangtengngel ngem saan a sukatna ti insurance.",
+      "distractor": true
+    },
+    {
+      "id": "c0a7aba2aa60928bb0fd810821155ccca3cc219af7f4e4a9d8651b532d1784b2",
+      "key": "x-svc-philately",
+      "language": "en",
+      "use_case": "service-info",
+      "title": "Buying commemorative stamps",
+      "text": "Commemorative stamps, first-day covers and souvenir sheets are sold at the philatelic counter of the central post office and in the online shop. Collectors can open a standing order to receive every new issue by mail. New issues are announced each quarter, and sheets remain on sale until stock runs out.",
+      "distractor": true
+    },
+    {
+      "id": "faac4414feb14e8fe0ee7ace8ceaa35bc4f39a5b653cddf8963443200ea059d1",
+      "key": "x-svc-philately.ceb",
+      "language": "ceb",
+      "use_case": "service-info",
+      "title": "Buying commemorative stamps",
+      "text": "Ang mga commemorative stamp, first-day cover ug souvenir sheet gibaligya sa philatelic counter sa central post office ug sa online shop. Ang mga kolektor makaabli og standing order aron madawat pinaagi sa koreo ang matag bag-ong gawas. Gipahibalo ang mga bag-ong gawas matag quarter, ug gibaligya ang mga sheet hangtod mahurot ang stock.",
+      "distractor": true
+    },
+    {
+      "id": "f4df5300b00567617ef9bb396e9634dd44a601d8ebe23bc77cee0c58af153bb8",
+      "key": "x-svc-philately.fil",
+      "language": "fil",
+      "use_case": "service-info",
+      "title": "Buying commemorative stamps",
+      "text": "Ang mga commemorative stamp, first-day cover at souvenir sheet ay ibinebenta sa philatelic counter ng central post office at sa online shop. Maaaring magbukas ang mga kolektor ng standing order para matanggap sa koreo ang bawat bagong labas. Inaanunsyo ang mga bagong labas kada quarter, at ibinebenta ang mga sheet hanggang maubos ang stock.",
+      "distractor": true
+    },
+    {
+      "id": "e1831d45309f259863b28bbb34eeb63fc5a9f124a45d6b741a2c7365089dd12d",
+      "key": "x-svc-philately.ilo",
+      "language": "ilo",
+      "use_case": "service-info",
+      "title": "Buying commemorative stamps",
+      "text": "Dagiti commemorative stamp, first-day cover ken souvenir sheet ket mailaklako iti philatelic counter ti central post office ken iti online shop. Mabalin nga aglukat dagiti kolektor iti standing order tapno awatenda babaen ti koreo ti tunggal baro a rummuar. Maipakaammo dagiti baro a rummuar iti tunggal quarter, ken mailaklako dagiti sheet agingga a maibus ti stock.",
+      "distractor": true
+    },
+    {
+      "id": "7f3e2f6f6e63025d414c73d23a1e3614d2fbae992c80c9aebb7542f1b670021f",
+      "key": "x-svc-pickup",
+      "language": "en",
+      "use_case": "service-info",
+      "title": "Parcel pickup for sellers",
+      "text": "Sellers and businesses can book a parcel pickup instead of going to the counter. Book on the website before 10:00 in the morning for same-day pickup on working days. Parcels must be packed, labelled and paid for online before the courier arrives. Pickup is free for five or more parcels and PHP 50 for fewer.",
+      "distractor": true
+    },
+    {
+      "id": "493008664bc9231ae7d6588c851e28093aaff6ecfe14a8dd68fe63d3f935bd0a",
+      "key": "x-svc-pickup.ceb",
+      "language": "ceb",
+      "use_case": "service-info",
+      "title": "Parcel pickup for sellers",
+      "text": "Ang mga seller ug negosyo makahimo sa pag-book og parcel pickup imbes nga moadto sa counter. Mag-book sa website sa dili pa mag-10:00 sa buntag para sa pickup sa samang adlaw sa mga adlaw sa trabaho. Kinahanglan nga naputos, adunay label ug nabayran na online ang mga parcel una moabot ang courier. Libre ang pickup para sa lima o kapin pa nga parcel ug PHP 50 kung mas gamay.",
+      "distractor": true
+    },
+    {
+      "id": "c733a64d49fa396dcccccb05546419db36ef59905eda5a176cf69b26c604cff0",
+      "key": "x-svc-pickup.fil",
+      "language": "fil",
+      "use_case": "service-info",
+      "title": "Parcel pickup for sellers",
+      "text": "Maaaring mag-book ng parcel pickup ang mga seller at negosyo sa halip na pumunta sa counter. Mag-book sa website bago mag-10:00 ng umaga para sa pickup sa parehong araw tuwing araw ng trabaho. Kailangang nakabalot, may label at bayad na online ang mga parcel bago dumating ang courier. Libre ang pickup para sa lima o higit pang parcel at PHP 50 kung mas kaunti.",
+      "distractor": true
+    },
+    {
+      "id": "f499862b3012df85da543b0198d6ce968f8ab0fa8159e0d71cbffee4f152b616",
+      "key": "x-svc-pickup.ilo",
+      "language": "ilo",
+      "use_case": "service-info",
+      "title": "Parcel pickup for sellers",
+      "text": "Mabalin nga ag-book iti parcel pickup dagiti seller ken negosio imbes a mapan iti counter. Ag-book iti website sakbay ti alas 10:00 iti bigat para iti pickup iti isu met laeng nga aldaw kadagiti aldaw ti trabaho. Masapul a nabalkotan, addaan iti label ken nabayadan iti online dagiti parcel sakbay a dumteng ti courier. Libre ti pickup para iti lima wenno ad-adu pay a parcel ken PHP 50 no basbassit.",
+      "distractor": true
+    },
+    {
+      "id": "f5c1c2d9ecf424e3b8ac92200ddf456fe48f96cf53efd5149b48d68acc363101",
+      "key": "x-track-alerts",
+      "language": "en",
+      "use_case": "tracking",
+      "title": "Delivery notifications",
+      "text": "You can sign up for delivery notifications in your eServices account on the website. Add the tracking number to your watch list and choose whether to be notified when the item is accepted, when it reaches the delivery office, and when it is delivered. Notifications stop automatically thirty days after delivery.",
+      "distractor": true
+    },
+    {
+      "id": "64a6c903c5db5558762cef7fc320060c6cdda0dba84e3786fcf2371d1fb0255a",
+      "key": "x-track-alerts.ceb",
+      "language": "ceb",
+      "use_case": "tracking",
+      "title": "Delivery notifications",
+      "text": "Mahimo kang mag-sign up para sa mga pahibalo sa paghatod sa imong eServices account sa website. Idugang ang tracking number sa imong watch list ug pilia kung gusto ka nga pahibaloon kung madawat na ang padala, kung moabot na kini sa delivery office, ug kung nahatod na. Awtomatikong mohunong ang mga pahibalo traynta ka adlaw human sa paghatod.",
+      "distractor": true
+    },
+    {
+      "id": "762df7968dd91492d1ec77b893589323572768b8dc31419c9a7e741ef4bb7f4b",
+      "key": "x-track-alerts.fil",
+      "language": "fil",
+      "use_case": "tracking",
+      "title": "Delivery notifications",
+      "text": "Maaari kang mag-sign up para sa mga abiso ng paghahatid sa iyong eServices account sa website. Idagdag ang tracking number sa iyong watch list at piliin kung gusto mong maabisuhan kapag tinanggap na ang padala, kapag dumating na ito sa delivery office, at kapag naihatid na. Kusang humihinto ang mga abiso tatlumpung araw pagkatapos ng paghahatid.",
+      "distractor": true
+    },
+    {
+      "id": "0fc0e54f6938064fe9f550f703533082b8a3e856e67ba1b8292d3b56c94e5279",
+      "key": "x-track-alerts.ilo",
+      "language": "ilo",
+      "use_case": "tracking",
+      "title": "Delivery notifications",
+      "text": "Mabalinmo ti ag-sign up para kadagiti pakaammo iti panangiyawat iti eServices account-mo iti website. Inayon ti tracking number iti watch list-mo ken pilien no kayatmo ti maipakaammo no naawat ti padala, no dimteng iti delivery office, ken no naiyawaten. Automatiko nga agsardeng dagiti pakaammo tallopulo nga aldaw kalpasan ti panangiyawat.",
+      "distractor": true
+    },
+    {
+      "id": "4542376494d9b131a45f9940589d2b549cbc20c7d558935467698c202ddcb09a",
+      "key": "x-track-bulk",
+      "language": "en",
+      "use_case": "tracking",
+      "title": "Bulk tracking for business accounts",
+      "text": "Business account holders can track many items at once. Log in to the business portal, upload a spreadsheet of tracking numbers, and download a status report for the whole batch. Accounts that post more than two hundred items a month can also ask for a daily status summary sent to the registered account contact.",
+      "distractor": true
+    },
+    {
+      "id": "75fce83ff946d275f6743ad9ce5735d555ace55c0dbde8e7615b92505614deac",
+      "key": "x-track-bulk.ceb",
+      "language": "ceb",
+      "use_case": "tracking",
+      "title": "Bulk tracking for business accounts",
+      "text": "Ang mga adunay business account makahimo sa pag-track sa daghang padala dungan. Mag-log in sa business portal, i-upload ang spreadsheet sa mga tracking number, ug i-download ang status report sa tibuok batch. Ang mga account nga nagpadala og kapin sa duha ka gatos ka padala matag bulan mahimo usab mangayo og adlaw-adlaw nga summary sa status nga ipadala sa narehistro nga contact sa account.",
+      "distractor": true
+    },
+    {
+      "id": "6c09761488e2d5f1685d76a80756cc993edc92b65e1c7be2ba0abf4fcc47531d",
+      "key": "x-track-bulk.fil",
+      "language": "fil",
+      "use_case": "tracking",
+      "title": "Bulk tracking for business accounts",
+      "text": "Maaaring sabay-sabay na i-track ng mga may business account ang maraming padala. Mag-log in sa business portal, mag-upload ng spreadsheet ng mga tracking number, at i-download ang status report ng buong batch. Ang mga account na nagpapadala ng higit sa dalawandaang padala kada buwan ay maaari ring humiling ng araw-araw na buod ng status na ipapadala sa nakarehistrong contact ng account.",
+      "distractor": true
+    },
+    {
+      "id": "e55013ac9c7fd27e77945b7aa3c627561c6a101cd8f5d083d2af5441d02d3dcd",
+      "key": "x-track-bulk.ilo",
+      "language": "ilo",
+      "use_case": "tracking",
+      "title": "Bulk tracking for business accounts",
+      "text": "Mabalin nga sangsangkamaysa nga i-track dagiti addaan iti business account ti adu a padala. Ag-log in iti business portal, i-upload ti spreadsheet dagiti tracking number, ken i-download ti status report ti intero a batch. Dagiti account nga agipatulod iti nasurok a dua gasut a padala iti tunggal bulan ket mabalin met nga agkiddaw iti inaldaw a pakabuklan ti status a maipatulod iti nairehistro a contact ti account.",
+      "distractor": true
+    },
+    {
+      "id": "d478f7c37b3e77bca4dcd35e6bb16b5a2346f34b846eab1180c4effd9ef696ab",
+      "key": "x-track-damaged",
+      "language": "en",
+      "use_case": "tracking",
+      "title": "Receiving a damaged item",
+      "text": "If an item arrives visibly damaged or opened, you may refuse it, or accept it and ask the letter carrier or counter staff to write a damage report before you sign. Keep the packaging and contents. A damage claim must be filed at the delivery office within fifteen days of delivery.",
+      "distractor": true
+    },
+    {
+      "id": "01c0a1c339af9c331c3c07c909b26decf8f5c5ccc2313695bd58ef86ed7a0403",
+      "key": "x-track-damaged.ceb",
+      "language": "ceb",
+      "use_case": "tracking",
+      "title": "Receiving a damaged item",
+      "text": "Kung moabot ang padala nga klaro nga guba o naabrihan, mahimo nimo kining balibaran, o dawaton ug hangyoon ang kartero o ang kawani sa counter nga mohimo og damage report una ka mopirma. Tipigi ang putos ug ang sulod. Kinahanglan i-file ang damage claim sa delivery office sulod sa kinse ka adlaw human sa paghatod.",
+      "distractor": true
+    },
+    {
+      "id": "8b6f36fc1b94a8dba059b58da74ac80572a374fc94d8df4b49138a45ee9c23c3",
+      "key": "x-track-damaged.fil",
+      "language": "fil",
+      "use_case": "tracking",
+      "title": "Receiving a damaged item",
+      "text": "Kung dumating ang padala na halatang sira o nabuksan, maaari mo itong tanggihan, o tanggapin at hilingin sa kartero o sa kawani sa counter na gumawa ng damage report bago ka pumirma. Itago ang balot at ang laman. Kailangang maghain ng damage claim sa delivery office sa loob ng labinlimang araw mula sa paghahatid.",
+      "distractor": true
+    },
+    {
+      "id": "416ac36ca0e931c87d740a0631cc53b5c183792f54a7082df2da76793fa0fdf6",
+      "key": "x-track-damaged.ilo",
+      "language": "ilo",
+      "use_case": "tracking",
+      "title": "Receiving a damaged item",
+      "text": "No dimteng ti padala a nalawag a nadadael wenno nalukatan, mabalinmo nga ilaksid, wenno awaten ken kiddawen iti kartero wenno iti empleado iti counter nga agaramid iti damage report sakbay nga agpirmaka. Idulin ti pakabalkot ken ti linaon. Masapul a mai-file ti damage claim iti delivery office iti uneg ti sangapulo ket lima nga aldaw manipud iti panangiyawat.",
+      "distractor": true
+    },
+    {
+      "id": "1d9f308dfa0f18f54fcf7acd63f11ce5c83a812af6c0ca299ce549c0d2488c0b",
+      "key": "x-track-lost-claim",
+      "language": "en",
+      "use_case": "tracking",
+      "title": "Compensation for a lost registered item",
+      "text": "When a tracing inquiry ends with the item declared lost, the sender of a registered or insured item can claim compensation. Fill in the claim form at the posting office with the acceptance receipt and the inquiry reference. Registered items without a declared value are compensated up to a fixed amount, insured items up to the declared value.",
+      "distractor": true
+    },
+    {
+      "id": "1cd2ff89161ec082dce3a9485d1d9e58e77a84754ded1e626798aad9bf6e4c0c",
+      "key": "x-track-lost-claim.ceb",
+      "language": "ceb",
+      "use_case": "tracking",
+      "title": "Compensation for a lost registered item",
+      "text": "Kung mahuman ang tracing inquiry ug ideklarar nga nawala ang padala, ang nagpadala sa rehistrado o insured nga padala makapangayo og bayad. Sulati ang claim form sa post office diin gipadala, uban ang acceptance receipt ug ang reference sa inquiry. Ang rehistrado nga padala nga walay gideklarar nga bili bayran hangtod sa usa ka piho nga kantidad, ug ang insured nga padala hangtod sa gideklarar nga bili.",
+      "distractor": true
+    },
+    {
+      "id": "edb6f0bc78d9faefe04e218f1b2d3f66133ef8b03b322d11004d822738db3ccb",
+      "key": "x-track-lost-claim.fil",
+      "language": "fil",
+      "use_case": "tracking",
+      "title": "Compensation for a lost registered item",
+      "text": "Kapag natapos ang tracing inquiry at idineklarang nawala ang padala, maaaring humingi ng kabayaran ang nagpadala ng rehistrado o insured na padala. Punan ang claim form sa post office na pinaghulugan, kasama ang acceptance receipt at ang reference ng inquiry. Ang rehistradong padala na walang idineklarang halaga ay binabayaran hanggang sa isang takdang halaga, at ang insured na padala hanggang sa idineklarang halaga.",
+      "distractor": true
+    },
+    {
+      "id": "35a5b1462fa3b0103546a77843c15c33cb2201b6ff278242700c35206c23e49f",
+      "key": "x-track-lost-claim.ilo",
+      "language": "ilo",
+      "use_case": "tracking",
+      "title": "Compensation for a lost registered item",
+      "text": "No nalpas ti tracing inquiry ket naideklara a napukaw ti padala, mabalin nga agkiddaw iti bayad ti nangipatulod iti narehistro wenno insured a padala. Punnuen ti claim form iti post office a nangipatulodan, agraman ti acceptance receipt ken ti reference ti inquiry. Dagiti narehistro a padala nga awan ti naideklara a pateg ket mabayadan agingga iti naikeddeng a gatad, ken dagiti insured a padala agingga iti naideklara a pateg.",
+      "distractor": true
+    },
+    {
+      "id": "180c962275e73024d890bd9a9c27ed1581c25238226a542042f1e168968cb51b",
+      "key": "x-track-notice",
+      "language": "en",
+      "use_case": "tracking",
+      "title": "Missed delivery notice",
+      "text": "If nobody is home to receive a registered letter or parcel, the letter carrier leaves a notice card. The item is kept at the delivery office for seven days. Bring the notice card and one valid ID to collect it, or write the name of a person you authorize on the back of the card and give them your ID.",
+      "distractor": true
+    },
+    {
+      "id": "251964e77a39295c57409aaecb0fa1c46dd1f274284f607a7d21547c28e57c92",
+      "key": "x-track-notice.ceb",
+      "language": "ceb",
+      "use_case": "tracking",
+      "title": "Missed delivery notice",
+      "text": "Kung walay tawo sa balay nga modawat sa rehistrado nga sulat o parcel, mobilin ang kartero og notice card. Tipigan ang padala sa delivery office sulod sa pito ka adlaw. Dad-a ang notice card ug usa ka valid ID aron kuhaon kini, o isulat sa likod sa card ang ngalan sa tawo nga imong gitugutan ug ihatag kaniya ang imong ID.",
+      "distractor": true
+    },
+    {
+      "id": "75294993e432869a8d5dd63bf599cc32f6e772770cc0eb55c88f59929a220b48",
+      "key": "x-track-notice.fil",
+      "language": "fil",
+      "use_case": "tracking",
+      "title": "Missed delivery notice",
+      "text": "Kung walang tao sa bahay para tumanggap ng rehistradong sulat o parcel, mag-iiwan ang kartero ng notice card. Itatago ang padala sa delivery office nang pitong araw. Dalhin ang notice card at isang valid ID para kunin ito, o isulat sa likod ng card ang pangalan ng taong pinahihintulutan mo at ibigay sa kanya ang iyong ID.",
+      "distractor": true
+    },
+    {
+      "id": "1755edcfb8967bb60355ab7d4e58f6bcfb88e9b363d1687adfb70237997e7b34",
+      "key": "x-track-notice.ilo",
+      "language": "ilo",
+      "use_case": "tracking",
+      "title": "Missed delivery notice",
+      "text": "No awan ti tao iti balay a mangawat iti narehistro a surat wenno parcel, mangibati ti kartero iti notice card. Maidulin ti padala iti delivery office iti pito nga aldaw. Iyeg ti notice card ken maysa a valid ID tapno alaem, wenno isurat iti likud ti card ti nagan ti tao nga inpalubosmo ken itedmo kenkuana ti ID-mo.",
+      "distractor": true
+    },
+    {
+      "id": "a89cd879a103db5ced2cc6299edd03f0979d3672a947931d14d176fe110cd383",
+      "key": "x-track-return",
+      "language": "en",
+      "use_case": "tracking",
+      "title": "Why items are returned to sender",
+      "text": "An item is returned to sender when the address is incomplete, the addressee has moved, the addressee refuses it, or it is not collected after the final notice. The returned item carries a label stating the reason. Return postage is free for registered domestic items but charged at the regular rate for international items.",
+      "distractor": true
+    },
+    {
+      "id": "5d07cd24a97f217f9c68ba1afb4c061a08c1c35cec66e10a1f649b21582440e1",
+      "key": "x-track-return.ceb",
+      "language": "ceb",
+      "use_case": "tracking",
+      "title": "Why items are returned to sender",
+      "text": "Ibalik ngadto sa nagpadala ang usa ka padala kung kulang ang address, mibalhin na ang padad-an, gibalibaran kini sa padad-an, o wala kini kuhaa human sa katapusang pahibalo. Adunay label ang gibalik nga padala nga nagsulti sa hinungdan. Libre ang pagbalik sa rehistrado nga domestic nga padala, apan singilon sa regular nga bayad ang international nga padala.",
+      "distractor": true
+    },
+    {
+      "id": "87f1e7fb3cd3c6b06bd0bdd9cc0aac8a3c234bdf96e3b6f40bcd696c4df40c97",
+      "key": "x-track-return.fil",
+      "language": "fil",
+      "use_case": "tracking",
+      "title": "Why items are returned to sender",
+      "text": "Ibinabalik sa nagpadala ang isang padala kapag kulang ang address, lumipat na ang padadalhan, tinanggihan ito ng padadalhan, o hindi ito kinuha pagkatapos ng huling abiso. May label ang ibinalik na padala na nagsasabi ng dahilan. Libre ang pagbabalik para sa rehistradong domestic na padala, ngunit sinisingil ng karaniwang halaga para sa international na padala.",
+      "distractor": true
+    },
+    {
+      "id": "f370b9dfc84a31d9128663c4eed8e91ec80c224af0fa5fb4da51a1236d7925d8",
+      "key": "x-track-return.ilo",
+      "language": "ilo",
+      "use_case": "tracking",
+      "title": "Why items are returned to sender",
+      "text": "Maisubli ti padala iti nangipatulod no kurang ti address, immalis ti pagipatulodan, inlaksid ti pagipatulodan, wenno saan a naala kalpasan ti maudi a pakaammo. Addaan ti naisubli a padala iti label a mangibaga iti gapuna. Libre ti panangisubli kadagiti narehistro a domestic a padala, ngem masingir iti regular a bayad dagiti international a padala.",
+      "distractor": true
+    }
+  ]
+}

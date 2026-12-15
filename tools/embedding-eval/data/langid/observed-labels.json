@@ -1,0 +1,208 @@
+{
+  "model": {
+    "model": {
+      "repo": "cis-lmu/glotlid",
+      "file": "model_v4.bin"
+    },
+    "revision": "bd7574ed2482e425aea09d7df709e7618b72f8d9",
+    "path": "model_v4.bin",
+    "config_hash": "0547c2374b8b"
+  },
+  "per_language": {
+    "en": {
+      "samples": [
+        {
+          "text": "How do I apply for a Postal ID at the post office?",
+          "label": "eng_Latn",
+          "prob": 0.977,
+          "mapped": "en"
+        },
+        {
+          "text": "Please bring your birth certificate and one proof of address.",
+          "label": "eng_Latn",
+          "prob": 0.9942,
+          "mapped": "en"
+        },
+        {
+          "text": "The annual rental fee for a small PO box is paid at the start of the year.",
+          "label": "eng_Latn",
+          "prob": 0.9971,
+          "mapped": "en"
+        },
+        {
+          "text": "You can send a letter to another country at the counter.",
+          "label": "eng_Latn",
+          "prob": 0.9946,
+          "mapped": "en"
+        },
+        {
+          "text": "Where can I pick up the parcel that was held for me?",
+          "label": "eng_Latn",
+          "prob": 0.999,
+          "mapped": "en"
+        },
+        {
+          "text": "Registered mail is delivered only to the person named on the envelope.",
+          "label": "eng_Latn",
+          "prob": 0.9955,
+          "mapped": "en"
+        }
+      ],
+      "n": 6,
+      "correct": 6,
+      "dominant_label": "eng_Latn",
+      "labels_seen": [
+        "eng_Latn"
+      ],
+      "labels_ok": true
+    },
+    "fil": {
+      "samples": [
+        {
+          "text": "Paano ako mag-aaplay para sa Postal ID sa post office?",
+          "label": "bcl_Latn",
+          "prob": 0.511,
+          "mapped": null
+        },
+        {
+          "text": "Magdala po kayo ng birth certificate at isang patunay ng tirahan.",
+          "label": "tgl_Latn",
+          "prob": 0.9964,
+          "mapped": "fil"
+        },
+        {
+          "text": "Magkano ang taunang bayad sa pagrenta ng maliit na PO box?",
+          "label": "tgl_Latn",
+          "prob": 0.9858,
+          "mapped": "fil"
+        },
+        {
+          "text": "Maaari ba akong magpadala ng sulat sa ibang bansa?",
+          "label": "tgl_Latn",
+          "prob": 0.9972,
+          "mapped": "fil"
+        },
+        {
+          "text": "Saan ko makukuha ang padala na itinago para sa akin?",
+          "label": "tgl_Latn",
+          "prob": 0.9966,
+          "mapped": "fil"
+        },
+        {
+          "text": "Ang rehistradong liham ay ibinibigay lamang sa taong nakasulat sa sobre.",
+          "label": "tgl_Latn",
+          "prob": 0.997,
+          "mapped": "fil"
+        }
+      ],
+      "n": 6,
+      "correct": 5,
+      "dominant_label": "tgl_Latn",
+      "labels_seen": [
+        "bcl_Latn",
+        "tgl_Latn"
+      ],
+      "labels_ok": true
+    },
+    "ceb": {
+      "samples": [
+        {
+          "text": "Unsaon nako pag-aplay para sa Postal ID sa post office?",
+          "label": "ceb_Latn",
+          "prob": 0.8917,
+          "mapped": "ceb"
+        },
+        {
+          "text": "Palihug dad-a ang imong birth certificate ug usa ka proof of address.",
+          "label": "ceb_Latn",
+          "prob": 0.9802,
+          "mapped": "ceb"
+        },
+        {
+          "text": "Pila ang bayad matag tuig alang sa gamay nga PO box?",
+          "label": "ceb_Latn",
+          "prob": 0.8989,
+          "mapped": "ceb"
+        },
+        {
+          "text": "Mahimo ba nako nga ipadala ang sulat paingon sa laing nasud?",
+          "label": "ceb_Latn",
+          "prob": 0.9951,
+          "mapped": "ceb"
+        },
+        {
+          "text": "Asa man ako makakuha sa pakete nga gitagoan alang kanako?",
+          "label": "ceb_Latn",
+          "prob": 0.9968,
+          "mapped": "ceb"
+        },
+        {
+          "text": "Ang narehistro nga sulat ihatud lamang sa tawo nga gisulat sa sobre.",
+          "label": "ceb_Latn",
+          "prob": 0.8388,
+          "mapped": "ceb"
+        }
+      ],
+      "n": 6,
+      "correct": 6,
+      "dominant_label": "ceb_Latn",
+      "labels_seen": [
+        "ceb_Latn"
+      ],
+      "labels_ok": true
+    },
+    "ilo": {
+      "samples": [
+        {
+          "text": "Kasano ti agaplay para iti Postal ID iti post office?",
+          "label": "ilo_Latn",
+          "prob": 0.9943,
+          "mapped": "ilo"
+        },
+        {
+          "text": "Mangiyeg kayo koma iti birth certificate ken maysa a pammaneknek ti pagtaengan.",
+          "label": "ilo_Latn",
+          "prob": 0.9997,
+          "mapped": "ilo"
+        },
+        {
+          "text": "Mano ti tinawen a bayad para iti babassit a PO box?",
+          "label": "ilo_Latn",
+          "prob": 0.9972,
+          "mapped": "ilo"
+        },
+        {
+          "text": "Mabalin kadi nga mangipatulod iti surat iti sabali a pagilian?",
+          "label": "ilo_Latn",
+          "prob": 0.9987,
+          "mapped": "ilo"
+        },
+        {
+          "text": "Papanno ko maala ti pakete a naidulin para kaniak?",
+          "label": "ilo_Latn",
+          "prob": 0.9491,
+          "mapped": "ilo"
+        },
+        {
+          "text": "Ti narehistro a surat maited laeng iti tao a naisurat iti sobre.",
+          "label": "ilo_Latn",
+          "prob": 0.9993,
+          "mapped": "ilo"
+        }
+      ],
+      "n": 6,
+      "correct": 6,
+      "dominant_label": "ilo_Latn",
+      "labels_seen": [
+        "ilo_Latn"
+      ],
+      "labels_ok": true
+    }
+  },
+  "problems": [],
+  "notes": [
+    "fil: 1 of 6 sample(s) were given another label (bcl_Latn 0.511): a classifier miss, not a mapping error"
+  ],
+  "ok": true,
+  "config_hash": "0547c2374b8b26c98d91dae0e5f18e1e396f94c695d62750b18b80ba725a9c6d"
+}

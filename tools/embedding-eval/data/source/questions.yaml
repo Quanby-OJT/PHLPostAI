@@ -1,0 +1,804 @@
+# Question drafts for the retrieval evaluation (task 2.4).
+# Drafted by a question-generation model (Claude Opus 5.5) as parallel questions in
+# en, fil, ceb and ilo. NOT checked by a native speaker: every question builds as
+# `unreviewed` and all results are provisional. Chunks are referenced by key
+# (see knowledge.yaml); the build resolves them to content-hash ids.
+# Bump `version` whenever a question is added, removed or edited.
+version: 0.1.0
+source: generated:claude-opus-5-5
+questions:
+- language: en
+  use_case: tracking
+  code_switched: false
+  question: How do I track my package?
+  chunks:
+  - track-how
+- language: en
+  use_case: tracking
+  code_switched: false
+  question: Where can I find the tracking number on my receipt?
+  chunks:
+  - track-how
+- language: en
+  use_case: tracking
+  code_switched: false
+  question: What does "Out for delivery" mean on my tracking page?
+  chunks:
+  - track-status
+- language: en
+  use_case: tracking
+  code_switched: false
+  question: My parcel says "Arrived at delivery office". When will I get it?
+  chunks:
+  - track-status
+- language: en
+  use_case: tracking
+  code_switched: false
+  question: My tracking has not updated in over a week. What should I do?
+  chunks:
+  - track-no-update
+- language: en
+  use_case: tracking
+  code_switched: false
+  question: How long before a newly posted item shows up in tracking?
+  chunks:
+  - track-how
+- language: en
+  use_case: tracking
+  code_switched: false
+  question: My package from abroad is held at customs. What do I need to do?
+  chunks:
+  - track-customs
+- language: en
+  use_case: tracking
+  code_switched: true
+  question: Why is my tracking stuck for ten days na, who do I contact?
+  chunks:
+  - track-no-update
+- language: en
+  use_case: rates
+  code_switched: false
+  question: How much does it cost to send a letter within Metro Manila?
+  chunks:
+  - rates-letter
+- language: en
+  use_case: rates
+  code_switched: false
+  question: How are domestic parcel rates calculated?
+  chunks:
+  - rates-parcel
+- language: en
+  use_case: rates
+  code_switched: false
+  question: How much is it to send a 3 kg box to Davao?
+  chunks:
+  - rates-parcel
+- language: en
+  use_case: rates
+  code_switched: false
+  question: What is the price of EMS to the United States?
+  chunks:
+  - rates-intl
+- language: en
+  use_case: rates
+  code_switched: false
+  question: Is there an extra fee for registered mail?
+  chunks:
+  - rates-registered
+- language: en
+  use_case: rates
+  code_switched: false
+  question: How much more does express delivery cost?
+  chunks:
+  - rates-registered
+- language: en
+  use_case: rates
+  code_switched: false
+  question: Where can I check international shipping rates?
+  chunks:
+  - rates-intl
+- language: en
+  use_case: rates
+  code_switched: true
+  question: How much is the shipping fee for a 1 kg parcel, papuntang Cebu lang?
+  chunks:
+  - rates-parcel
+- language: en
+  use_case: postal-id
+  code_switched: false
+  question: What are the requirements for a Postal ID?
+  chunks:
+  - pid-apply
+- language: en
+  use_case: postal-id
+  code_switched: false
+  question: How much is the Postal ID fee?
+  chunks:
+  - pid-fee
+- language: en
+  use_case: postal-id
+  code_switched: false
+  question: How long does it take to get my Postal ID?
+  chunks:
+  - pid-fee
+- language: en
+  use_case: postal-id
+  code_switched: false
+  question: How do I renew my Postal ID?
+  chunks:
+  - pid-renew
+- language: en
+  use_case: postal-id
+  code_switched: false
+  question: I lost my Postal ID. How do I replace it?
+  chunks:
+  - pid-renew
+- language: en
+  use_case: postal-id
+  code_switched: false
+  question: How long is a Postal ID valid?
+  chunks:
+  - pid-validity
+- language: en
+  use_case: postal-id
+  code_switched: false
+  question: Is the Postal ID accepted as a valid government ID?
+  chunks:
+  - pid-validity
+- language: en
+  use_case: postal-id
+  code_switched: true
+  question: Can I apply for a Postal ID kahit wala akong birth certificate?
+  chunks:
+  - pid-apply
+- language: en
+  use_case: service-info
+  code_switched: false
+  question: What time do post offices open?
+  chunks:
+  - svc-hours
+- language: en
+  use_case: service-info
+  code_switched: false
+  question: Are post offices open on Saturday?
+  chunks:
+  - svc-hours
+- language: en
+  use_case: service-info
+  code_switched: false
+  question: How do I rent a PO box?
+  chunks:
+  - svc-pobox
+- language: en
+  use_case: service-info
+  code_switched: false
+  question: How much is the annual fee for a PO box?
+  chunks:
+  - svc-pobox
+- language: en
+  use_case: service-info
+  code_switched: false
+  question: Can I send cash through the mail?
+  chunks:
+  - svc-prohibited
+- language: en
+  use_case: service-info
+  code_switched: false
+  question: What items are not allowed in parcels?
+  chunks:
+  - svc-prohibited
+- language: en
+  use_case: service-info
+  code_switched: false
+  question: I got a text saying I need to pay a fee to release my parcel. Is this legit?
+  chunks:
+  - svc-scam
+- language: en
+  use_case: service-info
+  code_switched: true
+  question: May nag-text sa akin asking for a redelivery fee via link, is this a scam?
+  chunks:
+  - svc-scam
+- language: fil
+  use_case: tracking
+  code_switched: false
+  question: Paano ko masusubaybayan ang aking padala?
+  chunks:
+  - track-how
+  - track-how.fil
+- language: fil
+  use_case: tracking
+  code_switched: false
+  question: Saan makikita ang tracking number sa resibo?
+  chunks:
+  - track-how
+  - track-how.fil
+- language: fil
+  use_case: tracking
+  code_switched: false
+  question: Ano ang ibig sabihin ng "Out for delivery" sa tracking?
+  chunks:
+  - track-status
+- language: fil
+  use_case: tracking
+  code_switched: false
+  question: Nakalagay na "Arrived at delivery office" ang parsela ko. Kailan ito darating?
+  chunks:
+  - track-status
+- language: fil
+  use_case: tracking
+  code_switched: false
+  question: Isang linggo nang hindi gumagalaw ang tracking ng padala ko. Ano ang dapat kong gawin?
+  chunks:
+  - track-no-update
+- language: fil
+  use_case: tracking
+  code_switched: false
+  question: Gaano katagal bago lumabas sa tracking ang bagong hulog na padala?
+  chunks:
+  - track-how
+  - track-how.fil
+- language: fil
+  use_case: tracking
+  code_switched: false
+  question: Naka-hold sa customs ang padala ko mula sa ibang bansa. Ano ang kailangan kong gawin?
+  chunks:
+  - track-customs
+- language: fil
+  use_case: tracking
+  code_switched: true
+  question: Bakit stuck pa rin yung tracking ng package ko, sino ang dapat kong i-contact?
+  chunks:
+  - track-no-update
+- language: fil
+  use_case: rates
+  code_switched: false
+  question: Magkano ang magpadala ng sulat sa loob ng Metro Manila?
+  chunks:
+  - rates-letter
+  - rates-letter.fil
+- language: fil
+  use_case: rates
+  code_switched: false
+  question: Paano kinukuwenta ang singil sa parsela sa loob ng bansa?
+  chunks:
+  - rates-parcel
+- language: fil
+  use_case: rates
+  code_switched: false
+  question: Magkano ang magpadala ng 3 kilong kahon papuntang Davao?
+  chunks:
+  - rates-parcel
+- language: fil
+  use_case: rates
+  code_switched: false
+  question: Magkano ang EMS papuntang Amerika?
+  chunks:
+  - rates-intl
+- language: fil
+  use_case: rates
+  code_switched: false
+  question: May dagdag bayad ba para sa registered mail?
+  chunks:
+  - rates-registered
+- language: fil
+  use_case: rates
+  code_switched: false
+  question: Magkano ang dagdag para sa express delivery?
+  chunks:
+  - rates-registered
+- language: fil
+  use_case: rates
+  code_switched: false
+  question: Saan ko makikita ang presyo ng pagpapadala sa ibang bansa?
+  chunks:
+  - rates-intl
+- language: fil
+  use_case: rates
+  code_switched: true
+  question: Magkano ang shipping fee ng letter na less than 20 grams?
+  chunks:
+  - rates-letter
+  - rates-letter.fil
+- language: fil
+  use_case: postal-id
+  code_switched: false
+  question: Ano ang mga kailangan para makakuha ng Postal ID?
+  chunks:
+  - pid-apply
+  - pid-apply.fil
+- language: fil
+  use_case: postal-id
+  code_switched: false
+  question: Magkano ang bayad sa Postal ID?
+  chunks:
+  - pid-fee
+- language: fil
+  use_case: postal-id
+  code_switched: false
+  question: Gaano katagal bago ko makuha ang Postal ID ko?
+  chunks:
+  - pid-fee
+- language: fil
+  use_case: postal-id
+  code_switched: false
+  question: Paano mag-renew ng Postal ID?
+  chunks:
+  - pid-renew
+- language: fil
+  use_case: postal-id
+  code_switched: false
+  question: Nawala ang Postal ID ko. Paano ako makakakuha ng kapalit?
+  chunks:
+  - pid-renew
+- language: fil
+  use_case: postal-id
+  code_switched: false
+  question: Ilang taon ang bisa ng Postal ID?
+  chunks:
+  - pid-validity
+- language: fil
+  use_case: postal-id
+  code_switched: false
+  question: Tinatanggap ba ang Postal ID bilang valid na government ID?
+  chunks:
+  - pid-validity
+- language: fil
+  use_case: postal-id
+  code_switched: true
+  question: Pwede ba mag-apply ng Postal ID kahit walang birth certificate?
+  chunks:
+  - pid-apply
+  - pid-apply.fil
+- language: fil
+  use_case: service-info
+  code_switched: false
+  question: Anong oras nagbubukas ang post office?
+  chunks:
+  - svc-hours
+- language: fil
+  use_case: service-info
+  code_switched: false
+  question: Bukas ba ang post office tuwing Sabado?
+  chunks:
+  - svc-hours
+- language: fil
+  use_case: service-info
+  code_switched: false
+  question: Paano umupa ng PO box?
+  chunks:
+  - svc-pobox
+- language: fil
+  use_case: service-info
+  code_switched: false
+  question: Magkano ang taunang bayad sa PO box?
+  chunks:
+  - svc-pobox
+- language: fil
+  use_case: service-info
+  code_switched: false
+  question: Pwede bang magpadala ng pera sa koreo?
+  chunks:
+  - svc-prohibited
+- language: fil
+  use_case: service-info
+  code_switched: false
+  question: Anong mga bagay ang bawal ipadala sa parsela?
+  chunks:
+  - svc-prohibited
+- language: fil
+  use_case: service-info
+  code_switched: false
+  question: May natanggap akong text na kailangan kong magbayad para mailabas ang parsela ko. Totoo ba ito?
+  chunks:
+  - svc-scam
+  - svc-scam.fil
+- language: fil
+  use_case: service-info
+  code_switched: true
+  question: Legit ba yung text na may link para sa redelivery fee?
+  chunks:
+  - svc-scam
+  - svc-scam.fil
+- language: ceb
+  use_case: tracking
+  code_switched: false
+  question: Unsaon nako pag-track sa akong padala?
+  chunks:
+  - track-how
+  - track-how.ceb
+- language: ceb
+  use_case: tracking
+  code_switched: false
+  question: Asa makita ang tracking number sa resibo?
+  chunks:
+  - track-how
+  - track-how.ceb
+- language: ceb
+  use_case: tracking
+  code_switched: false
+  question: Unsa ang buot ipasabot sa "Out for delivery" sa tracking?
+  chunks:
+  - track-status
+- language: ceb
+  use_case: tracking
+  code_switched: false
+  question: Ang akong parsela nag-ingon "Arrived at delivery office". Kanus-a kini moabot?
+  chunks:
+  - track-status
+- language: ceb
+  use_case: tracking
+  code_switched: false
+  question: Usa na ka semana nga wala nausab ang tracking sa akong padala. Unsa akong buhaton?
+  chunks:
+  - track-no-update
+- language: ceb
+  use_case: tracking
+  code_switched: false
+  question: Unsa kadugay una makita sa tracking ang bag-ong gipadala?
+  chunks:
+  - track-how
+  - track-how.ceb
+- language: ceb
+  use_case: tracking
+  code_switched: false
+  question: Ang akong padala gikan sa gawas sa nasud gi-hold sa customs. Unsa akong kinahanglan buhaton?
+  chunks:
+  - track-customs
+- language: ceb
+  use_case: tracking
+  code_switched: true
+  question: Nganong stuck man ang tracking sa akong package, kinsa akong i-contact?
+  chunks:
+  - track-no-update
+- language: ceb
+  use_case: rates
+  code_switched: false
+  question: Pila ang bayad sa pagpadala og sulat sulod sa Metro Manila?
+  chunks:
+  - rates-letter
+  - rates-letter.ceb
+- language: ceb
+  use_case: rates
+  code_switched: false
+  question: Giunsa pagkwenta ang bayad sa parsela sulod sa nasud?
+  chunks:
+  - rates-parcel
+- language: ceb
+  use_case: rates
+  code_switched: false
+  question: Pila ang pagpadala og 3 kilos nga kahon padulong sa Davao?
+  chunks:
+  - rates-parcel
+- language: ceb
+  use_case: rates
+  code_switched: false
+  question: Pila ang EMS padulong sa Amerika?
+  chunks:
+  - rates-intl
+- language: ceb
+  use_case: rates
+  code_switched: false
+  question: Naa bay dugang bayad para sa registered mail?
+  chunks:
+  - rates-registered
+- language: ceb
+  use_case: rates
+  code_switched: false
+  question: Pila ang dugang para sa express delivery?
+  chunks:
+  - rates-registered
+- language: ceb
+  use_case: rates
+  code_switched: false
+  question: Asa nako makita ang presyo sa pagpadala sa laing nasud?
+  chunks:
+  - rates-intl
+- language: ceb
+  use_case: rates
+  code_switched: true
+  question: Pila ang shipping fee sa letter nga less than 20 grams?
+  chunks:
+  - rates-letter
+  - rates-letter.ceb
+- language: ceb
+  use_case: postal-id
+  code_switched: false
+  question: Unsa ang mga kinahanglanon aron makakuha og Postal ID?
+  chunks:
+  - pid-apply
+  - pid-apply.ceb
+- language: ceb
+  use_case: postal-id
+  code_switched: false
+  question: Pila ang bayad sa Postal ID?
+  chunks:
+  - pid-fee
+- language: ceb
+  use_case: postal-id
+  code_switched: false
+  question: Unsa kadugay una nako makuha ang akong Postal ID?
+  chunks:
+  - pid-fee
+- language: ceb
+  use_case: postal-id
+  code_switched: false
+  question: Unsaon pag-renew sa Postal ID?
+  chunks:
+  - pid-renew
+- language: ceb
+  use_case: postal-id
+  code_switched: false
+  question: Nawala ang akong Postal ID. Unsaon nako pagkuha og puli?
+  chunks:
+  - pid-renew
+- language: ceb
+  use_case: postal-id
+  code_switched: false
+  question: Pila ka tuig magamit ang Postal ID?
+  chunks:
+  - pid-validity
+- language: ceb
+  use_case: postal-id
+  code_switched: false
+  question: Gidawat ba ang Postal ID isip balido nga government ID?
+  chunks:
+  - pid-validity
+- language: ceb
+  use_case: postal-id
+  code_switched: true
+  question: Pwede ba mag-apply og Postal ID bisan walay birth certificate?
+  chunks:
+  - pid-apply
+  - pid-apply.ceb
+- language: ceb
+  use_case: service-info
+  code_switched: false
+  question: Unsang orasa magbukas ang post office?
+  chunks:
+  - svc-hours
+- language: ceb
+  use_case: service-info
+  code_switched: false
+  question: Abli ba ang post office kung Sabado?
+  chunks:
+  - svc-hours
+- language: ceb
+  use_case: service-info
+  code_switched: false
+  question: Unsaon pag-abang og PO box?
+  chunks:
+  - svc-pobox
+- language: ceb
+  use_case: service-info
+  code_switched: false
+  question: Pila ang tinuig nga bayad sa PO box?
+  chunks:
+  - svc-pobox
+- language: ceb
+  use_case: service-info
+  code_switched: false
+  question: Pwede ba magpadala og kwarta pinaagi sa koreo?
+  chunks:
+  - svc-prohibited
+- language: ceb
+  use_case: service-info
+  code_switched: false
+  question: Unsa nga mga butang ang dili pwede ipadala sa parsela?
+  chunks:
+  - svc-prohibited
+- language: ceb
+  use_case: service-info
+  code_switched: false
+  question: Nakadawat ko og text nga kinahanglan ko mobayad aron ma-release ang akong parsela. Tinuod ba kini?
+  chunks:
+  - svc-scam
+  - svc-scam.ceb
+- language: ceb
+  use_case: service-info
+  code_switched: true
+  question: Legit ba ang text nga naay link para sa redelivery fee?
+  chunks:
+  - svc-scam
+  - svc-scam.ceb
+- language: ilo
+  use_case: tracking
+  code_switched: false
+  question: Kasano nga i-track ti padalak?
+  chunks:
+  - track-how
+  - track-how.ilo
+- language: ilo
+  use_case: tracking
+  code_switched: false
+  question: Sadino ti pakakitaan ti tracking number iti resibo?
+  chunks:
+  - track-how
+  - track-how.ilo
+- language: ilo
+  use_case: tracking
+  code_switched: false
+  question: Ania ti kayat a sawen ti "Out for delivery" iti tracking?
+  chunks:
+  - track-status
+- language: ilo
+  use_case: tracking
+  code_switched: false
+  question: Nakasurat iti parselak ti "Arrived at delivery office". Kaano a dumteng?
+  chunks:
+  - track-status
+- language: ilo
+  use_case: tracking
+  code_switched: false
+  question: Maysa a lawasen a saan a nagbaliw ti tracking ti padalak. Ania ti aramidek?
+  chunks:
+  - track-no-update
+- language: ilo
+  use_case: tracking
+  code_switched: false
+  question: Kasano kabayag sakbay nga agparang iti tracking ti baro a naipatulod?
+  chunks:
+  - track-how
+  - track-how.ilo
+- language: ilo
+  use_case: tracking
+  code_switched: false
+  question: Ti padalak a naggapu iti ballasiw-taaw ket na-hold iti customs. Ania ti masapul nga aramidek?
+  chunks:
+  - track-customs
+- language: ilo
+  use_case: tracking
+  code_switched: true
+  question: Apay nga stuck ti tracking ti package-ko, siasino ti i-contact-ko?
+  chunks:
+  - track-no-update
+- language: ilo
+  use_case: rates
+  code_switched: false
+  question: Mano ti bayad ti panangipatulod iti surat iti uneg ti Metro Manila?
+  chunks:
+  - rates-letter
+  - rates-letter.ilo
+- language: ilo
+  use_case: rates
+  code_switched: false
+  question: Kasano a makuenta ti bayad ti parsela iti uneg ti pagilian?
+  chunks:
+  - rates-parcel
+- language: ilo
+  use_case: rates
+  code_switched: false
+  question: Mano ti panangipatulod iti 3 kilo a kahon nga agturong iti Davao?
+  chunks:
+  - rates-parcel
+- language: ilo
+  use_case: rates
+  code_switched: false
+  question: Mano ti EMS nga agturong iti Amerika?
+  chunks:
+  - rates-intl
+- language: ilo
+  use_case: rates
+  code_switched: false
+  question: Adda kadi nayon a bayad para iti registered mail?
+  chunks:
+  - rates-registered
+- language: ilo
+  use_case: rates
+  code_switched: false
+  question: Mano ti nayon para iti express delivery?
+  chunks:
+  - rates-registered
+- language: ilo
+  use_case: rates
+  code_switched: false
+  question: Sadino ti pakakitaak iti presio ti panangipatulod iti sabali a pagilian?
+  chunks:
+  - rates-intl
+- language: ilo
+  use_case: rates
+  code_switched: true
+  question: Mano ti shipping fee ti letter nga less than 20 grams?
+  chunks:
+  - rates-letter
+  - rates-letter.ilo
+- language: ilo
+  use_case: postal-id
+  code_switched: false
+  question: Ania dagiti masapul tapno makaala iti Postal ID?
+  chunks:
+  - pid-apply
+  - pid-apply.ilo
+- language: ilo
+  use_case: postal-id
+  code_switched: false
+  question: Mano ti bayad ti Postal ID?
+  chunks:
+  - pid-fee
+- language: ilo
+  use_case: postal-id
+  code_switched: false
+  question: Kasano kabayag sakbay a maalak ti Postal ID-ko?
+  chunks:
+  - pid-fee
+- language: ilo
+  use_case: postal-id
+  code_switched: false
+  question: Kasano ti panag-renew iti Postal ID?
+  chunks:
+  - pid-renew
+- language: ilo
+  use_case: postal-id
+  code_switched: false
+  question: Napukaw ti Postal ID-ko. Kasano ti panangala iti kasukatna?
+  chunks:
+  - pid-renew
+- language: ilo
+  use_case: postal-id
+  code_switched: false
+  question: Mano a tawen a mausar ti Postal ID?
+  chunks:
+  - pid-validity
+- language: ilo
+  use_case: postal-id
+  code_switched: false
+  question: Awaten kadi ti Postal ID kas umiso a government ID?
+  chunks:
+  - pid-validity
+- language: ilo
+  use_case: postal-id
+  code_switched: true
+  question: Mabalin kadi ti agapply iti Postal ID uray awan ti birth certificate-ko?
+  chunks:
+  - pid-apply
+  - pid-apply.ilo
+- language: ilo
+  use_case: service-info
+  code_switched: false
+  question: Ania nga oras nga aglukat ti post office?
+  chunks:
+  - svc-hours
+- language: ilo
+  use_case: service-info
+  code_switched: false
+  question: Nakalukat kadi ti post office no Sabado?
+  chunks:
+  - svc-hours
+- language: ilo
+  use_case: service-info
+  code_switched: false
+  question: Kasano ti panag-renta iti PO box?
+  chunks:
+  - svc-pobox
+- language: ilo
+  use_case: service-info
+  code_switched: false
+  question: Mano ti tinawen a bayad ti PO box?
+  chunks:
+  - svc-pobox
+- language: ilo
+  use_case: service-info
+  code_switched: false
+  question: Mabalin kadi ti agipatulod iti kuarta babaen ti koreo?
+  chunks:
+  - svc-prohibited
+- language: ilo
+  use_case: service-info
+  code_switched: false
+  question: Ania dagiti banag a maiparit a maipatulod iti parsela?
+  chunks:
+  - svc-prohibited
+- language: ilo
+  use_case: service-info
+  code_switched: false
+  question: Adda nakaawatko a text a masapul nga agbayadak tapno mairelease ti parselak. Pudno kadi daytoy?
+  chunks:
+  - svc-scam
+  - svc-scam.ilo
+- language: ilo
+  use_case: service-info
+  code_switched: true
+  question: Legit kadi ti text nga adda link para iti redelivery fee?
+  chunks:
+  - svc-scam
+  - svc-scam.ilo

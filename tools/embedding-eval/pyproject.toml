@@ -1,0 +1,37 @@
+[project]
+name = "retrieval-eval"
+version = "0.1.0"
+description = "Offline multilingual retrieval evaluation for PHLPost (en, fil, ceb, ilo). Standalone; never touches the PHLPost repo."
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "numpy==2.5.5",
+  "jsonschema==4.23.0",
+  "pyyaml==6.0.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==8.3.4"]
+postgres = ["psycopg[binary]==3.3.10"]
+openai = ["openai==3.66.0"]
+# GlotLID language check (group 5): fasttext-predict is inference-only, has Windows wheels and does not need numpy
+langid = ["fasttext-predict==0.9.2.4", "huggingface-hub"]
+models = [
+  "torch==2.15.0",
+  "transformers==5.27.0",
+  "sentence-transformers==6.3.0",
+  "FlagEmbedding==1.4.2",
+  "model2vec==0.12.1",
+  # EmbeddingGemma 2 is multimodal; sentence-transformers needs an image processor to load it
+  "torchvision==0.29.2",
+  "Pillow==13.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
