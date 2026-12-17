@@ -229,8 +229,6 @@ describe("navItems", () => {
 			"Scam Trends",
 			"AI Monitoring",
 			"User Management",
-			"Evaluation",
-			"Reports",
 			"Assistant Settings",
 			"Escalation Rules",
 			"Helpdesk Connectors",
@@ -240,6 +238,8 @@ describe("navItems", () => {
 			"Configuration",
 			"Channels",
 			"API Keys",
+			"Evaluation",
+			"Reports",
 		])
 	})
 

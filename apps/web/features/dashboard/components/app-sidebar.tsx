@@ -46,7 +46,11 @@ import {
 } from "@/core/components/ui/sidebar"
 import { cn } from "@/core/lib/utils"
 import { useSignOutMutation } from "@/features/auth/api/session.hooks"
-import { getAccessibleNavItems } from "@/features/dashboard/lib/nav-items"
+import {
+	getAccessibleNavItems,
+	navGroups,
+	type DashboardNavItem,
+} from "@/features/dashboard/lib/nav-items"
 
 interface SidebarUser {
 	name: string | null
@@ -90,10 +94,13 @@ function getInitials(user: SidebarUser): string {
 export function AppSidebar({ user, access }: AppSidebarProps) {
 	const pathname = usePathname()
 	const router = useRouter()
-	const { isMobile, setOpenMobile } = useSidebar()
+	const { isMobile, setOpenMobile, state } = useSidebar()
 	const signOut = useSignOutMutation()
 	const items = getAccessibleNavItems(access)
-	const mainItems = items.filter(item => !item.section)
+	const groups = navGroups
+		.map(group => ({ group, items: items.filter(item => item.group === group) }))
+		.filter(({ items: groupItems }) => groupItems.length > 0)
+	const isIconOnly = state === "collapsed" && !isMobile
 	const displayName = user.name?.trim() || "Account"
 	const closeMobileSidebarOnSelect = useCallback(() => {
 		if (isMobile) {
@@ -104,13 +111,15 @@ export function AppSidebar({ user, access }: AppSidebarProps) {
 	return (
 		<Sidebar collapsible="icon">
 			<SidebarHeader>
-				<div className="flex items-center gap-2 px-2 py-1.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
-					<div className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-md text-sm font-semibold">
-						D
+				<div className="flex items-center gap-2.5 px-2 py-1.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
+					<div className="bg-secondary-foreground text-background flex size-9 shrink-0 items-center justify-center rounded-[10px] text-base font-extrabold">
+						P
 					</div>
 					<div className="min-w-0 group-data-[collapsible=icon]:hidden">
-						<p className="truncate text-sm font-semibold">Dashboard</p>
-						<p className="text-muted-foreground truncate text-xs">Workspace</p>
+						<p className="truncate text-base leading-tight font-extrabold">PHLPost</p>
+						<p className="text-muted-foreground truncate text-xs leading-tight font-medium">
+							Support admin
+						</p>
 					</div>
 				</div>
 			</SidebarHeader>
@@ -137,69 +146,48 @@ export function AppSidebar({ user, access }: AppSidebarProps) {
 						</div>
 					</SidebarGroup>
 				) : null}
-				<SidebarGroup>
-					<SidebarGroupLabel>Navigation</SidebarGroupLabel>
-					<SidebarGroupContent>
+				{groups.map(({ group, items: groupItems }) => {
+					const isGroupActive = groupItems.some(item => isActivePath(pathname, item.href))
+					const menu = (
 						<SidebarMenu>
-							{mainItems.map(item => (
-								<SidebarMenuItem key={item.href}>
-									<SidebarMenuButton
-										render={<Link href={item.href} onClick={closeMobileSidebarOnSelect} />}
-										isActive={isActivePath(pathname, item.href)}
-										tooltip={item.label}
-									>
-										<HugeiconsIcon icon={item.icon} strokeWidth={2} />
-										<span>{item.label}</span>
-									</SidebarMenuButton>
-								</SidebarMenuItem>
+							{groupItems.map(item => (
+								<NavMenuItem
+									key={item.href}
+									item={item}
+									active={isActivePath(pathname, item.href)}
+									onSelect={closeMobileSidebarOnSelect}
+								/>
 							))}
 						</SidebarMenu>
-					</SidebarGroupContent>
-				</SidebarGroup>
-				{["Analytics", "Administration"].map(section => {
-					const sectionItems = items.filter(item => item.section === section)
-					if (sectionItems.length === 0) return null
-					const isSectionActive = sectionItems.some(item => isActivePath(pathname, item.href))
+					)
+					// In icon-only mode there is no room for group labels, so show every icon.
+					if (isIconOnly) {
+						return (
+							<SidebarGroup key={group}>
+								<SidebarGroupContent>{menu}</SidebarGroupContent>
+							</SidebarGroup>
+						)
+					}
 					return (
-						<Collapsible
-							key={section + (isSectionActive ? "-active" : "")}
-							defaultOpen={section === "Analytics" || isSectionActive}
-						>
-							<SidebarGroup>
+						// Re-mount when the active group changes so the page you are on is always open.
+						<Collapsible key={group + (isGroupActive ? "-active" : "")} defaultOpen={isGroupActive}>
+							<SidebarGroup className="py-0.5">
 								<SidebarGroupLabel
-									render={
-										<CollapsibleTrigger
-											className={cn(
-												"hover:bg-sidebar-accent hover:text-sidebar-accent-foreground w-full justify-between",
-												isSectionActive && "text-sidebar-accent-foreground"
-											)}
-										/>
-									}
+									render={<CollapsibleTrigger />}
+									className={cn(
+										"hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-9 w-full justify-between text-[11px] font-extrabold tracking-[0.08em] uppercase",
+										isGroupActive ? "text-sidebar-foreground" : "text-muted-foreground"
+									)}
 								>
-									<span>{section}</span>
+									<span>{group}</span>
 									<HugeiconsIcon
 										icon={ArrowDown01Icon}
 										strokeWidth={2}
-										className="ml-auto size-4"
+										className="ml-auto size-4 -rotate-90 in-data-panel-open:rotate-0"
 									/>
 								</SidebarGroupLabel>
 								<CollapsibleContent>
-									<SidebarGroupContent>
-										<SidebarMenu>
-											{sectionItems.map(item => (
-												<SidebarMenuItem key={item.href}>
-													<SidebarMenuButton
-														render={<Link href={item.href} onClick={closeMobileSidebarOnSelect} />}
-														isActive={isActivePath(pathname, item.href)}
-														tooltip={item.label}
-													>
-														<HugeiconsIcon icon={item.icon} strokeWidth={2} />
-														<span>{item.label}</span>
-													</SidebarMenuButton>
-												</SidebarMenuItem>
-											))}
-										</SidebarMenu>
-									</SidebarGroupContent>
+									<SidebarGroupContent>{menu}</SidebarGroupContent>
 								</CollapsibleContent>
 							</SidebarGroup>
 						</Collapsible>
@@ -252,5 +240,33 @@ export function AppSidebar({ user, access }: AppSidebarProps) {
 			</SidebarFooter>
 			<SidebarRail />
 		</Sidebar>
+	)
+}
+
+function NavMenuItem({
+	item,
+	active,
+	onSelect,
+}: {
+	item: DashboardNavItem
+	active: boolean
+	onSelect: () => void
+}) {
+	return (
+		<SidebarMenuItem>
+			<SidebarMenuButton
+				render={<Link href={item.href} onClick={onSelect} />}
+				isActive={active}
+				tooltip={item.label}
+				className="data-active:font-bold"
+			>
+				<HugeiconsIcon
+					icon={item.icon}
+					strokeWidth={2}
+					className={cn(active ? "text-primary" : "text-muted-foreground")}
+				/>
+				<span>{item.label}</span>
+			</SidebarMenuButton>
+		</SidebarMenuItem>
 	)
 }

@@ -38,7 +38,7 @@ export default async function SiteLayout({
 			<AppSidebar user={user} access={access} />
 			<SidebarInset>
 				<SiteHeader />
-				<div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+				<div className="w-full px-4 pt-6 pb-10 sm:px-7">
 					<main className="min-w-0">{children}</main>
 				</div>
 			</SidebarInset>
