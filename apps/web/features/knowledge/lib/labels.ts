@@ -32,14 +32,14 @@ export const VERSION_STATUS_LABELS: Record<KnowledgeVersionStatus, string> = {
 
 export const VERSION_STATUS_VARIANT: Record<
 	KnowledgeVersionStatus,
-	"default" | "secondary" | "outline" | "destructive"
+	"neutral" | "warning" | "destructive" | "success"
 > = {
-	draft: "secondary",
-	in_review: "outline",
+	draft: "neutral",
+	in_review: "warning",
 	returned: "destructive",
-	approved: "default",
-	superseded: "secondary",
-	deactivated: "secondary",
+	approved: "success",
+	superseded: "neutral",
+	deactivated: "neutral",
 }
 
 /**
@@ -58,4 +58,18 @@ export function formatDate(iso: string | null): string {
 	return Number.isNaN(date.getTime())
 		? iso
 		: date.toLocaleString("en-PH", { timeZone: "Asia/Manila" })
+}
+
+/** "Dec 14, 2026" in Manila time, for table cells. */
+export function formatDay(iso: string | null): string {
+	if (!iso) return "—"
+	const date = new Date(iso)
+	return Number.isNaN(date.getTime())
+		? iso
+		: date.toLocaleDateString("en-PH", {
+				timeZone: "Asia/Manila",
+				month: "short",
+				day: "numeric",
+				year: "numeric",
+			})
 }

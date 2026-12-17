@@ -29,7 +29,7 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
 		<DialogPrimitive.Backdrop
 			data-slot="dialog-overlay"
 			className={cn(
-				"data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs",
+				"data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 bg-foreground/20 fixed inset-0 isolate z-50 duration-100 supports-backdrop-filter:backdrop-blur-xs",
 				className
 			)}
 			{...props}
@@ -51,7 +51,7 @@ function DialogContent({
 			<DialogPrimitive.Popup
 				data-slot="dialog-content"
 				className={cn(
-					"bg-background data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 ring-foreground/10 fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl p-4 text-sm ring-1 duration-100 outline-none sm:max-w-sm",
+					"bg-background data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 ring-border fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 max-h-[calc(100dvh-2rem)] gap-4 overflow-y-auto rounded-2xl p-6 text-sm shadow-[0_24px_80px_rgb(16_41_71/0.22)] ring-1 duration-100 outline-none sm:max-w-[460px]",
 					className
 				)}
 				{...props}
@@ -60,7 +60,7 @@ function DialogContent({
 				{showCloseButton && (
 					<DialogPrimitive.Close
 						data-slot="dialog-close"
-						render={<Button variant="ghost" className="absolute top-2 right-2" size="icon-sm" />}
+						render={<Button variant="ghost" className="absolute top-3 right-3" size="icon-sm" />}
 					>
 						<HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
 						<span className="sr-only">Close</span>
@@ -73,7 +73,7 @@ function DialogContent({
 
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 	return (
-		<div data-slot="dialog-header" className={cn("flex flex-col gap-2", className)} {...props} />
+		<div data-slot="dialog-header" className={cn("flex flex-col gap-1", className)} {...props} />
 	)
 }
 
@@ -88,10 +88,7 @@ function DialogFooter({
 	return (
 		<div
 			data-slot="dialog-footer"
-			className={cn(
-				"bg-muted/50 -mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t p-4 sm:flex-row sm:justify-end",
-				className
-			)}
+			className={cn("mt-1 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
 			{...props}
 		>
 			{children}
@@ -106,7 +103,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
 	return (
 		<DialogPrimitive.Title
 			data-slot="dialog-title"
-			className={cn("text-sm leading-none font-medium", className)}
+			className={cn("text-foreground text-lg leading-snug font-extrabold", className)}
 			{...props}
 		/>
 	)
