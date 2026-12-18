@@ -25,11 +25,11 @@ export function SiteHeader() {
 			<Breadcrumb>
 				<BreadcrumbList>
 					<BreadcrumbItem className="text-muted-foreground hidden sm:inline-flex">
-						Workspace
+						PHLPost
 					</BreadcrumbItem>
 					<BreadcrumbSeparator className="hidden sm:block" />
 					<BreadcrumbItem>
-						<BreadcrumbPage className="font-medium">{title}</BreadcrumbPage>
+						<BreadcrumbPage className="font-extrabold">{title}</BreadcrumbPage>
 					</BreadcrumbItem>
 				</BreadcrumbList>
 			</Breadcrumb>

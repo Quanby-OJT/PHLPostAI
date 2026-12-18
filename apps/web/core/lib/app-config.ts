@@ -43,4 +43,4 @@ export const VIEWPORT_THEME_COLOR_LIGHT = "#ffffff"
 /**
  * `<meta name="theme-color">` value for dark color scheme.
  */
-export const VIEWPORT_THEME_COLOR_DARK = "#0a0a0a"
+export const VIEWPORT_THEME_COLOR_DARK = "#061746"
